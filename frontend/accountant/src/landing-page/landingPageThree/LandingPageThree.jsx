@@ -1,8 +1,9 @@
 import React from "react";
 
 const items = [
-  "Create GST Invoices", "Get Paid Faster", "Auto Calculated Taxes", "PDF in One Click",
-  "Customer Management", "Bank-Level Security", "Real-Time Analytics", "Mobile Ready",
+  "Create GST Invoices", "Invoice from a Message", "Invoice from a Photo", "Voice Invoices",
+  "Late-Payer Scores", "Cash-Flow Forecast", "Auto Calculated Taxes", "PDF in One Click",
+  "Customer Management", "Real-Time Analytics", "Mobile Ready",
 ];
 
 /** Infinite marquee. The list is rendered twice so the loop is seamless. */

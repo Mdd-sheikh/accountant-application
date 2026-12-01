@@ -8,17 +8,26 @@ const User_Register_Schema = new Schema({
     trim: true
   },
 
-
+  // A person signs up with an email + password, or with a mobile number + OTP (then there is no
+  // password and maybe no email), so neither is required on its own. Each one is unique when present
+  // (see the partial indexes below).
   email: {
     type: String,
-    required: true,
-    unique: true,
-    lowercase: true
+    lowercase: true,
+    trim: true
+  },
+
+  phone: {
+    type: String,          // digits with country code, e.g. 919876543210
+    trim: true
   },
 
   password: {
-    type: String,
-    required: true
+    type: String           // empty for accounts that sign in with a mobile OTP or Google
+  },
+
+  googleId: {
+    type: String           // Google's stable id for the person ("sub"); set by "Continue with Google"
   },
 
   // ---- team access ----
@@ -39,6 +48,28 @@ const User_Register_Schema = new Schema({
   resetTokenHash: { type: String, select: false },
   resetExpires: { type: Date, select: false },
 
-}, { timestamps: true });
+}, { timestamps: true, autoIndex: false });      // indexes are created by ensureUserIndexes() below
+
+// unique only when the field really exists, so many mobile-only accounts can have no email
+User_Register_Schema.index({ email: 1 }, { unique: true, partialFilterExpression: { email: { $type: "string" } } });
+User_Register_Schema.index({ phone: 1 }, { unique: true, partialFilterExpression: { phone: { $type: "string" } } });
+User_Register_Schema.index({ googleId: 1 }, { unique: true, partialFilterExpression: { googleId: { $type: "string" } } });
 
 export const UserRegister = mongoose.model("User_Registration", User_Register_Schema);
+
+/**
+ * Run once after the database connects. Older databases have a plain unique index on `email`,
+ * which would stop two mobile-only accounts (no email) from existing, so it is replaced by the
+ * partial one above.
+ */
+export const ensureUserIndexes = async () => {
+  try {
+    let existing = [];
+    try { existing = await UserRegister.collection.indexes(); } catch { /* collection does not exist yet */ }
+    const old = existing.find((i) => i.name === "email_1");
+    if (old && !old.partialFilterExpression) await UserRegister.collection.dropIndex("email_1");
+    await UserRegister.createIndexes();
+  } catch (error) {
+    console.error("USER INDEX ERROR 👉", error.message);
+  }
+};

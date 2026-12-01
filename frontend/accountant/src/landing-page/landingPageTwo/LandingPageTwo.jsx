@@ -1,21 +1,11 @@
-import React, { useContext } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import React, { useContext, useEffect, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import './LandingPageTwo.css'
 import { Context } from '../../context/Context'
-import CountUp from '../shared/CountUp'
+import HeroDemo from './HeroDemo'
 
-const bars = [45, 65, 40, 80, 55, 90, 70, 85, 60, 95, 72, 88];
 
-const invoices = [
-    { name: 'Pixel Studio Co.', amount: '₹3,20,000', status: 'paid' },
-    { name: 'NovaTech Pvt. Ltd.', amount: '₹1,75,000', status: 'pending' },
-    { name: 'Bloom Agency', amount: '₹85,000', status: 'draft' },
-];
-
-const titleWords = [
-    { text: 'Invoice' }, { text: 'smarter.' }, { text: 'Get', br: true },
-    { text: 'paid' }, { text: 'faster.', accent: true },
-];
+const rotating = ['WhatsApp message', 'photo of a bill', 'voice note', 'few taps'];
 
 const container = {
     hidden: {},
@@ -29,12 +19,15 @@ const rise = {
 const LandingPageTwo = () => {
     const { setShowLoginPopUp } = useContext(Context)
     const reduce = useReducedMotion()
+    const [wordIdx, setWordIdx] = useState(0)
 
-    const float = (dist, dur, delay = 0) =>
-        reduce ? {} : {
-            animate: { y: [0, -dist, 0] },
-            transition: { duration: dur, repeat: Infinity, ease: 'easeInOut', delay },
-        }
+    // the last words of the headline rotate; nothing moves for people who prefer reduced motion
+    useEffect(() => {
+        if (reduce) return
+        const t = setInterval(() => setWordIdx((i) => (i + 1) % rotating.length), 2600)
+        return () => clearInterval(t)
+    }, [reduce])
+
 
     return (
         <section id="hero" className="lp-hero">
@@ -47,28 +40,40 @@ const LandingPageTwo = () => {
                 <motion.div className="lp-hero-left" variants={container} initial="hidden" animate="show">
                     <motion.div className="lp-badge" variants={rise}>
                         <span className="lp-badge-dot" />
-                        Free GST invoicing for Indian businesses
+                        New: create invoices from a message, a photo or your voice
                     </motion.div>
 
-                    <h1 className="lp-hero-title">
-                        {titleWords.map((w, i) => (
-                            <React.Fragment key={i}>
-                                {w.br && <br />}
+                    <motion.h1 className="lp-hero-title" variants={rise}>
+                        Create GST invoices
+                        <br />
+                        from a{' '}
+                        <span className="lp-rotor" aria-live="polite">
+                            <AnimatePresence mode="wait" initial={false}>
                                 <motion.span
-                                    variants={rise}
-                                    className={`lp-word ${w.accent ? 'lp-accent-word' : ''}`}
+                                    key={rotating[wordIdx]}
+                                    className="lp-accent-word lp-rotor-word"
+                                    initial={reduce ? false : { opacity: 0, y: 18 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={reduce ? undefined : { opacity: 0, y: -18 }}
+                                    transition={{ duration: 0.35, ease: 'easeOut' }}
                                 >
-                                    {w.text}
-                                </motion.span>{' '}
-                            </React.Fragment>
-                        ))}
-                    </h1>
+                                    {rotating[wordIdx]}
+                                </motion.span>
+                            </AnimatePresence>
+                        </span>
+                    </motion.h1>
 
                     <motion.p className="lp-hero-desc" variants={rise}>
-                        Bookwise simplifies GST billing so you can focus on what matters.
-                        Create professional invoices, track payments, and manage your
-                        finances — all in one elegant workspace.
+                        Bookwise is GST billing built for Indian businesses. Paste a WhatsApp
+                        order, snap a bill or just speak, and get a ready-to-send invoice. Then
+                        track payments, spot late payers and manage your books in one workspace.
                     </motion.p>
+
+                    <motion.ul className="lp-hero-pills" variants={rise} aria-label="Ways to create an invoice">
+                        <li><i className="fa-solid fa-comment-dots" /> Paste a message</li>
+                        <li><i className="fa-solid fa-camera" /> Snap a bill</li>
+                        <li><i className="fa-solid fa-microphone" /> Just speak</li>
+                    </motion.ul>
 
                     <motion.div className="lp-hero-actions" variants={rise}>
                         <motion.button
@@ -89,90 +94,21 @@ const LandingPageTwo = () => {
                         </motion.a>
                     </motion.div>
 
+                    <motion.p className="lp-hero-note" variants={rise}>
+                        <i className="fa-solid fa-lock" /> No credit card needed · Free plan includes 10 invoices
+                    </motion.p>
+
                     <motion.div className="lp-social-proof" variants={rise}>
                         <ul className="lp-trust">
                             <li><i className="fa-solid fa-circle-check" /> GST-compliant invoices</li>
-                            <li><i className="fa-solid fa-circle-check" /> PDF in one click</li>
+                            <li><i className="fa-solid fa-circle-check" /> Invoice from message, photo or voice</li>
                             <li><i className="fa-solid fa-circle-check" /> Free to start</li>
                         </ul>
                     </motion.div>
                 </motion.div>
 
-                {/* RIGHT — dashboard preview */}
-                <motion.div
-                    className="lp-hero-right"
-                    initial={reduce ? false : { opacity: 0, y: 40, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                >
-                    <motion.div className="lp-chip lp-chip-1" {...float(8, 4)}>
-                        <span className="lp-chip-icon lp-green"><i className="fa-solid fa-check" /></span>
-                        <div><strong>Payment received</strong><small>₹12,400 · just now</small></div>
-                    </motion.div>
-
-                    <motion.div className="lp-chip lp-chip-2" {...float(10, 5, 0.8)}>
-                        <span className="lp-chip-icon lp-blue"><i className="fa-solid fa-file-invoice" /></span>
-                        <div><strong>GST invoice ready</strong><small>PDF downloaded</small></div>
-                    </motion.div>
-
-                    <div className="lp-dashboard">
-                        <div className="lp-dash-top">
-                            <i /><i /><i />
-                            <span>bookwise.app / dashboard</span>
-                        </div>
-
-                        <div className="lp-dash-body">
-                            <div className="lp-dash-stats">
-                                <div className="lp-dash-stat">
-                                    <p>Revenue</p>
-                                    <h3>₹<CountUp to={48.3} decimals={1} suffix="L" /></h3>
-                                    <span>+18.4% this month</span>
-                                </div>
-                                <div className="lp-dash-stat">
-                                    <p>Invoices</p>
-                                    <h3><CountUp to={142} /></h3>
-                                    <span>+6 this week</span>
-                                </div>
-                                <div className="lp-dash-stat">
-                                    <p>Overdue</p>
-                                    <h3>₹<CountUp to={12400} /></h3>
-                                    <span className="lp-warn">2 invoices</span>
-                                </div>
-                            </div>
-
-                            <div className="lp-dash-chart">
-                                <p>Revenue — last 12 months</p>
-                                <div className="lp-bars">
-                                    {bars.map((h, i) => (
-                                        <motion.div
-                                            key={i}
-                                            className={`lp-bar ${i > 9 ? 'active' : ''}`}
-                                            initial={reduce ? false : { height: 0 }}
-                                            animate={{ height: `${h}%` }}
-                                            transition={{ duration: 0.8, delay: 0.7 + i * 0.05, ease: 'easeOut' }}
-                                        />
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div className="lp-dash-list">
-                                {invoices.map((inv, i) => (
-                                    <motion.div
-                                        className="lp-dash-row"
-                                        key={inv.name}
-                                        initial={reduce ? false : { opacity: 0, x: 16 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        transition={{ delay: 1.2 + i * 0.15 }}
-                                    >
-                                        <span>{inv.name}</span>
-                                        <span>{inv.amount}</span>
-                                        <span className={`lp-status lp-status-${inv.status}`}>{inv.status}</span>
-                                    </motion.div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                </motion.div>
+                {/* RIGHT — animated product demo */}
+                <HeroDemo />
             </div>
         </section>
     )

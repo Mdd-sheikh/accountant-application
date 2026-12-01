@@ -101,6 +101,13 @@ export const Login = async (req, res) => {
             });
         }
 
+        if (!user.password) {
+            return res.status(401).json({
+                message: "This account has no password. Sign in with Google or your mobile number instead.",
+                success: false
+            });
+        }
+
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
             return res.status(401).json({
@@ -197,7 +204,8 @@ export const ChangePassword = async (req, res) => {
         }
 
         const user = await UserRegister.findById(req.actor._id);
-        const ok = await bcrypt.compare(String(currentPassword || ""), user.password);
+        // accounts created with a mobile OTP have no password yet, so they can simply set one
+        const ok = !user.password || await bcrypt.compare(String(currentPassword || ""), user.password);
         if (!ok) return res.status(401).json({ success: false, message: "Your current password is not correct" });
 
         user.password = await bcrypt.hash(newPassword, 10);

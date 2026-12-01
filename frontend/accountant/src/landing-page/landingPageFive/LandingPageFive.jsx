@@ -39,6 +39,27 @@ const features = [
     points: ["Automatic backups", "Data encryption", "Access from any device"],
     footer: "Your data is always safe",
   },
+  {
+    title: "AI Smart Fill & Voice",
+    icon: "fa-wand-magic-sparkles",
+    badge: "New",
+    points: ["Invoice from a WhatsApp message or bill photo", "Just speak it, in English or Hindi (Premium)", "Review before you save"],
+    footer: "From message to invoice in seconds",
+  },
+  {
+    title: "Smart Insights",
+    icon: "fa-brain",
+    badge: "New",
+    points: ["Late-payer score for every customer", "Cash-flow forecast", "Ask in plain English, like “unpaid this month”"],
+    footer: "Know who pays late before it hurts",
+  },
+  {
+    title: "Mistake-Proof Invoices",
+    icon: "fa-shield-halved",
+    badge: "New",
+    points: ["Catches wrong GST, duplicates and missing details", "Health scan of saved invoices", "Expiry and due-date reminders"],
+    footer: "Fewer errors, fewer notices",
+  },
 ];
 
 const grid = {
@@ -79,6 +100,7 @@ const LandingPageFive = () => (
             <div className="lp-feature-icon">
               <i className={`fa-solid ${item.icon}`} />
             </div>
+            {item.badge && <span className="lp-feature-badge">{item.badge}</span>}
             <h3>{item.title}</h3>
             <ul>
               {item.points.map((p) => (

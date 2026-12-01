@@ -5,7 +5,7 @@ import Reveal from "../shared/Reveal";
 const faqs = [
   {
     q: "Is Bookwise free to use?",
-    a: "Yes. You can create unlimited GST invoices, download them as PDF and share them with customers at no cost.",
+    a: "You can start free with 10 invoices to try everything out. When you need more, Standard gives you 100 invoices a month and Premium is unlimited. See the pricing section for the details.",
   },
   {
     q: "Can I create GST invoices with Bookwise?",
@@ -18,6 +18,22 @@ const faqs = [
   {
     q: "Does Bookwise work on mobile?",
     a: "Yes. Bookwise works on phones, tablets and desktop browsers — no app install required.",
+  },
+  {
+    q: "What is Smart Fill?",
+    a: "Smart Fill creates an invoice draft from a pasted message (like a WhatsApp order) or a photo or PDF of a bill. It picks out the customer, items, prices and GST. You review and edit everything before saving. It is available on the Standard and Premium plans.",
+  },
+  {
+    q: "Can I create an invoice by speaking?",
+    a: "Yes, on the Premium plan. Tap the mic, describe the invoice in English or Hindi, and Bookwise drafts it for you to review. The recording is used only to read the invoice and is not stored.",
+  },
+  {
+    q: "Does Bookwise tell me which customers pay late?",
+    a: "Yes. Bookwise scores each customer on how they have paid in the past and forecasts your cash flow, so you can follow up early. It also checks invoices for common GST mistakes and duplicates before you send them.",
+  },
+  {
+    q: "Can my team use it?",
+    a: "Yes. Standard includes 2 team members and Premium includes 10, each with their own login and role-based permissions.",
   },
 ];
 

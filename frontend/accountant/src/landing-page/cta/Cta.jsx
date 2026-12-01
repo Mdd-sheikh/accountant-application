@@ -12,7 +12,7 @@ const Cta = () => {
         <Reveal className="lp-cta">
           <div className="lp-cta-glow" aria-hidden="true" />
           <h2>Ready to simplify your billing?</h2>
-          <p>Create professional GST invoices in seconds. Free to start, no credit card needed.</p>
+          <p>Create GST invoices from a message, a photo or your voice, and get paid faster. Free to start, no credit card needed.</p>
           <motion.button
             className="lp-btn lp-btn-white lp-btn-lg"
             onClick={() => setShowLoginPopUp(true)}

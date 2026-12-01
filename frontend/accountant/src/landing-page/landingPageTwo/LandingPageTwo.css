@@ -50,7 +50,7 @@
 .hero-blob-1 {
   width: 500px;
   height: 500px;
-  background: rgba(42,110,245,0.15);
+  background: rgba(22, 58, 112,0.15);
   top: -100px;
   right: -120px;
 }
@@ -58,7 +58,7 @@
 .hero-blob-2 {
   width: 400px;
   height: 400px;
-  background: rgba(18,201,142,0.12);
+  background: rgba(39, 131, 74,0.12);
   bottom: -100px;
   left: -120px;
 }
@@ -97,7 +97,7 @@
 .hero-badge .dot {
   width: 8px;
   height: 8px;
-  background: #12c98e;
+  background: #27834A;
   border-radius: 50%;
 }
 
@@ -111,7 +111,7 @@
 }
 
 .accent-word {
-  color: #2a6ef5;
+  color: #163A70;
 }
 
 /* DESCRIPTION */
@@ -140,7 +140,7 @@
 }
 
 .btn-accent {
-  background: #2a6ef5;
+  background: #163A70;
   color: #fff;
 }
 
@@ -256,7 +256,7 @@
 
 .dash-stat-change {
   font-size: 12px;
-  color: #12c98e;
+  color: #27834A;
 }
 
 /* CHART */
@@ -284,7 +284,7 @@
 }
 
 .dash-bar.active {
-  background: #2a6ef5;
+  background: #163A70;
 }
 
 /* INVOICE */
@@ -310,7 +310,7 @@
   font-size: 11px;
 }
 
-.status-paid { background: #e6f7ef; color: #12c98e; }
+.status-paid { background: #e6f7ef; color: #27834A; }
 .status-pending { background: #fff4e5; color: #f39c12; }
 .status-draft { background: #eee; color: #888; }
 

@@ -1,5 +1,7 @@
 import express from 'express'
 import { GetUser, Login, Registration, UpdateProfile, ChangePassword, ForgotPassword, ResetPassword } from '../controller/User.js'
+import { SendOtp, VerifyOtp } from '../controller/otpAuth.js'
+import { GoogleLogin, GoogleConfig } from '../controller/googleAuth.js'
 import auth from '../middleware/auth.js';
 import rateLimit from '../middleware/rateLimit.js';
 
@@ -9,6 +11,14 @@ const router = express.Router()
 
 router.post("/register", Registration);
 router.post("/login", Login)
+
+// "Continue with Google" (the app asks /google/config whether to show the button)
+router.get("/google/config", GoogleConfig)
+router.post("/google", rateLimit({ windowMs: 60 * 60 * 1000, max: 60 }), GoogleLogin)
+
+// sign in / register with a mobile number and a one-time code (limited so it cannot be used to spam phones)
+router.post("/otp/send", rateLimit({ windowMs: 60 * 60 * 1000, max: 12 }), SendOtp)
+router.post("/otp/verify", rateLimit({ windowMs: 60 * 60 * 1000, max: 40 }), VerifyOtp)
 router.get("/profile", auth, GetUser)
 router.put("/profile", auth, UpdateProfile)
 router.put("/password", auth, ChangePassword)
