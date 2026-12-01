@@ -9,6 +9,7 @@ import ShareModal from "./ShareModal";
 import { DOCS, GST_SLABS, PAY_METHODS } from "./docConfig";
 import { INDIAN_STATES, isInterState } from "../../utils/states";
 import { addDaysISO, apiError, authHeaders, formatINR, todayISO } from "../../utils/format";
+import { isPlanError } from "../../utils/planBus";
 
 const blankLine = () => ({ key: Math.random().toString(36).slice(2), name: "", hsnCode: "", unit: "", quantity: "1", price: "", discount: "", gstRate: "18" });
 const num = (v) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : 0);
@@ -25,7 +26,7 @@ const DocumentEditor = ({ type }) => {
   const { id } = useParams();                 // present when editing
   const navigate = useNavigate();
 
-  const { API_URL, UserCustomerData, items: catalogue, companyList, GetSignature, invoices, loadAllData } = useContext(Context);
+  const { API_URL, UserCustomerData, items: catalogue, companyList, GetSignature, invoices, loadAllData, planInfo, openUpgrade } = useContext(Context);
 
   const [number, setNumber] = useState("");
   const [customerId, setCustomerId] = useState("");
@@ -60,6 +61,17 @@ const DocumentEditor = ({ type }) => {
   const company = companyList.find((c) => c._id === companyId);
   const customer = UserCustomerData.find((c) => c._id === customerId);
   const signature = GetSignature.find((s) => s._id === signatureId);
+
+  // at the plan limit: say so right away instead of after the form is filled in
+  const atLimit = isInvoice && !id && !!planInfo?.invoices?.blocked;
+  useEffect(() => {
+    if (!atLimit) return;
+    const i = planInfo.invoices;
+    openUpgrade({
+      code: "PLAN_LIMIT", plan: planInfo.plan, used: i.used, limit: i.limit, resetsOn: i.resetsOn, upgradeTo: planInfo.suggested,
+      message: `You have used all ${i.limit} invoices on the ${planInfo.planName} plan${i.period === "month" ? " this month" : ""}. Upgrade to keep creating invoices.`,
+    });
+  }, [atLimit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- defaults ----------
   useEffect(() => {
@@ -232,7 +244,7 @@ const DocumentEditor = ({ type }) => {
       if (thenShare) setSharing(record);
       else navigate(cfg.listPath);
     } catch (err) {
-      toast.error(apiError(err, `Could not save the ${cfg.label.toLowerCase()}`));
+      if (!isPlanError(err)) toast.error(apiError(err, `Could not save the ${cfg.label.toLowerCase()}`));   // plan limits open the upgrade popup instead
     } finally {
       setSaving(false);
     }
@@ -267,6 +279,20 @@ const DocumentEditor = ({ type }) => {
           <Link to={cfg.listPath} className="ac-btn ac-btn-ghost">Cancel</Link>
         </div>
       </div>
+
+      {isInvoice && !id && planInfo?.invoices?.limit != null && (planInfo.invoices.blocked || planInfo.invoices.nearLimit) && (
+        <div className={`de-plan ${planInfo.invoices.blocked ? "blocked" : ""}`}>
+          <span>
+            <i className={`fa-solid ${planInfo.invoices.blocked ? "fa-circle-exclamation" : "fa-gauge-high"}`} />{" "}
+            {planInfo.invoices.blocked
+              ? `You've used all ${planInfo.invoices.limit} invoices on the ${planInfo.planName} plan.`
+              : `${planInfo.invoices.remaining} invoice${planInfo.invoices.remaining === 1 ? "" : "s"} left on the ${planInfo.planName} plan (${planInfo.invoices.used} of ${planInfo.invoices.limit} used).`}
+          </span>
+          {planInfo.suggested && planInfo.canPay !== false && (
+            <button onClick={() => openUpgrade({ message: "Choose a plan to keep working without limits.", upgradeTo: planInfo.suggested })}>Upgrade</button>
+          )}
+        </div>
+      )}
 
       <div className="de-layout">
         <div className="de-main">

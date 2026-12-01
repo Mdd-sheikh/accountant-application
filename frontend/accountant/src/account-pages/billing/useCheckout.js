@@ -1,0 +1,72 @@
+import { useCallback, useContext, useState } from "react";
+import axios from "axios";
+import { toast } from "react-toastify";
+import { Context } from "../../context/Context";
+import { apiError, authHeaders } from "../../utils/format";
+
+const loadRazorpay = () =>
+  new Promise((resolve, reject) => {
+    if (window.Razorpay) return resolve(window.Razorpay);
+    const s = document.createElement("script");
+    s.src = "https://checkout.razorpay.com/v1/checkout.js";
+    s.async = true;
+    s.onload = () => (window.Razorpay ? resolve(window.Razorpay) : reject(new Error("Razorpay did not load")));
+    s.onerror = () => reject(new Error("Could not reach Razorpay. Check your internet connection."));
+    document.body.appendChild(s);
+  });
+
+/**
+ * Starts a Razorpay checkout for a plan.
+ *  1. the server creates the order (the price is decided there)
+ *  2. Razorpay Checkout opens
+ *  3. after payment the server verifies the signature and switches the plan on
+ */
+const useCheckout = ({ onPaid } = {}) => {
+  const { API_URL, loadAllData } = useContext(Context);
+  const [busy, setBusy] = useState("");          // "standard:monthly" while working
+
+  const start = useCallback(async (plan, cycle) => {
+    const key = `${plan}:${cycle}`;
+    setBusy(key);
+    try {
+      const { data: order } = await axios.post(`${API_URL}/billing/order`, { plan, cycle }, authHeaders());
+      const Razorpay = await loadRazorpay();
+
+      await new Promise((resolve) => {
+        const rzp = new Razorpay({
+          key: order.keyId,
+          amount: order.amount,
+          currency: order.currency,
+          order_id: order.orderId,
+          name: "Bookwise",
+          description: order.description,
+          prefill: order.prefill,
+          theme: { color: "#2a6ef5" },
+          modal: { ondismiss: resolve },
+          handler: async (resp) => {
+            try {
+              const { data } = await axios.post(`${API_URL}/billing/verify`, resp, authHeaders());
+              toast.success(data.message || "Plan upgraded");
+              await loadAllData();
+              onPaid?.(data);
+            } catch (err) {
+              toast.error(apiError(err, "We could not confirm the payment. If money was deducted, it will be applied shortly — or contact support with your payment ID."), { autoClose: 12000 });
+            } finally {
+              resolve();
+            }
+          },
+        });
+        rzp.on("payment.failed", (r) => toast.error(r?.error?.description || "The payment failed. You have not been charged."));
+        rzp.open();
+      });
+    } catch (err) {
+      toast.error(apiError(err, err.message));
+    } finally {
+      setBusy("");
+    }
+  }, [API_URL, loadAllData, onPaid]);
+
+  return { start, busy };
+};
+
+export default useCheckout;

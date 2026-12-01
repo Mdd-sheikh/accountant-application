@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 import validator from "validator";
 import { UserRegister } from "../models/User.js";
+import { PlanError, assertCanAddMember, sendPlanError } from "../utils/plans.js";
 
 const ROLES = ["admin", "staff", "viewer"];
 const fail = (res, code, message) => res.status(code).json({ success: false, message });
@@ -32,6 +33,8 @@ export const addMember = async (req, res) => {
     const exists = await UserRegister.findOne({ email: email.toLowerCase() });
     if (exists) return fail(res, 409, "That email is already registered");
 
+    await assertCanAddMember(req.user._id);
+
     const member = await UserRegister.create({
       name: name.trim(),
       email: email.toLowerCase(),
@@ -41,7 +44,7 @@ export const addMember = async (req, res) => {
       active: true,
     });
     res.status(201).json({ success: true, member: present(member) });
-  } catch (error) { fail(res, 500, error.message); }
+  } catch (error) { if (error instanceof PlanError) return sendPlanError(res, error); fail(res, 500, error.message); }
 };
 
 export const updateMember = async (req, res) => {

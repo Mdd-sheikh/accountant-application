@@ -19,6 +19,9 @@ import emailRouter from './routes/emailRouter.js'
 import complianceRouter from './routes/complianceRouter.js'
 import teamRouter from './routes/teamRouter.js'
 import { startScheduler } from './utils/scheduler.js'
+import billingRouter from './routes/billingRouter.js'
+import activityRouter from './routes/activityRouter.js'
+import activityLogger from './middleware/activity.js'
 
 dotenv.config()
 
@@ -26,7 +29,8 @@ const app = express()
 const port = (process.env.PORT || 5000)
 
 app.use(cors())
-app.use(express.json())
+// the raw body is kept so Razorpay webhook signatures can be checked
+app.use(express.json({ verify: (req, _res, buf) => { req.rawBody = buf; } }))
 app.use(express.urlencoded({ extended: true }));  
 
 // automatic create folder for store images
@@ -34,6 +38,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // api endpoint
 
+app.use("/api", activityLogger)      // records who changed what (reads the response, never blocks it)
 app.use("/api/user", router)
 app.use("/api/customer", customerRouter);
 app.use("/api/items", itemrouter);
@@ -50,6 +55,8 @@ app.use("/api/recurring", recurringRouter)
 app.use("/api/email", emailRouter)
 app.use("/api/compliance", complianceRouter)
 app.use("/api/team", teamRouter)
+app.use("/api/billing", billingRouter)
+app.use("/api/activity", activityRouter)
 
 
 // mongo db cnnection

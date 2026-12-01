@@ -10,6 +10,7 @@ import {
 } from "../utils/documentBuilder.js";
 import { moveStock, reverseMoves } from "../utils/stock.js";
 import { nextRunAfter } from "../utils/recurrence.js";
+import { PlanError, assertCanCreateInvoice, assertFeature, sendPlanError } from "../utils/plans.js";
 
 const isValidId = (id) => mongoose.isValidObjectId(id);
 
@@ -45,6 +46,9 @@ export const issueInvoice = async (userId, body) => {
     Receipt, Remark, terms, placeOfSupply, date, dueDate, amountReceived,
     recurringId
   } = body;
+
+  // plan limit (does nothing until billing is switched on)
+  await assertCanCreateInvoice(userId);
 
   if (!Array.isArray(items) || items.length === 0) throw new HttpError(400, "Items required");
   if (!customer || !company) throw new HttpError(400, "Customer & Company required");
@@ -97,6 +101,7 @@ export const issueInvoice = async (userId, body) => {
 export const createInvoice = async (req, res) => {
   try {
     const userId = req.user._id;
+    if (req.body.recurring) await assertFeature(userId, "recurring");
     const { invoice: created, stockWarnings } = await issueInvoice(userId, req.body);
 
     // "repeat this invoice" — schedule the next one
@@ -138,6 +143,7 @@ export const createInvoice = async (req, res) => {
     });
 
   } catch (error) {
+    if (error instanceof PlanError) return sendPlanError(res, error);
     if (error instanceof HttpError) {
       return res.status(error.status).json({ success: false, message: error.message });
     }

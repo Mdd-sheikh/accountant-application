@@ -95,6 +95,8 @@ const invoiceSchema = new mongoose.Schema({
     cancelledAt: Date,
 
     stockMoves: [{ name: String, qty: Number }],       // stock taken out when the invoice was issued
+    remindersSent: { type: Number, default: 0 },
+    lastReminderAt: Date,
     recurringId: { type: mongoose.Schema.Types.ObjectId, ref: "recurring" },
 
     terms: { type: String, trim: true, maxlength: 2000 },

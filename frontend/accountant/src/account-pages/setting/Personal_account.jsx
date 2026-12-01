@@ -7,6 +7,8 @@ import { Context } from "../../context/Context";
 import Modal from "../components/Modal";
 import useRole from "../../utils/useRole";
 import { apiError, authHeaders, formatDate } from "../../utils/format";
+import { isPlanError } from "../../utils/planBus";
+import SubscriptionPanel from "../billing/SubscriptionPanel";
 
 const SIGN_FONTS = ["Clicker Script", "Bree Serif", "Jost", "Quicksand"];
 const ROLE_INFO = {
@@ -34,8 +36,10 @@ const renderSignature = async (text, font) => {
 
 const TABS = [
   { key: "profile", label: "Profile", icon: "fa-user" },
+  { key: "subscription", label: "Subscription", icon: "fa-crown" },
   { key: "signature", label: "Signatures", icon: "fa-signature" },
   { key: "team", label: "Team", icon: "fa-users", managerOnly: true },
+  { key: "activity", label: "Activity", icon: "fa-clock-rotate-left", managerOnly: true },
   { key: "security", label: "Security", icon: "fa-shield-halved" },
 ];
 
@@ -66,9 +70,11 @@ const Personal_account = () => {
         </nav>
 
         <div className="st-body">
-          {tab === "profile" && <ProfileTab API_URL={API_URL} user={userinformation} setUser={setUserinformation} role={role} company={companyList?.[0]} canWrite={canWrite} />}
+          {tab === "profile" && <ProfileTab API_URL={API_URL} user={userinformation} setUser={setUserinformation} role={role} company={companyList?.[0]} canWrite={canWrite} onSubscription={() => setTab("subscription")} />}
+          {tab === "subscription" && <SubscriptionPanel />}
           {tab === "signature" && <SignatureTab API_URL={API_URL} list={GetSignature} reload={loadAllData} canWrite={canWrite} />}
           {tab === "team" && isManager && <TeamTab API_URL={API_URL} myRole={role} />}
+          {tab === "activity" && isManager && <ActivityTab API_URL={API_URL} />}
           {tab === "security" && <SecurityTab API_URL={API_URL} />}
         </div>
       </div>
@@ -77,7 +83,8 @@ const Personal_account = () => {
 };
 
 /* ---------------------------------------------------------------- profile */
-const ProfileTab = ({ API_URL, user, setUser, role, company }) => {
+const ProfileTab = ({ API_URL, user, setUser, role, company, onSubscription }) => {
+  const { planInfo } = useContext(Context);
   const [name, setName] = useState(user?.name || "");
   const [busy, setBusy] = useState(false);
   useEffect(() => setName(user?.name || ""), [user?.name]);
@@ -103,6 +110,21 @@ const ProfileTab = ({ API_URL, user, setUser, role, company }) => {
         </div>
       </div>
       <p className="st-roleinfo">{ROLE_INFO[role]}</p>
+
+      {planInfo && (
+        <button type="button" className="st-sub-line" onClick={onSubscription}>
+          <span className="st-sub-ico"><i className="fa-solid fa-crown" /></span>
+          <span>
+            <b>{planInfo.planName} plan</b>
+            <small>
+              {planInfo.active
+                ? `Started ${formatDate(planInfo.periodStart)} · expires ${formatDate(planInfo.periodEnd)} (${planInfo.daysLeft} day${planInfo.daysLeft === 1 ? "" : "s"} left)`
+                : planInfo.expired ? `Expired on ${formatDate(planInfo.endedOn)} — renew to continue` : "No expiry · upgrade any time"}
+            </small>
+          </span>
+          <i className="fa-solid fa-chevron-right" />
+        </button>
+      )}
 
       <div className="ac-form-grid">
         <div className="ac-field"><label htmlFor="st-name">Your name</label><input id="st-name" className="ac-input" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></div>
@@ -247,7 +269,7 @@ const TeamTab = ({ API_URL, myRole }) => {
       else await axios.post(`${API_URL}/team/add`, form, authHeaders());
       toast.success(form.id ? "Team member updated" : "Team member added");
       setForm(null); load();
-    } catch (err) { toast.error(apiError(err)); } finally { setBusy(false); }
+    } catch (err) { if (!isPlanError(err)) toast.error(apiError(err)); } finally { setBusy(false); }
   };
 
   const toggleActive = async (m) => {
@@ -328,6 +350,60 @@ const TeamTab = ({ API_URL, myRole }) => {
         footer={<><button className="ac-btn ac-btn-ghost" onClick={() => setRemoving(null)}>Keep</button><button className="ac-btn ac-btn-danger" onClick={confirmRemove} disabled={busy}>{busy ? "Removing…" : "Remove"}</button></>}>
         <p className="inv-hint"><b>{removing?.name}</b> will no longer be able to log in. Anything they created stays in your books.</p>
       </Modal>
+    </section>
+  );
+};
+
+/* --------------------------------------------------------------- activity */
+const ago = (d) => {
+  const s = Math.max(1, Math.round((Date.now() - new Date(d)) / 1000));
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  if (s < 7 * 86400) return `${Math.floor(s / 86400)} d ago`;
+  return formatDate(d);
+};
+
+const ActivityTab = ({ API_URL }) => {
+  const [items, setItems] = useState([]);
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async (p) => {
+    setLoading(true); setError("");
+    try {
+      const { data } = await axios.get(`${API_URL}/activity/list`, { ...authHeaders(), params: { page: p } });
+      setItems((prev) => (p === 1 ? data.items : [...prev, ...data.items]));
+      setPage(data.page); setPages(data.pages);
+    } catch (err) { setError(apiError(err, "Could not load the activity log")); } finally { setLoading(false); }
+  }, [API_URL]);
+  useEffect(() => { load(1); }, [load]);
+
+  return (
+    <section className="ac-card st-card">
+      <h2>Activity</h2>
+      <p className="st-sub">Everything that was created, changed or cancelled — and by whom. Kept for one year.</p>
+      {error ? (
+        <div className="ac-empty"><i className="fa-solid fa-triangle-exclamation" /><strong>{error}</strong><button className="ac-btn ac-btn-primary" style={{ marginTop: 12 }} onClick={() => load(1)}>Try again</button></div>
+      ) : items.length === 0 && !loading ? (
+        <div className="ac-empty"><i className="fa-solid fa-clock-rotate-left" /><strong>No activity yet</strong><p>Changes you and your team make will show up here.</p></div>
+      ) : (
+        <ul className="st-activity">
+          {items.map((a) => (
+            <li key={a._id}>
+              <span className="ac-avatar">{(a.actorName || "?").charAt(0).toUpperCase()}</span>
+              <div>
+                <p><b>{a.actorName}</b> {a.actorRole && a.actorRole !== "owner" && <em>{a.actorRole}</em>} {a.action.charAt(0).toLowerCase() + a.action.slice(1)}{a.detail && <> · <strong>{a.detail}</strong></>}</p>
+                <small title={new Date(a.createdAt).toLocaleString("en-IN")}>{ago(a.createdAt)}</small>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {loading && <div className="ac-skel" style={{ height: 60, marginTop: 8 }} />}
+      {!loading && page < pages && <div className="st-actions" style={{ justifyContent: "center" }}><button className="ac-btn ac-btn-ghost" onClick={() => load(page + 1)}>Load more</button></div>}
     </section>
   );
 };

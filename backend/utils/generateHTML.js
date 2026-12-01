@@ -47,6 +47,19 @@ const DEFAULT_TERMS = {
   salesreturn: "Goods returned are subject to inspection by the supplier.",
 };
 
+const PAY_CSS = `
+  .pay { display: flex; gap: 20px; align-items: center; margin-top: 18px; padding: 12px 16px; border: 1px dashed #c9d1e3; border-radius: 10px; page-break-inside: avoid; }
+  .pay-qr { text-align: center; flex: none; }
+  .pay-qr img { width: 92px; height: 92px; display: block; margin: 0 auto 3px; }
+  .pay-qr small { display: block; font-size: 9px; line-height: 1.35; color: #666; }
+  .pay-bank h4 { font-size: 9px; letter-spacing: 1.2px; text-transform: uppercase; color: #777; margin: 0 0 4px; font-weight: 700; }
+  .pay-bank table { border-collapse: collapse; }
+  .pay-bank td { font-size: 10.5px; padding: 1.5px 14px 1.5px 0; vertical-align: top; }
+  .pay-bank td:first-child { color: #777; white-space: nowrap; }
+  .pay-bank td:last-child { color: #111; font-weight: 600; }
+  .pay-note { font-size: 10px; color: #777; margin-top: 4px; }
+`;
+
 const initials = (name) =>
   String(name || "B").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "B";
 
@@ -156,6 +169,26 @@ export const generateHTML = (doc, type = "invoice", assets = {}) => {
   noteBits.push(`<h4>Terms &amp; conditions</h4><p>${esc(doc.terms || DEFAULT_TERMS[type])}</p>`);
   const notesBlock = `<div class="notes">${noteBits.join("")}</div>`;
 
+  // ── HOW TO PAY (UPI QR + bank details) ────────────────────────
+  let paymentBlock = "";
+  const pay = assets.pay;
+  if (pay) {
+    const qr = pay.qr
+      ? `<div class="pay-qr"><img src="${pay.qr}" alt=""><small>Scan with any UPI app<br><b>₹${money(pay.amount)}</b></small></div>`
+      : "";
+    const b = pay.bank;
+    const bank = b
+      ? `<div class="pay-bank"><h4>Pay by bank transfer</h4><table>
+          ${b.name ? `<tr><td>Account name</td><td>${esc(b.name)}</td></tr>` : ""}
+          ${b.bank ? `<tr><td>Bank</td><td>${esc(b.bank)}${b.branch ? `, ${esc(b.branch)}` : ""}</td></tr>` : ""}
+          <tr><td>Account no.</td><td>${esc(b.account)}</td></tr>
+          <tr><td>IFSC</td><td>${esc(b.ifsc)}</td></tr>
+          ${pay.upiId ? `<tr><td>UPI ID</td><td>${esc(pay.upiId)}</td></tr>` : ""}
+        </table></div>`
+      : `<div class="pay-bank"><h4>Pay by UPI</h4><table><tr><td>UPI ID</td><td>${esc(pay.upiId)}</td></tr></table></div>`;
+    paymentBlock = `<div class="pay">${qr}${bank}</div>`;
+  }
+
   const signatureImg = assets.signature ? `<img src="${assets.signature}" alt="">` : "";
 
   // split/join keeps "$" in user text from being treated specially
@@ -184,6 +217,8 @@ export const generateHTML = (doc, type = "invoice", assets = {}) => {
   put("{{billAmount}}", money(doc.totalAmount));
   put("{{payableBlock}}", payableBlock);
   put("{{notesBlock}}", notesBlock);
+  put("{{paymentBlock}}", paymentBlock);
+  put("{{payCss}}", PAY_CSS);
   put("{{signatureImg}}", signatureImg);
 
   return template;

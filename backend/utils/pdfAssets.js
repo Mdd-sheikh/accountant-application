@@ -5,6 +5,7 @@
 import axios from "axios";
 import companymodel from "../models/company.js";
 import { PDF_TEMPLATES, safeAccent, safeTemplate } from "./generateHTML.js";
+import { buildPaymentInfo } from "./payments.js";
 
 // uploads go to Cloudinary; nothing else may be fetched
 const ALLOWED_HOST = /(^|\.)cloudinary\.com$/i;
@@ -41,7 +42,7 @@ export const resolvePdfAssets = async (doc, overrides = {}) => {
   if (doc.company?.companyId) {
     try {
       live = await companymodel.findOne({ _id: doc.company.companyId, userId: doc.userId })
-        .select("companyProfile pdfTemplate pdfAccent");
+        .select("compnayName companyProfile pdfTemplate pdfAccent upiId bankAccountName bankName bankAccountNumber bankIfsc bankBranch");
     } catch { /* ignore */ }
   }
 
@@ -54,12 +55,15 @@ export const resolvePdfAssets = async (doc, overrides = {}) => {
     if (logo) break;
   }
   const signature = await toDataUri(doc.signature?.imageUrl);
+  const type = doc.invoiceNumber ? "invoice" : doc.type;
+  const pay = await buildPaymentInfo(doc, type, live).catch(() => null);
 
   return {
     logo,
     signature,
     template: safeTemplate(PDF_TEMPLATES.includes(overrides.template) ? overrides.template : live?.pdfTemplate),
     accent: safeAccent(overrides.accent || live?.pdfAccent),
+    pay,
     logoStatus: logo ? "embedded" : logoUrl ? "failed" : "none",
   };
 };

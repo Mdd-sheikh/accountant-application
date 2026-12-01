@@ -1,10 +1,11 @@
 import React, { useContext, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-toastify";
 import "./Customer.css";
 import { Context } from "../../context/Context";
 import Modal from "../components/Modal";
+import ImportCSV from "../components/ImportCSV";
 import { authHeaders, formatINR, formatINRWhole } from "../../utils/format";
 
 const GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
@@ -19,13 +20,15 @@ const Customer = () => {
   const { API_URL, UserCustomerData, invoices, loadAllData } = useContext(Context);
   const navigate = useNavigate();
 
-  const [search, setSearch] = useState("");
+  const [params] = useSearchParams();
+  const [search, setSearch] = useState(params.get("q") || "");
   const [form, setForm] = useState(EMPTY);
   const [editingId, setEditingId] = useState(null); // null closed · "new" · id
   const [deleting, setDeleting] = useState(null);
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [fetchingGst, setFetchingGst] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   // billed / outstanding per customer, computed from the invoices already loaded
   const ledger = useMemo(() => {
@@ -152,6 +155,7 @@ const Customer = () => {
           <p>Your customers, with what you've billed them and what they still owe.</p>
         </div>
         <div className="ac-actions">
+          <button className="ac-btn ac-btn-ghost" onClick={() => setImporting(true)}><i className="fa-solid fa-file-import" /> Import CSV</button>
           <button className="ac-btn ac-btn-primary" onClick={openNew}><i className="fa-solid fa-user-plus" /> Add customer</button>
         </div>
       </div>
@@ -197,6 +201,7 @@ const Customer = () => {
                     <td data-label="To collect" className="num strong">{r.balance > 0 ? <span className="warn">{formatINR(r.balance)}</span> : <span className="ac-badge ac-badge-green">Settled</span>}</td>
                     <td className="act">
                       <div className="ac-row-actions">
+                        <button className="ac-icon-btn" title="Ledger (account statement)" onClick={() => navigate(`/503/ledger/${c._id}`)}><i className="fa-solid fa-book" /></button>
                         <button className="ac-icon-btn" title="Create invoice" onClick={() => navigate("/503/invoice/create")}><i className="fa-solid fa-file-invoice" /></button>
                         <button className="ac-icon-btn" title="Edit" onClick={() => openEdit(c)}><i className="fa-solid fa-pen" /></button>
                         <button className="ac-icon-btn danger" title="Delete" onClick={() => setDeleting(c)}><i className="fa-solid fa-trash" /></button>
@@ -277,6 +282,35 @@ const Customer = () => {
           <textarea id="cu-notes" name="notes" className="ac-textarea" rows={3} maxLength={500} value={form.notes} onChange={setTop} />
         </div>
       </Modal>
+
+      <ImportCSV
+        open={importing}
+        onClose={() => setImporting(false)}
+        title="Import customers"
+        columns={[
+          { key: "name", label: "Name", required: true, aliases: ["customer", "party", "company"] },
+          { key: "phone", label: "Phone", aliases: ["mobile", "contact"] },
+          { key: "email", label: "Email" },
+          { key: "gstin", label: "GSTIN", aliases: ["gst", "gstnumber"] },
+          { key: "address", label: "Address", aliases: ["line1", "street"] },
+          { key: "city", label: "City" },
+          { key: "state", label: "State" },
+          { key: "pincode", label: "Pincode", aliases: ["pin", "zip"] },
+        ]}
+        sample={[["Beta Industries Ltd", "9123456780", "accounts@beta.in", "27ABCDE9999F1Z2", "Plot 5 Andheri East", "Mumbai", "Maharashtra", "400069"]]}
+        validate={(r) => {
+          if (!r.name) return "Name is missing";
+          if (r.gstin && !GSTIN_RE.test(r.gstin.toUpperCase())) return "Invalid GSTIN";
+          if (r.phone && !/^[6-9]\d{9}$/.test(r.phone.replace(/\D/g, "").slice(-10))) return "Invalid phone";
+          if (r.pincode && !/^\d{6}$/.test(r.pincode)) return "Pincode must be 6 digits";
+          return "";
+        }}
+        send={(r) => axios.post(`${API_URL}/customer/create`, {
+          name: r.name, email: r.email, phone: r.phone.replace(/\D/g, "").slice(-10), gstNumber: r.gstin.toUpperCase(),
+          address: { line1: r.address, city: r.city, state: r.state, pincode: r.pincode },
+        }, authHeaders())}
+        onDone={loadAllData}
+      />
 
       {/* delete */}
       <Modal

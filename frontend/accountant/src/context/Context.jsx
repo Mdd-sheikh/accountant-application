@@ -1,5 +1,6 @@
 import axios from "axios";
 import { createContext, useState, useEffect } from "react";
+import { emitUpgrade, FALLBACK_PLANS, isPlanError, onUpgrade } from "../utils/planBus";
 
 
 
@@ -81,6 +82,34 @@ const ContextProvider = ({ children }) => {
     const [items, setItems] = useState([]);
     const [userinformation, setUserinformation] = useState({});
     const [animation, setanimation] = useState(false);
+
+    // ---- plans & upgrade popup ----
+    const [planLoaded, setPlanLoaded] = useState(false);     // has the plan lookup finished (even if it failed)?
+    const [planInfo, setPlanInfo] = useState(null);          // this account's plan + usage (null = not available)
+    const [plans, setPlans] = useState(FALLBACK_PLANS);
+    const [upgrade, setUpgrade] = useState({ open: false, data: null });
+    const openUpgrade = (data = {}) => setUpgrade({ open: true, data });
+    const closeUpgrade = () => setUpgrade({ open: false, data: null });
+
+    // any "plan limit reached" answer (HTTP 402) from the server opens the popup, wherever it came from
+    useEffect(() => {
+        const id = axios.interceptors.response.use(
+            (r) => r,
+            (err) => {
+                if (isPlanError(err)) emitUpgrade(err.response.data);
+                return Promise.reject(err);
+            }
+        );
+        const off = onUpgrade((data) => setUpgrade({ open: true, data }));
+        return () => { axios.interceptors.response.eject(id); off(); };
+    }, []);
+
+    // prices and limits come from the server so they are changed in one place
+    useEffect(() => {
+        axios.get(`${API_URL}/billing/plans`)
+            .then((r) => { if (Array.isArray(r.data?.plans)) setPlans(r.data.plans); })
+            .catch(() => { /* older server: keep the built-in copy */ });
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
     
 
     // ✅ LOAD ALL DATA
@@ -107,10 +136,11 @@ const ContextProvider = ({ children }) => {
                 axios.get(`${API_URL}/invoice/getinvoice`, authConfig),
                 axios.get(`${API_URL}/company/get`, authConfig),
                 axios.get(`${API_URL}/customer/signature/get`, authConfig),
-                axios.get(`${API_URL}/user/profile`, authConfig)
+                axios.get(`${API_URL}/user/profile`, authConfig),
+                axios.get(`${API_URL}/billing/status`, authConfig)
             ]);
 
-            const [customerRes, itemRes, invoiceRes, companyRes, signatureRes, userres] =
+            const [customerRes, itemRes, invoiceRes, companyRes, signatureRes, userres, planRes] =
                 results.map((r) => (r.status === "fulfilled" ? r.value : null));
 
             // an expired / invalid token: send the user back to login
@@ -127,6 +157,8 @@ const ContextProvider = ({ children }) => {
             if (companyRes) setCompanyList(companyRes.data?.companydata || []);
             if (signatureRes) setGetSignature(signatureRes.data?.data || []);
             if (userres) setUserinformation(userres.data?.data || {});
+            if (planRes) setPlanInfo(planRes.data);
+            setPlanLoaded(true);
 
         } catch (error) {
             console.log("LOAD ALL DATA ERROR 👉", error.response?.data || error.message);
@@ -180,7 +212,8 @@ const ContextProvider = ({ children }) => {
         items, setItems,
         animation, setanimation,
         userinformation, setUserinformation,
-        loadAllData
+        loadAllData,
+        planInfo, planLoaded, plans, upgrade, openUpgrade, closeUpgrade
 
     }
 

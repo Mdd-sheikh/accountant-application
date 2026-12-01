@@ -28,9 +28,13 @@ import Expenses from './account-pages/expenses/Expenses';
 import Receipts from './account-pages/receipts/Receipts';
 import Reports from './account-pages/reports/Reports';
 import SharedDocument from './pages/share/SharedDocument';
+import ResetPassword from './pages/auth/ResetPassword';
 import PurchaseList from './account-pages/purchases/PurchaseList';
 import PurchaseEditor from './account-pages/purchases/PurchaseEditor';
 import Recurring from './account-pages/recurring/Recurring';
+import Ledger from './account-pages/ledger/Ledger';
+import BillingPage from './account-pages/billing/Billing';
+import UpgradeModal from './account-pages/billing/UpgradeModal';
 import './account-pages/account-ui.css';
 import Privacy from './pages/legal/Privacy';
 import Terms from './pages/legal/Terms';
@@ -68,6 +72,7 @@ const App = () => {
 
         {/* Customer-facing share link (no login) */}
         <Route path="/d/:token" element={<SharedDocument />} />
+        <Route path="/reset-password/:token" element={<ResetPassword />} />
 
         {/* Informational pages: always reachable, also when logged in */}
         <Route path="/privacy-policy" element={<Privacy />} />
@@ -83,6 +88,7 @@ const App = () => {
             <PrivateRoute>
               <div className={`main-account ${collapse ? "is-collapsed" : ""}`}>
                 <Dashboard />
+                <UpgradeModal />
                 <div className="account-main">
                 <Account_navbar/>
                 <div className="account-content">
@@ -106,6 +112,8 @@ const App = () => {
                   <Route path='purchases' element={<PurchaseList/>}/>
                   <Route path='purchases/create' element={<PurchaseEditor/>}/>
                   <Route path='recurring' element={<Recurring/>}/>
+                  <Route path='ledger/:id' element={<Ledger/>}/>
+                  <Route path='billing' element={<BillingPage/>}/>
                   <Route path='expenses' element={<Expenses/>}/>
                   <Route path='receipts' element={<Receipts/>}/>
                   <Route path='reports' element={<Reports/>}/>

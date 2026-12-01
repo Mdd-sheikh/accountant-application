@@ -1,5 +1,6 @@
 import companymodel from "../models/company.js";
 import cloudinary from "../config/cloudary.js";
+import { UPI_RE, IFSC_RE, ACCOUNT_RE } from "../utils/payments.js";
 
 // validate gst number
 
@@ -94,12 +95,24 @@ export const updateCompanydata = async (req, res) => {
         // only these fields may be changed by the client (never userId etc.)
         const allowed = [
             "compnayName", "companyGST", "companyMobileNo", "companyEmail",
-            "companyAddress", "companyPincode", "companyCity", "pdfTemplate", "pdfAccent"
+            "companyAddress", "companyPincode", "companyCity", "pdfTemplate", "pdfAccent",
+            "upiId", "bankAccountName", "bankName", "bankAccountNumber", "bankIfsc", "bankBranch",
+            "remindersEnabled", "reminderAfterDays", "reminderEveryDays", "reminderMax"
         ];
         const updates = {};
         allowed.forEach((key) => {
             if (req.body[key] !== undefined) updates[key] = req.body[key];
         });
+
+        // payment details must look right, or customers would send money to nowhere
+        const bad = (msg) => res.status(400).json({ success: false, message: msg });
+        if (updates.upiId && !UPI_RE.test(String(updates.upiId).trim())) return bad("That UPI ID looks wrong. It should look like name@bank.");
+        if (updates.bankIfsc && !IFSC_RE.test(String(updates.bankIfsc).trim().toUpperCase())) return bad("That IFSC code looks wrong (for example HDFC0001234).");
+        if (updates.bankAccountNumber && !ACCOUNT_RE.test(String(updates.bankAccountNumber).trim())) return bad("The bank account number should be 6–18 digits.");
+        if (updates.remindersEnabled !== undefined) updates.remindersEnabled = updates.remindersEnabled === true || updates.remindersEnabled === "true";
+        for (const k of ["reminderAfterDays", "reminderEveryDays", "reminderMax"]) {
+            if (updates[k] !== undefined) updates[k] = Math.max(0, Math.min(60, Number(updates[k]) || 0));
+        }
 
         // multer-storage-cloudinary has already uploaded the file, so reuse its result
         if (req.file) {

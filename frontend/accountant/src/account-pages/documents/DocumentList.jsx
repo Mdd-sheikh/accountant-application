@@ -9,6 +9,7 @@ import StatusBadge from "../components/StatusBadge";
 import ShareModal from "./ShareModal";
 import { DOCS } from "./docConfig";
 import { STATUS_META, apiError, authHeaders, downloadCSV, downloadPDF, formatDate, formatINR, formatINRWhole } from "../../utils/format";
+import { isPlanError } from "../../utils/planBus";
 
 /** List page for quotations, proforma invoices, challans, credit notes and returns. */
 const DocumentList = ({ type }) => {
@@ -122,7 +123,7 @@ const DocumentList = ({ type }) => {
       setConfirm(null);
       load();
     } catch (err) {
-      toast.error(apiError(err));
+      if (!isPlanError(err)) toast.error(apiError(err));
     } finally {
       setBusy(false);
     }

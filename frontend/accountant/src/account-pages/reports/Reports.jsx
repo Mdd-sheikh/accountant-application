@@ -6,7 +6,11 @@ import { authHeaders, downloadCSV, formatDate, formatINR, todayISO } from "../..
 
 const TABS = [
   { key: "gst", label: "GST summary", icon: "fa-percent" },
+  { key: "hsn", label: "HSN summary", icon: "fa-barcode" },
+  { key: "pnl", label: "Profit & loss", icon: "fa-scale-balanced" },
   { key: "aging", label: "Receivables ageing", icon: "fa-hourglass-half" },
+  { key: "parties", label: "Customer-wise", icon: "fa-users" },
+  { key: "items", label: "Item-wise", icon: "fa-boxes-stacked" },
   { key: "register", label: "Sales register", icon: "fa-book" },
 ];
 
@@ -23,9 +27,11 @@ const Reports = () => {
   // credit notes and expenses live behind newer endpoints; the reports still work without them
   const [credits, setCredits] = useState([]);
   const [expenses, setExpenses] = useState([]);
+  const [purchases, setPurchases] = useState([]);
   useEffect(() => {
     axios.get(`${API_URL}/documents/list`, authHeaders()).then((r) => setCredits((r.data.documents || []).filter((d) => ["creditnote", "salesreturn"].includes(d.type) && d.status === "issued"))).catch(() => {});
     axios.get(`${API_URL}/expenses/get`, authHeaders()).then((r) => setExpenses(r.data.expenses || [])).catch(() => {});
+    axios.get(`${API_URL}/purchases/list`, authHeaders()).then((r) => setPurchases(r.data.purchases || [])).catch(() => {});
   }, [API_URL]);
 
   const inRange = (x) => {
@@ -48,6 +54,57 @@ const Reports = () => {
     taxable: sum(gstRows, (r) => r.taxable), cgst: sum(gstRows, (r) => r.cgst), sgst: sum(gstRows, (r) => r.sgst), igst: sum(gstRows, (r) => r.igst),
     cnGst: sum(gstRows, (r) => r.cnGst), inputGst: sum(gstRows, (r) => r.inputGst), payable: sum(gstRows, (r) => r.payable),
   };
+
+  // ---------- HSN summary (what GSTR-1 asks for) ----------
+  const hsnRows = useMemo(() => {
+    const map = {};
+    live.forEach((inv) => {
+      const inter = (inv.igst || 0) > 0;
+      (inv.items || []).forEach((it) => {
+        const key = `${it.hsnCode || "—"}|${it.unit || ""}|${it.gstRate || 0}`;
+        const r = map[key] || (map[key] = { hsn: it.hsnCode || "—", unit: it.unit || "", rate: it.gstRate || 0, qty: 0, taxable: 0, cgst: 0, sgst: 0, igst: 0, value: 0 });
+        const tax = it.taxAmount || 0;
+        r.qty += it.quantity || 0; r.taxable += it.taxable || 0; r.value += it.total || 0;
+        if (inter) r.igst += tax; else { r.cgst += tax / 2; r.sgst += tax / 2; }
+      });
+    });
+    return Object.values(map).sort((a, b) => String(a.hsn).localeCompare(String(b.hsn)));
+  }, [live]);
+
+  // ---------- profit & loss ----------
+  const pnl = useMemo(() => {
+    const sales = sum(live, (i) => i.subTotal);
+    const creditNotes = sum(credits.filter(inRange), (c) => c.subTotal);
+    const bills = purchases.filter((p) => p.displayStatus !== "cancelled" && p.status !== "cancelled").filter(inRange);
+    const purchaseCost = sum(bills, (p) => p.subTotal);
+    const byCat = {};
+    expenses.filter(inRange).forEach((e) => { byCat[e.category || "Other"] = (byCat[e.category || "Other"] || 0) + (e.amount || 0); });
+    const expenseRows = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    const expenseTotal = sum(expenseRows, (r) => r[1]);
+    const net = sales - creditNotes;
+    const gross = net - purchaseCost;
+    return { sales, creditNotes, net, purchaseCost, gross, expenseRows, expenseTotal, profit: gross - expenseTotal };
+  }, [live, credits, purchases, expenses, from, to]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ---------- customer-wise + item-wise ----------
+  const partyRows = useMemo(() => {
+    const map = {};
+    live.forEach((i) => {
+      const k = i.customer?.name || "Unknown";
+      const r = map[k] || (map[k] = { name: k, gst: i.customer?.customerGst || "", count: 0, billed: 0, balance: 0 });
+      r.count += 1; r.billed += i.totalAmount || 0; r.balance += i.balance || 0;
+    });
+    return Object.values(map).sort((a, b) => b.billed - a.billed);
+  }, [live]);
+
+  const itemRows = useMemo(() => {
+    const map = {};
+    live.forEach((i) => (i.items || []).forEach((it) => {
+      const r = map[it.name] || (map[it.name] = { name: it.name, qty: 0, taxable: 0, total: 0, count: 0 });
+      r.qty += it.quantity || 0; r.taxable += it.taxable || 0; r.total += it.total || 0; r.count += 1;
+    }));
+    return Object.values(map).sort((a, b) => b.taxable - a.taxable);
+  }, [live]);
 
   // ---------- ageing ----------
   const aging = useMemo(() => {
@@ -73,6 +130,20 @@ const Reports = () => {
         ["Month", "Taxable value", "CGST", "SGST", "IGST", "Output GST", "Credit note GST", "Input GST (expenses)", "Net GST payable"],
         ...gstRows.map((r) => [r.month, r.taxable, r.cgst, r.sgst, r.igst, r.output, r.cnGst, r.inputGst, r.payable]),
       ]);
+    } else if (tab === "hsn") {
+      downloadCSV(`hsn-summary-${from}-to-${to}.csv`, [
+        ["HSN/SAC", "UQC", "GST rate %", "Quantity", "Taxable value", "CGST", "SGST", "IGST", "Total value"],
+        ...hsnRows.map((r) => [r.hsn, r.unit, r.rate, r.qty, r.taxable, r.cgst, r.sgst, r.igst, r.value]),
+      ]);
+    } else if (tab === "pnl") {
+      downloadCSV(`profit-and-loss-${from}-to-${to}.csv`, [
+        ["Line", "Amount"], ["Sales (taxable)", pnl.sales], ["Less: credit notes", pnl.creditNotes], ["Net sales", pnl.net], ["Less: purchases", pnl.purchaseCost],
+        ["Gross profit", pnl.gross], ...pnl.expenseRows.map(([n, v]) => [`Expense: ${n}`, v]), ["Total expenses", pnl.expenseTotal], ["Net profit", pnl.profit],
+      ]);
+    } else if (tab === "parties") {
+      downloadCSV(`customer-wise-${from}-to-${to}.csv`, [["Customer", "GSTIN", "Invoices", "Billed", "Outstanding"], ...partyRows.map((r) => [r.name, r.gst, r.count, r.billed, r.balance])]);
+    } else if (tab === "items") {
+      downloadCSV(`item-wise-${from}-to-${to}.csv`, [["Item", "Quantity", "Taxable value", "Total", "Invoices"], ...itemRows.map((r) => [r.name, r.qty, r.taxable, r.total, r.count])]);
     } else if (tab === "aging") {
       downloadCSV(`receivables-ageing-${todayISO()}.csv`, [["Customer", ...aging.buckets, "Total"], ...aging.rows.map((r) => [r.name, ...r.cells, r.total])]);
     } else {
@@ -155,6 +226,78 @@ const Reports = () => {
               </table>
             </div>
           </>
+        )}
+
+        {tab === "hsn" && (
+          <>
+            <p className="rp-note">The HSN-wise summary of outward supplies needed when filing GSTR-1. Figures come from the invoices in the period above.</p>
+            <div className="ac-table-wrap">
+              <table className="ac-table stack">
+                <thead><tr><th>HSN/SAC</th><th>UQC</th><th className="num">Rate</th><th className="num">Qty</th><th className="num">Taxable</th><th className="num">CGST</th><th className="num">SGST</th><th className="num">IGST</th><th className="num">Total</th></tr></thead>
+                <tbody>
+                  {hsnRows.length === 0 ? <tr><td colSpan="9"><div className="ac-empty"><i className="fa-solid fa-barcode" /><strong>No invoices in this period</strong></div></td></tr> : hsnRows.map((r) => (
+                    <tr key={`${r.hsn}${r.unit}${r.rate}`}>
+                      <td data-label="HSN/SAC" className="strong">{r.hsn}</td><td data-label="UQC">{r.unit || "—"}</td><td data-label="Rate" className="num">{r.rate}%</td><td data-label="Qty" className="num">{r.qty}</td>
+                      <td data-label="Taxable" className="num">{formatINR(r.taxable)}</td><td data-label="CGST" className="num">{formatINR(r.cgst)}</td><td data-label="SGST" className="num">{formatINR(r.sgst)}</td>
+                      <td data-label="IGST" className="num">{formatINR(r.igst)}</td><td data-label="Total" className="num strong">{formatINR(r.value)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+
+        {tab === "pnl" && (
+          <>
+            <div className="rp-kpis">
+              <div><span>Net sales</span><b>{formatINR(pnl.net)}</b></div>
+              <div><span>Purchases</span><b>{formatINR(pnl.purchaseCost)}</b></div>
+              <div><span>Expenses</span><b>{formatINR(pnl.expenseTotal)}</b></div>
+              <div className="hl"><span>Net profit</span><b style={pnl.profit < 0 ? { color: "var(--ac-red)" } : undefined}>{formatINR(pnl.profit)}</b></div>
+            </div>
+            <div className="ac-table-wrap">
+              <table className="ac-table rp-pnl">
+                <tbody>
+                  <tr><td>Sales (before GST)</td><td className="num">{formatINR(pnl.sales)}</td></tr>
+                  <tr><td>Less: credit notes &amp; returns</td><td className="num">− {formatINR(pnl.creditNotes)}</td></tr>
+                  <tr className="rp-sub"><td>Net sales</td><td className="num">{formatINR(pnl.net)}</td></tr>
+                  <tr><td>Less: purchases (before GST)</td><td className="num">− {formatINR(pnl.purchaseCost)}</td></tr>
+                  <tr className="rp-sub"><td>Gross profit</td><td className="num">{formatINR(pnl.gross)}</td></tr>
+                  {pnl.expenseRows.map(([name, v]) => <tr key={name}><td>Expense · {name}</td><td className="num">− {formatINR(v)}</td></tr>)}
+                  <tr><td>Total expenses</td><td className="num">− {formatINR(pnl.expenseTotal)}</td></tr>
+                  <tr className="rp-total"><td>Net profit before tax</td><td className="num">{formatINR(pnl.profit)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="rp-note">GST is left out on both sides, because it is collected and paid on behalf of the government. Excludes depreciation, interest and income tax.</p>
+          </>
+        )}
+
+        {tab === "parties" && (
+          <div className="ac-table-wrap">
+            <table className="ac-table stack">
+              <thead><tr><th>Customer</th><th className="num">Invoices</th><th className="num">Billed</th><th className="num">Outstanding</th></tr></thead>
+              <tbody>
+                {partyRows.length === 0 ? <tr><td colSpan="4"><div className="ac-empty"><i className="fa-solid fa-users" /><strong>No invoices in this period</strong></div></td></tr> : partyRows.map((r) => (
+                  <tr key={r.name}><td data-label="Customer" className="strong">{r.name}{r.gst && <span className="sub">{r.gst}</span>}</td><td data-label="Invoices" className="num">{r.count}</td><td data-label="Billed" className="num">{formatINR(r.billed)}</td><td data-label="Outstanding" className={`num strong ${r.balance > 0 ? "rp-red" : ""}`}>{formatINR(r.balance)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {tab === "items" && (
+          <div className="ac-table-wrap">
+            <table className="ac-table stack">
+              <thead><tr><th>Item</th><th className="num">Qty sold</th><th className="num">Taxable</th><th className="num">Total</th></tr></thead>
+              <tbody>
+                {itemRows.length === 0 ? <tr><td colSpan="4"><div className="ac-empty"><i className="fa-solid fa-boxes-stacked" /><strong>No sales in this period</strong></div></td></tr> : itemRows.map((r) => (
+                  <tr key={r.name}><td data-label="Item" className="strong">{r.name}</td><td data-label="Qty sold" className="num">{r.qty}</td><td data-label="Taxable" className="num">{formatINR(r.taxable)}</td><td data-label="Total" className="num strong">{formatINR(r.total)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
 
         {tab === "register" && (

@@ -1,5 +1,5 @@
-import React, { useContext, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import React, { useContext, useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 import './Sales.css'
@@ -25,7 +25,8 @@ const today = () => new Date().toISOString().split('T')[0]
 const Sale = () => {
   const { API_URL, invoices, loadAllData } = useContext(Context)
 
-  const [search, setSearch] = useState('')
+  const [params] = useSearchParams()
+  const [search, setSearch] = useState(params.get('q') || '')
   const [tab, setTab] = useState('all')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -39,6 +40,9 @@ const Sale = () => {
   const [compliance, setCompliance] = useState(null)
   const [busy, setBusy] = useState(false)
   const [payForm, setPayForm] = useState({ amount: '', method: 'Cash', date: today(), note: '' })
+
+  // links from quick search / notifications arrive as ?q=...
+  useEffect(() => { setSearch(params.get('q') || ''); setPage(1) }, [params])
 
   const statusOf = (inv) => inv.displayStatus || 'unpaid'
   const dateOf = (inv) => new Date(inv.date || inv.createdAt)

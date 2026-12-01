@@ -11,6 +11,7 @@ import {
 } from "../utils/documentBuilder.js";
 import { nextInvoiceNumber } from "./invoice.js";
 import { moveStock, reverseMoves } from "../utils/stock.js";
+import { PlanError, assertCanCreateInvoice, sendPlanError } from "../utils/plans.js";
 
 const isValidId = (id) => mongoose.isValidObjectId(id);
 const fail = (res, code, message) => res.status(code).json({ success: false, message });
@@ -274,6 +275,8 @@ export const convertDocument = async (req, res) => {
       return fail(res, 400, `A ${src.status} document cannot be converted`);
     }
 
+    if (to === "invoice") await assertCanCreateInvoice(req.user._id);
+
     const plain = src.toObject();
     const copy = {
       company: plain.company, customer: plain.customer, signature: plain.signature,
@@ -313,6 +316,7 @@ export const convertDocument = async (req, res) => {
 
     res.status(201).json({ success: true, to, number, id: created._id });
   } catch (error) {
+    if (error instanceof PlanError) return sendPlanError(res, error);
     console.error("CONVERT ERROR 👉", error);
     fail(res, 500, error.message);
   }

@@ -68,6 +68,7 @@
   .sign .line { border-top: 1px solid var(--ink); margin-top: 4px; padding-top: 5px; font-size: 10px; color: var(--muted); }
   .foot { margin-top: 30px; text-align: center; font-size: 9px; letter-spacing: .5px; color: var(--muted); }
   .foot b { color: var(--accent-dark); font-weight: 600; }
+  {{payCss}}
 </style>
 </head>
 <body>
@@ -117,6 +118,8 @@
       {{payableBlock}}
     </div>
   </div>
+
+  {{paymentBlock}}
 
   <div class="bottom">
     {{notesBlock}}

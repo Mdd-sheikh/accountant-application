@@ -1,4 +1,5 @@
 import { runAllDue } from "../controller/recurring.js";
+import { runReminders } from "./reminders.js";
 
 // Checks every 30 minutes for recurring invoices that are due.
 // Hosts that put the server to sleep when idle (e.g. free tiers) may miss ticks;
@@ -11,6 +12,8 @@ export const startScheduler = () => {
     try {
       const n = await runAllDue();
       if (n) console.log(`recurring: issued ${n} invoice(s)`);
+      const r = await runReminders();
+      if (r) console.log(`reminders: sent ${r} email(s)`);
     } catch (err) {
       console.error("recurring scheduler error:", err.message);
     }

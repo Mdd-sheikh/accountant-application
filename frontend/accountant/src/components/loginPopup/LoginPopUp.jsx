@@ -12,6 +12,7 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
     const [loading, setLoading] = useState(false);
     const [isLogin, setIsLogin] = useState(true);
     const [formComment, setFormComment] = useState('');
+    const [forgot, setForgot] = useState(false);
 
     const [formData, setFormData] = useState({
         name: '',
@@ -23,6 +24,23 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
+
+    // ask the server to email a reset link
+    const handleForgot = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        try {
+            const { data } = await axios.post(`${API_URL}/user/forgot`, { email: formData.email, baseUrl: window.location.origin });
+            toast.success(data.message);
+            setFormComment(data.message);
+        } catch (error) {
+            const msg = error.response?.data?.message || 'Could not send the reset email. Please try again.';
+            toast.error(msg);
+            setFormComment(msg);
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleSubmit = async (e) => {
@@ -98,7 +116,7 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
                     )}
 
                     <div className="bw-form-header">
-                        <h3 className="bw-form-title">{isLogin ? 'Sign in' : 'Create account'}</h3>
+                        <h3 className="bw-form-title">{forgot ? 'Reset password' : isLogin ? 'Sign in' : 'Create account'}</h3>
                         <p className="bw-form-sub">
                             {isLogin ? 'Enter your credentials to continue' : 'Fill in your details to get started'}
                         </p>
@@ -107,6 +125,21 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
                         )}
                     </div>
 
+                    {forgot ? (
+                        <form onSubmit={handleForgot} className="bw-form">
+                            <div className="bw-field">
+                                <label className="bw-label">Email Address</label>
+                                <div className="bw-input-wrap">
+                                    <i className="fa-solid fa-envelope bw-icon" />
+                                    <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="you@company.com" className="bw-input" required autoFocus />
+                                </div>
+                            </div>
+                            <button type="submit" disabled={loading} className={`bw-submit${loading ? ' bw-submit--loading' : ''}`}>
+                                {loading ? <span className="bw-spinner" /> : 'Send reset link'}
+                            </button>
+                            <button type="button" className="bw-forgot" onClick={() => { setForgot(false); setFormComment(''); }}>← Back to sign in</button>
+                        </form>
+                    ) : (
                     <form onSubmit={handleSubmit} className="bw-form">
 
                         {!isLogin && (
@@ -159,12 +192,15 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
                             </div>
                         </div>
 
+                        {isLogin && <button type="button" className="bw-forgot" onClick={() => { setForgot(true); setFormComment(''); }}>Forgot password?</button>}
+
                         <button type="submit" disabled={loading} className={`bw-submit${loading ? ' bw-submit--loading' : ''}`}>
                             {loading
                                 ? <span className="bw-spinner" />
                                 : isLogin ? 'Sign in to Bookwise' : 'Create my account'}
                         </button>
                     </form>
+                    )}
 
                     <p className="bw-toggle">
                         {isLogin ? "Don't have an account?" : 'Already have an account?'}{' '}

@@ -114,6 +114,32 @@ const SharedDocument = () => {
               {doc.type === "invoice" && <div className="due"><span>Balance due</span><b>{formatINR(doc.balance)}</b></div>}
             </div>
 
+            {doc.pay && (
+              <div className="sd-pay">
+                <h3><i className="fa-solid fa-indian-rupee-sign" /> Pay {formatINR(doc.pay.amount)}</h3>
+                <div className="sd-pay-body">
+                  {doc.pay.qr && (
+                    <div className="sd-qr">
+                      <img src={doc.pay.qr} alt="UPI QR code" />
+                      <small>Scan with any UPI app</small>
+                    </div>
+                  )}
+                  <div className="sd-pay-info">
+                    {doc.pay.link && <a className="sd-btn sd-upi" href={doc.pay.link}><i className="fa-solid fa-mobile-screen" /> Pay with UPI app</a>}
+                    {doc.pay.upiId && <p><span>UPI ID</span><b>{doc.pay.upiId}</b></p>}
+                    {doc.pay.bank && (
+                      <>
+                        <p><span>Account name</span><b>{doc.pay.bank.name}</b></p>
+                        {doc.pay.bank.bank && <p><span>Bank</span><b>{doc.pay.bank.bank}{doc.pay.bank.branch ? `, ${doc.pay.bank.branch}` : ''}</b></p>}
+                        <p><span>Account no.</span><b>{doc.pay.bank.account}</b></p>
+                        <p><span>IFSC</span><b>{doc.pay.bank.ifsc}</b></p>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
             {(doc.reason || doc.notes || doc.terms) && (
               <div className="sd-notes">
                 {doc.reason && <p><b>Reason:</b> {doc.reason}</p>}

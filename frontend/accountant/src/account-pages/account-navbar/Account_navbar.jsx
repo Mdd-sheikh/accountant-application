@@ -3,8 +3,12 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { Context } from '../../context/Context'
 import useRole from '../../utils/useRole'
+import CommandPalette from '../components/CommandPalette'
+import Notifications from '../components/Notifications'
 
 const titles = [
+    ['/503/billing', 'Plan & billing'],
+    ['/503/ledger', 'Customer ledger'],
     ['/503/purchases/create', 'New Purchase'],
     ['/503/purchases', 'Purchases'],
     ['/503/recurring', 'Recurring invoices'],
@@ -36,13 +40,23 @@ const Account_navbar = () => {
     const { canWrite, role } = useRole()
     const navigate = useNavigate()
     const [open, setOpen] = useState(false)
+    const [searching, setSearching] = useState(false)
     const box = useRef(null)
 
     const title = pathname.includes('/edit/') ? 'Edit document' : (titles.find(([p]) => pathname.startsWith(p)) || [null, 'Bookwise'])[1]
     const name = userinformation?.name || 'Account'
     const initial = name.trim().charAt(0).toUpperCase() || 'A'
 
-    useEffect(() => { setOpen(false) }, [pathname])
+    useEffect(() => { setOpen(false); setSearching(false) }, [pathname])
+
+    // Ctrl / Cmd + K opens quick search from anywhere
+    useEffect(() => {
+        const onKey = (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearching((s) => !s) }
+        }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+    }, [])
 
     useEffect(() => {
         const close = (e) => box.current && !box.current.contains(e.target) && setOpen(false)
@@ -65,6 +79,12 @@ const Account_navbar = () => {
 
             <h1 className="ac-topbar-title">{title}</h1>
 
+            <button className="ac-search-btn" onClick={() => setSearching(true)} aria-label="Search (Ctrl K)">
+                <i className="fa-solid fa-magnifying-glass" /> <span>Search</span> <kbd>Ctrl K</kbd>
+            </button>
+
+            <Notifications />
+
             {canWrite && (
                 <NavLink to="/503/invoice/create" className="ac-btn ac-btn-primary ac-btn-sm">
                     <i className="fa-solid fa-plus" /> <span>New Invoice</span>
@@ -85,6 +105,7 @@ const Account_navbar = () => {
                     </div>
                 )}
             </div>
+            <CommandPalette open={searching} onClose={() => setSearching(false)} />
         </header>
     )
 }

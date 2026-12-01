@@ -3,6 +3,9 @@ import bcrypt from 'bcrypt'
 import { UserRegister } from "../models/User.js";
 import jwt from "jsonwebtoken";
 import validator from 'validator'
+import crypto from "crypto";
+import { mailConfigured, sendMail } from "../utils/mailer.js";
+import { siteOrigin } from "../utils/origin.js";
 
 
 
@@ -200,6 +203,75 @@ export const ChangePassword = async (req, res) => {
         user.password = await bcrypt.hash(newPassword, 10);
         await user.save();
         res.status(200).json({ success: true, message: "Password changed" });
+    } catch (error) {
+        res.status(500).json({ success: false, message: "Something went wrong" });
+    }
+};
+
+
+const sha = (t) => crypto.createHash("sha256").update(t).digest("hex");
+
+// ask for a reset link (always answers the same, so it cannot be used to find out who has an account)
+export const ForgotPassword = async (req, res) => {
+    const generic = { success: true, message: "If that email is registered, a reset link is on its way. It works for one hour." };
+    try {
+        if (!mailConfigured()) {
+            return res.status(501).json({ success: false, message: "Password reset by email isn't set up on this server yet. Please ask the account owner to reset your password." });
+        }
+
+        const email = String(req.body.email || "").toLowerCase().trim();
+        if (!validator.isEmail(email)) return res.status(200).json(generic);
+
+        const user = await UserRegister.findOne({ email });
+        if (user && user.active !== false) {
+            const token = crypto.randomBytes(32).toString("hex");
+            user.resetTokenHash = sha(token);
+            user.resetExpires = new Date(Date.now() + 60 * 60 * 1000);
+            await user.save();
+
+            const origin = siteOrigin(req.body.baseUrl);
+            if (origin) {
+                const link = `${origin}/reset-password/${token}`;
+                await sendMail({
+                    to: user.email,
+                    subject: "Reset your Bookwise password",
+                    text: `Hello ${user.name},\n\nUse this link to choose a new password (valid for one hour):\n${link}\n\nIf you did not ask for this, you can ignore this email.`,
+                    html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#111936;line-height:1.6">
+                      <p>Hello ${String(user.name).replace(/</g, "&lt;")},</p>
+                      <p>Use the button below to choose a new password. The link works for one hour.</p>
+                      <p><a href="${link}" style="background:#2a6ef5;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;display:inline-block">Reset password</a></p>
+                      <p style="color:#6b7390;font-size:13px">If you did not ask for this, you can ignore this email — your password stays the same.</p></div>`,
+                });
+            }
+        }
+        res.status(200).json(generic);
+    } catch (error) {
+        console.error("FORGOT PASSWORD ERROR 👉", error.message);
+        res.status(200).json(generic);
+    }
+};
+
+// set a new password using the emailed token
+export const ResetPassword = async (req, res) => {
+    try {
+        const { token, newPassword } = req.body;
+        if (!/^[a-f0-9]{64}$/.test(String(token || ""))) {
+            return res.status(400).json({ success: false, message: "This reset link is not valid." });
+        }
+        if (String(newPassword || "").length < 10) {
+            return res.status(400).json({ success: false, message: "The new password must be at least 10 characters." });
+        }
+
+        const user = await UserRegister.findOne({ resetTokenHash: sha(token), resetExpires: { $gt: new Date() } }).select("+resetTokenHash +resetExpires");
+        if (!user) {
+            return res.status(400).json({ success: false, message: "This reset link has expired or was already used. Please ask for a new one." });
+        }
+
+        user.password = await bcrypt.hash(newPassword, 10);
+        user.resetTokenHash = undefined;
+        user.resetExpires = undefined;
+        await user.save();
+        res.status(200).json({ success: true, message: "Password changed. You can log in now." });
     } catch (error) {
         res.status(500).json({ success: false, message: "Something went wrong" });
     }

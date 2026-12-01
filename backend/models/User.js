@@ -35,6 +35,10 @@ const User_Register_Schema = new Schema({
   },
   active: { type: Boolean, default: true },
 
+  // password reset (token is stored only as a hash)
+  resetTokenHash: { type: String, select: false },
+  resetExpires: { type: Date, select: false },
+
 }, { timestamps: true });
 
 export const UserRegister = mongoose.model("User_Registration", User_Register_Schema);

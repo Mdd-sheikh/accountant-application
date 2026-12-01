@@ -5,6 +5,10 @@ import './Company.css'
 import { Context } from '../../context/Context'
 import { authHeaders, fetchPDFBlob, logoHint } from '../../utils/format'
 
+const UPI_RE = /^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63}$/
+const IFSC_RE = /^[A-Z]{4}0[A-Z0-9]{6}$/
+const PAY_EMPTY = { upiId: '', bankAccountName: '', bankName: '', bankAccountNumber: '', bankIfsc: '', bankBranch: '' }
+const REM_EMPTY = { remindersEnabled: false, reminderAfterDays: 1, reminderEveryDays: 7, reminderMax: 3 }
 const GST_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/
 
 const DESIGNS = [
@@ -31,6 +35,8 @@ const Company = () => {
   const [busy, setBusy] = useState(false)
   const [design, setDesign] = useState({ pdfTemplate: 'modern', pdfAccent: '#2a6ef5' })
   const [previewing, setPreviewing] = useState(false)
+  const [pay, setPay] = useState(PAY_EMPTY)
+  const [rem, setRem] = useState(REM_EMPTY)
   const fileRef = useRef(null)
 
   // fill the form from the saved company
@@ -47,6 +53,14 @@ const Company = () => {
     })
     setPreview(company.companyProfile || '')
     setDesign({ pdfTemplate: company.pdfTemplate || 'modern', pdfAccent: company.pdfAccent || '#2a6ef5' })
+    setPay({
+      upiId: company.upiId || '', bankAccountName: company.bankAccountName || '', bankName: company.bankName || '',
+      bankAccountNumber: company.bankAccountNumber || '', bankIfsc: company.bankIfsc || '', bankBranch: company.bankBranch || '',
+    })
+    setRem({
+      remindersEnabled: !!company.remindersEnabled, reminderAfterDays: company.reminderAfterDays ?? 1,
+      reminderEveryDays: company.reminderEveryDays ?? 7, reminderMax: company.reminderMax ?? 3,
+    })
   }, [company])
 
   const set = (e) => setForm({ ...form, [e.target.name]: e.target.value })
@@ -68,6 +82,10 @@ const Company = () => {
     if (form.companyMobileNo && !/^[6-9]\d{9}$/.test(form.companyMobileNo.trim())) e.companyMobileNo = 'Enter a valid 10-digit mobile number'
     if (form.companyEmail && !/^\S+@\S+\.\S+$/.test(form.companyEmail.trim())) e.companyEmail = 'Enter a valid email'
     if (form.companyPincode && !/^\d{6}$/.test(form.companyPincode.trim())) e.companyPincode = 'Pincode must be 6 digits'
+    if (pay.upiId && !UPI_RE.test(pay.upiId.trim())) e.upiId = 'Looks wrong — it should be like name@bank'
+    if (pay.bankIfsc && !IFSC_RE.test(pay.bankIfsc.trim().toUpperCase())) e.bankIfsc = 'Looks wrong — for example HDFC0001234'
+    if (pay.bankAccountNumber && !/^\d{6,18}$/.test(pay.bankAccountNumber.trim())) e.bankAccountNumber = 'Use 6–18 digits'
+    if ((pay.bankAccountNumber && !pay.bankIfsc) || (!pay.bankAccountNumber && pay.bankIfsc)) e.bankIfsc = e.bankIfsc || 'Enter both the account number and IFSC'
     setErrors(e)
     return Object.keys(e).length === 0
   }
@@ -82,7 +100,7 @@ const Company = () => {
         toast.success('Company created')
       } else {
         const body = new FormData()
-        Object.entries({ ...values, ...design }).forEach(([k, v]) => body.append(k, v))
+        Object.entries({ ...values, ...design, ...pay, bankIfsc: pay.bankIfsc.trim().toUpperCase(), ...rem }).forEach(([k, v]) => body.append(k, v))
         if (logo) body.append('companyProfile', logo)
         await axios.put(`${API_URL}/company/update`, body, authHeaders())
         toast.success('Company updated')
@@ -214,6 +232,55 @@ const Company = () => {
           </div>
           <small>{company ? 'Click "Save changes" at the top to keep your design.' : 'Create your company first, then your design can be saved.'}</small>
         </div>
+      </div>
+
+      {/* ---------- get paid ---------- */}
+      <div className="ac-card co-pay">
+        <h2>Get paid faster</h2>
+        <p className="co-sub">Shown on your invoices as a UPI QR code and bank details, and on the page your customer opens from a link.</p>
+        <div className="ac-form-grid">
+          <div className="ac-field span-2">
+            <label htmlFor="pay-upi">UPI ID</label>
+            <input id="pay-upi" className="ac-input" placeholder="yourname@bank" value={pay.upiId} onChange={(e) => setPay({ ...pay, upiId: e.target.value.trim() })} />
+            {errors.upiId && <small className="ac-error">{errors.upiId}</small>}
+          </div>
+          <div className="ac-field"><label htmlFor="pay-name">Account holder</label><input id="pay-name" className="ac-input" value={pay.bankAccountName} onChange={(e) => setPay({ ...pay, bankAccountName: e.target.value })} /></div>
+          <div className="ac-field"><label htmlFor="pay-bank">Bank name</label><input id="pay-bank" className="ac-input" value={pay.bankName} onChange={(e) => setPay({ ...pay, bankName: e.target.value })} /></div>
+          <div className="ac-field">
+            <label htmlFor="pay-acc">Account number</label>
+            <input id="pay-acc" className="ac-input" inputMode="numeric" value={pay.bankAccountNumber} onChange={(e) => setPay({ ...pay, bankAccountNumber: e.target.value.replace(/\D/g, '') })} />
+            {errors.bankAccountNumber && <small className="ac-error">{errors.bankAccountNumber}</small>}
+          </div>
+          <div className="ac-field">
+            <label htmlFor="pay-ifsc">IFSC</label>
+            <input id="pay-ifsc" className="ac-input" maxLength={11} style={{ textTransform: 'uppercase' }} value={pay.bankIfsc} onChange={(e) => setPay({ ...pay, bankIfsc: e.target.value })} />
+            {errors.bankIfsc && <small className="ac-error">{errors.bankIfsc}</small>}
+          </div>
+          <div className="ac-field span-2"><label htmlFor="pay-branch">Branch (optional)</label><input id="pay-branch" className="ac-input" value={pay.bankBranch} onChange={(e) => setPay({ ...pay, bankBranch: e.target.value })} /></div>
+        </div>
+      </div>
+
+      {/* ---------- reminders ---------- */}
+      <div className="ac-card co-pay">
+        <div className="co-rem-head">
+          <div>
+            <h2>Automatic payment reminders</h2>
+            <p className="co-sub">Politely email customers whose invoices are overdue. Needs email set up on the server and the customer's email address.</p>
+          </div>
+          <label className="co-switch">
+            <input type="checkbox" checked={rem.remindersEnabled} onChange={(e) => setRem({ ...rem, remindersEnabled: e.target.checked })} />
+            <span aria-hidden="true" />
+            <b>{rem.remindersEnabled ? 'On' : 'Off'}</b>
+          </label>
+        </div>
+        {rem.remindersEnabled && (
+          <div className="ac-form-grid co-rem">
+            <div className="ac-field"><label htmlFor="rem-a">First reminder (days after due date)</label><input id="rem-a" type="number" min="0" max="60" className="ac-input" value={rem.reminderAfterDays} onChange={(e) => setRem({ ...rem, reminderAfterDays: e.target.value })} /></div>
+            <div className="ac-field"><label htmlFor="rem-e">Then repeat every (days)</label><input id="rem-e" type="number" min="1" max="60" className="ac-input" value={rem.reminderEveryDays} onChange={(e) => setRem({ ...rem, reminderEveryDays: e.target.value })} /></div>
+            <div className="ac-field"><label htmlFor="rem-m">Stop after (reminders)</label><input id="rem-m" type="number" min="1" max="10" className="ac-input" value={rem.reminderMax} onChange={(e) => setRem({ ...rem, reminderMax: e.target.value })} /></div>
+          </div>
+        )}
+        <small className="co-sub">{company ? 'Click "Save changes" at the top to keep these settings.' : 'Create your company first, then these can be saved.'}</small>
       </div>
     </div>
   )

@@ -63,3 +63,19 @@
   .sd td[data-label="Item"]::before { display: none; }
   .sd-totals { max-width: none; }
 }
+
+/* ---------- pay card ---------- */
+.sd-pay { margin-top: 24px; padding: 18px 20px; border: 1px solid #d9e5ff; background: linear-gradient(135deg, #f3f7ff, #fff); border-radius: 16px; }
+.sd-pay h3 { font-size: 17px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.sd-pay h3 i { color: #2a6ef5; }
+.sd-pay-body { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+.sd-qr { text-align: center; flex: none; }
+.sd-qr img { width: 150px; height: 150px; display: block; border: 1px solid #e6eaf3; border-radius: 12px; padding: 6px; background: #fff; }
+.sd-qr small { display: block; margin-top: 6px; color: #8b94ad; font-size: 12px; }
+.sd-pay-info { flex: 1; min-width: 220px; display: grid; gap: 6px; font-size: 14px; }
+.sd-pay-info p { margin: 0; display: flex; justify-content: space-between; gap: 14px; }
+.sd-pay-info p span { color: #8b94ad; }
+.sd-pay-info p b { color: #111936; text-align: right; word-break: break-word; }
+.sd-upi { justify-content: center; margin-bottom: 6px; }
+@media (min-width: 721px) { .sd-upi { display: none; } }
+@media (max-width: 720px) { .sd-qr { display: none; } .sd-pay-info { min-width: 0; } }

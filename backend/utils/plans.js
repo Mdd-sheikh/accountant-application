@@ -1,0 +1,175 @@
+// Plans, limits and quota checks. This file is the single place to change prices and limits.
+
+import Subscription from "../models/subscription.js";
+import invoice from "../models/invoice.js";
+import { UserRegister } from "../models/User.js";
+import { razorpayConfigured } from "./razorpay.js";
+
+// ───────────────────────── edit prices and limits here ─────────────────────────
+// price: rupees, charged once per billing period (the yearly price is what is charged for 12 months)
+// invoiceLimit: null = unlimited.  invoicePeriod: "lifetime" counts every invoice ever,
+//               "month" counts invoices in the current monthly window of a paid plan.
+export const PLANS = {
+  free: {
+    key: "free", name: "Free",
+    price: { monthly: 0, yearly: 0 },
+    invoiceLimit: 10, invoicePeriod: "lifetime",
+    teamMembers: 0, recurring: false,
+  },
+  standard: {
+    key: "standard", name: "Standard",
+    price: { monthly: 5, yearly: 50 },
+    invoiceLimit: 100, invoicePeriod: "month",
+    teamMembers: 2, recurring: true,
+  },
+  premium: {
+    key: "premium", name: "Premium",
+    price: { monthly: 10, yearly: 100 },
+    invoiceLimit: null, invoicePeriod: "month",
+    teamMembers: 10, recurring: true,
+  },
+};
+
+export const PLAN_ORDER = ["free", "standard", "premium"];
+export const CYCLES = ["monthly", "yearly"];
+
+/**
+ * Limits only apply when billing is switched on:
+ *   PLAN_ENFORCEMENT=on   always enforce (good for testing)
+ *   PLAN_ENFORCEMENT=off  never enforce
+ *   unset                 enforce only once Razorpay keys are configured,
+ *                         so nobody gets locked out before they can pay
+ */
+export const isEnforced = () => {
+  const v = String(process.env.PLAN_ENFORCEMENT || "").toLowerCase();
+  if (v === "on") return true;
+  if (v === "off") return false;
+  return razorpayConfigured();
+};
+
+export class PlanError extends Error {
+  constructor(code, message, data = {}) {
+    super(message);
+    this.status = 402;                // "payment required"
+    this.code = code;                 // PLAN_LIMIT | PLAN_FEATURE
+    this.data = data;
+  }
+}
+
+// ───────────────────────── date helpers ─────────────────────────
+export const addMonths = (d, n) => {
+  const x = new Date(d);
+  const day = x.getDate();
+  x.setDate(1);
+  x.setMonth(x.getMonth() + n);
+  const last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate();
+  x.setDate(Math.min(day, last));
+  return x;
+};
+
+export const periodEnd = (from, cycle) => addMonths(from, cycle === "yearly" ? 12 : 1);
+
+/** Start of the monthly quota window that contains `now`, counted from the plan's start date. */
+export const windowStart = (anchor, now = new Date()) => {
+  let i = 0;
+  while (i < 600 && addMonths(anchor, i + 1) <= now) i++;
+  return addMonths(anchor, i);
+};
+
+// ───────────────────────── state ─────────────────────────
+/** Everything about an account's plan and usage. */
+export const getPlanState = async (userId, now = new Date()) => {
+  const sub = await Subscription.findOne({ userId });
+  const paidActive = !!(sub && sub.plan !== "free" && sub.currentPeriodEnd > now);
+  const planKey = paidActive ? sub.plan : "free";
+  const plan = PLANS[planKey];
+
+  let since = null;
+  let resetsOn = null;
+  if (plan.invoicePeriod === "month" && paidActive) {
+    since = windowStart(sub.currentPeriodStart, now);
+    resetsOn = addMonths(since, 1);
+  }
+
+  const filter = { userId, status: { $ne: "cancelled" } };
+  if (since) filter.createdAt = { $gte: since };
+  const [used, members] = await Promise.all([
+    invoice.countDocuments(filter),
+    UserRegister.countDocuments({ ownerId: userId }),
+  ]);
+
+  const enforced = isEnforced();
+  const limit = plan.invoiceLimit;
+  const blocked = enforced && limit !== null && used >= limit;
+  const next = PLAN_ORDER[PLAN_ORDER.indexOf(planKey) + 1] || null;
+
+  return {
+    enforced,
+    plan: planKey,
+    planName: plan.name,
+    cycle: paidActive ? sub.cycle : null,
+    active: paidActive,
+    expired: !!(sub && sub.plan !== "free" && !paidActive),     // had a paid plan that ran out
+    periodStart: paidActive ? sub.currentPeriodStart : null,     // when this plan started
+    periodEnd: paidActive ? sub.currentPeriodEnd : null,         // expiry date
+    endedOn: sub && sub.plan !== "free" && !paidActive ? sub.currentPeriodEnd : null,
+    endedPlan: sub && sub.plan !== "free" && !paidActive ? sub.plan : null,       // the plan that ran out
+    daysLeft: paidActive ? Math.max(0, Math.ceil((sub.currentPeriodEnd - now) / 86400000)) : null,
+    lastPayment: sub?.payments?.length
+      ? { paidAt: sub.payments[sub.payments.length - 1].paidAt, amount: sub.payments[sub.payments.length - 1].amount / 100, plan: sub.payments[sub.payments.length - 1].plan, cycle: sub.payments[sub.payments.length - 1].cycle }
+      : null,
+    invoices: {
+      used,
+      limit,
+      remaining: limit === null ? null : Math.max(0, limit - used),
+      period: plan.invoicePeriod,
+      resetsOn,
+      blocked,
+      nearLimit: limit !== null && used >= Math.ceil(limit * 0.8),
+    },
+    team: { used: members, limit: plan.teamMembers },
+    features: { recurring: plan.recurring },
+    suggested: next,
+  };
+};
+
+// ───────────────────────── guards (throw PlanError) ─────────────────────────
+export const assertCanCreateInvoice = async (userId) => {
+  const s = await getPlanState(userId);
+  if (!s.invoices.blocked) return s;
+
+  const where = s.invoices.period === "lifetime" ? "" : " this month";
+  throw new PlanError(
+    "PLAN_LIMIT",
+    `You have used all ${s.invoices.limit} invoices on the ${s.planName} plan${where}. Upgrade to keep creating invoices.`,
+    { plan: s.plan, used: s.invoices.used, limit: s.invoices.limit, resetsOn: s.invoices.resetsOn, upgradeTo: s.suggested },
+  );
+};
+
+export const assertFeature = async (userId, feature) => {
+  const s = await getPlanState(userId);
+  if (!s.enforced || s.features[feature]) return s;
+  throw new PlanError(
+    "PLAN_FEATURE",
+    feature === "recurring"
+      ? "Recurring invoices are available on the Standard and Premium plans."
+      : "This feature is not included in your plan.",
+    { plan: s.plan, feature, upgradeTo: s.suggested },
+  );
+};
+
+export const assertCanAddMember = async (userId) => {
+  const s = await getPlanState(userId);
+  if (!s.enforced || s.team.used < s.team.limit) return s;
+  throw new PlanError(
+    "PLAN_FEATURE",
+    s.team.limit === 0
+      ? "Team members are available on the Standard and Premium plans."
+      : `Your ${s.planName} plan includes ${s.team.limit} team member${s.team.limit === 1 ? "" : "s"}. Upgrade to add more.`,
+    { plan: s.plan, feature: "team", upgradeTo: s.suggested },
+  );
+};
+
+/** Send a PlanError as the API response (shape the app understands). */
+export const sendPlanError = (res, err) =>
+  res.status(402).json({ success: false, code: err.code, message: err.message, ...err.data });

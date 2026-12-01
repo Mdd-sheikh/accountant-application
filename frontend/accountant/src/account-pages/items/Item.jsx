@@ -1,9 +1,11 @@
-import React, { useContext, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-toastify";
 import "./Item.css";
 import { Context } from "../../context/Context";
 import Modal from "../components/Modal";
+import ImportCSV from "../components/ImportCSV";
 import { authHeaders, formatINR, formatINRWhole } from "../../utils/format";
 
 const GST_SLABS = [0, 0.1, 0.25, 1.5, 3, 5, 6, 7.5, 12, 18, 28];
@@ -14,12 +16,15 @@ const EMPTY = { name: "", hsnCode: "", gstRate: "18", unit: "PCS", category: "",
 const Item = () => {
     const { API_URL, items, loadAllData } = useContext(Context);
 
-    const [search, setSearch] = useState("");
+    const [params] = useSearchParams();
+    const [search, setSearch] = useState(params.get("q") || "");
+    useEffect(() => { setSearch(params.get("q") || ""); }, [params]);
     const [category, setCategory] = useState("all");
     const [form, setForm] = useState(EMPTY);
     const [editingId, setEditingId] = useState(null);   // null = closed, "new" = add, id = edit
     const [deleting, setDeleting] = useState(null);
     const [busy, setBusy] = useState(false);
+    const [importing, setImporting] = useState(false);
     const [errors, setErrors] = useState({});
 
     const categories = useMemo(
@@ -129,6 +134,7 @@ const Item = () => {
                     <p>Products and services you can add to invoices in one click.</p>
                 </div>
                 <div className="ac-actions">
+                    <button className="ac-btn ac-btn-ghost" onClick={() => setImporting(true)}><i className="fa-solid fa-file-import" /> Import CSV</button>
                     <button className="ac-btn ac-btn-primary" onClick={openNew}><i className="fa-solid fa-plus" /> Add item</button>
                 </div>
             </div>
@@ -231,6 +237,37 @@ const Item = () => {
                     <datalist id="item-categories">{categories.map((c) => <option key={c} value={c} />)}</datalist>
                 </div>
             </Modal>
+
+            <ImportCSV
+                open={importing}
+                onClose={() => setImporting(false)}
+                title="Import items"
+                columns={[
+                    { key: "name", label: "Name", required: true, aliases: ["item", "product"] },
+                    { key: "hsn", label: "HSN", aliases: ["hsncode", "sac", "hsnsac"] },
+                    { key: "gst_rate", label: "GST rate", aliases: ["gst", "gstrate", "tax"] },
+                    { key: "price", label: "Price", aliases: ["rate", "mrp", "cost"] },
+                    { key: "unit", label: "Unit", aliases: ["uom"] },
+                    { key: "stock", label: "Stock", aliases: ["quantity", "qty"] },
+                    { key: "category", label: "Category" },
+                    { key: "discount", label: "Discount" },
+                ]}
+                sample={[["Office chair", "9401", "18", "6500", "PCS", "10", "Furniture", "0"], ["Website design", "998314", "18", "25000", "HRS", "", "Services", ""]]}
+                validate={(r) => {
+                    if (!r.name) return "Name is missing";
+                    if (r.price === "" || isNaN(Number(r.price)) || Number(r.price) < 0) return "Price must be a number";
+                    if (r.gst_rate !== "" && (isNaN(Number(r.gst_rate)) || Number(r.gst_rate) < 0 || Number(r.gst_rate) > 40)) return "GST rate must be 0–40";
+                    if (r.hsn && !/^\d{4,8}$/.test(r.hsn)) return "HSN must be 4–8 digits";
+                    if (r.stock !== "" && (isNaN(Number(r.stock)) || Number(r.stock) < 0)) return "Stock must be a number";
+                    return "";
+                }}
+                send={(r) => axios.post(`${API_URL}/items/create/item`, {
+                    name: r.name, hsnCode: r.hsn, gstRate: r.gst_rate === "" ? 18 : Number(r.gst_rate), price: Number(r.price),
+                    unit: (r.unit || "PCS").toUpperCase(), category: r.category,
+                    quantity: r.stock === "" ? undefined : Number(r.stock), discount: r.discount === "" ? undefined : Number(r.discount),
+                }, authHeaders())}
+                onDone={loadAllData}
+            />
 
             {/* delete */}
             <Modal

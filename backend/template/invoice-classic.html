@@ -67,6 +67,7 @@
   .sign img { max-height: 52px; max-width: 170px; object-fit: contain; }
   .sign .line { border-top: 1px solid var(--ink); padding-top: 4px; font-size: 10px; font-weight: 600; color: var(--ink); }
   .foot { margin-top: 8px; display: flex; justify-content: space-between; font-size: 9px; color: var(--muted); }
+  {{payCss}}
 </style>
 </head>
 <body>
@@ -114,6 +115,8 @@
       {{payableBlock}}
     </div>
   </div>
+
+  {{paymentBlock}}
 
   <div class="bottom">
     {{notesBlock}}

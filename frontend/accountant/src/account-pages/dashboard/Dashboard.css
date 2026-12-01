@@ -81,3 +81,15 @@
   .aside-backdrop { display: block; position: fixed; inset: 0; z-index: 999; background: rgba(13, 20, 45, 0.45); animation: aside-fade .25s; }
   @keyframes aside-fade { from { opacity: 0; } to { opacity: 1; } }
 }
+
+/* shorter screens: tighten the list so the plan card never hides the last links */
+@media (max-height: 1000px) {
+  .aside .menu-item { padding-top: 9px; padding-bottom: 9px; }
+  .menu-label { margin: 12px 10px 4px; }
+  .sub-link { padding-top: 6px; padding-bottom: 6px; }
+  .sidebar-top { height: 58px; }
+}
+@media (max-height: 760px) {
+  .aside .menu-item { padding-top: 7px; padding-bottom: 7px; font-size: 14px; }
+  .pc small { display: none; }
+}

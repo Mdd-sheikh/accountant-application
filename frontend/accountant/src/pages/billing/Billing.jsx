@@ -10,10 +10,10 @@ import { Context } from '../../context/Context'
 
 const plans = [
   {
-    name: 'Starter',
+    name: 'Free',
     price: 0,
-    desc: 'For freelancers just getting started with GST billing.',
-    features: ['GST tax invoices', 'PDF download', 'Customer & item book', 'Company logo & signature'],
+    desc: 'Try everything with your first 10 invoices.',
+    features: ['10 invoices in total', 'GST invoices, quotations, challans & more', 'PDF, WhatsApp & email sharing', 'Customers, items & stock'],
     cta: 'Get Started Free',
     featured: false,
   },
@@ -21,15 +21,15 @@ const plans = [
     name: 'Standard',
     price: 5,
     desc: 'For small businesses that bill every week.',
-    features: ['Everything in Starter', 'Unlimited invoices', 'GSTIN lookup', 'Multiple signatures', 'Email support'],
+    features: ['100 invoices every month', '2 team members with roles', 'Recurring invoices', 'Everything in Free'],
     cta: 'Choose Standard',
     featured: true,
   },
   {
     name: 'Premium',
     price: 10,
-    desc: 'For growing teams that want the full toolkit.',
-    features: ['Everything in Standard', 'Priority support', 'Early access to new documents', 'Reports & insights', 'Multi-user access'],
+    desc: 'For growing teams with no limits.',
+    features: ['Unlimited invoices', '10 team members with roles', 'Recurring invoices', 'Everything in Standard'],
     cta: 'Go Premium',
     featured: false,
   },
@@ -82,7 +82,7 @@ const Billing = () => {
 
             <p className="lp-pricing-note">
               <i className="fa-solid fa-shield-halved" />
-              Prices are in Indian rupees and inclusive of all features listed. Cancel any time.
+              Prices are in Indian rupees per month — or pay for a year and get two months free. Pay securely with UPI, cards or net banking.
             </p>
           </div>
         </section>

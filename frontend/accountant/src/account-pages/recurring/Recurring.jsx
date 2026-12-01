@@ -6,6 +6,7 @@ import "./Recurring.css";
 import { Context } from "../../context/Context";
 import Modal from "../components/Modal";
 import { apiError, authHeaders, formatDate, formatINR } from "../../utils/format";
+import { isPlanError } from "../../utils/planBus";
 
 const FREQ = { weekly: "Every week", monthly: "Every month", quarterly: "Every 3 months", yearly: "Every year" };
 
@@ -42,7 +43,7 @@ const Recurring = () => {
       const { data } = await axios.post(`${API_URL}/recurring/run/${r._id}`, {}, authHeaders());
       toast.success(`Invoice ${data.invoiceNumber} created`);
       await loadAllData(); load();
-    } catch (err) { toast.error(apiError(err)); } finally { setBusy(""); }
+    } catch (err) { if (!isPlanError(err)) toast.error(apiError(err)); } finally { setBusy(""); }
   };
 
   const saveEdit = async () => {

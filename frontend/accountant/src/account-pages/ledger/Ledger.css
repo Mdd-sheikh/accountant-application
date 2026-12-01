@@ -1,0 +1,42 @@
+/* ============ CUSTOMER LEDGER ============ */
+.lg { width: 100%; }
+.lg-back { background: none; border: 0; padding: 0; margin-bottom: 8px; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ac-muted); cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+.lg-back:hover { color: var(--ac-blue); }
+.lg-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+.lg-stats .ac-card { display: grid; gap: 4px; }
+.lg-stats span { font-size: 13px; font-weight: 600; color: var(--ac-muted); }
+.lg-stats b { font-size: clamp(18px, 2vw, 24px); font-variant-numeric: tabular-nums; }
+.lg-green { color: var(--ac-green); }
+.lg-due { background: linear-gradient(135deg, #fff8ec, #fff); border-color: #ffe1ad; }
+.lg-due b { color: var(--ac-amber); }
+.lg-panel { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.lg-range { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.lg-range label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--ac-text); }
+.lg-range .ac-input { width: auto; }
+.lg-open td { background: #f9fafd; font-weight: 600; color: var(--ac-text); }
+.ac-table tfoot td { padding: 14px 16px; font-weight: 700; background: #f9fafd; border-top: 2px solid var(--ac-line); }
+.lg-print-head { display: none; }
+
+@media (max-width: 720px) {
+  .lg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .lg-stats .ac-card { padding: 12px 10px; }
+  .lg-stats b { font-size: 16px; }
+  .ac-table.stack tfoot { display: block; }
+  .ac-table.stack tfoot tr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; padding: 12px 16px; background: #f9fafd; border-radius: 14px; border: 1px solid var(--ac-line); margin-top: 12px; }
+  .ac-table.stack tfoot td { padding: 0; border: 0; background: none; }
+  .ac-table.stack tfoot td:first-child { flex-basis: 100%; }
+  .lg-open td[colspan] { display: flex; }
+}
+
+@media print {
+  .lg-noprint { display: none !important; }
+  .lg-print-head { display: block; margin-bottom: 14px; }
+  .lg-print-head h2 { font-size: 20px; }
+  .lg-print-head p { color: #555; font-size: 13px; }
+  .lg-stats .ac-card { border: 1px solid #ccc !important; }
+}
+
+@media (max-width: 720px) {
+  .ac-table.stack tfoot td[data-label]::before { content: attr(data-label); display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ac-muted); margin-bottom: 2px; }
+  .ac-table.stack tfoot td.num { text-align: left; }
+}

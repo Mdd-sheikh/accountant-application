@@ -5,6 +5,7 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Context } from "../../context/Context";
 import { toast } from "react-toastify";
 import useRole from "../../utils/useRole";
+import PlanChip from "../billing/PlanChip";
 
 const salesLinks = [
     { to: "/503/invoice", create: "/503/invoice/create", label: "Invoices" },
@@ -131,11 +132,17 @@ const Dashboard = () => {
                     ))}
 
                     <p className="menu-label">Account</p>
+                    <NavLink to="/503/billing" className={cls} title="Plan & billing">
+                        <i className="fa-solid fa-crown" />
+                        <span>Plan &amp; billing</span>
+                    </NavLink>
                     <NavLink to="/503/account" className={cls} title="Settings">
                         <i className="fa-solid fa-gear" />
                         <span>Settings</span>
                     </NavLink>
                 </nav>
+
+                <PlanChip />
 
                 <div className="logout-container">
                     <button className="logout-btn" onClick={logout} title="Logout">

@@ -5,6 +5,8 @@ import documentModel from "../models/document.js";
 import { generatePDF } from "../utils/generatePDF.js";
 import { DOC_TYPES } from "../utils/documentBuilder.js";
 import { balanceOf } from "../utils/invoiceStatus.js";
+import companymodel from "../models/company.js";
+import { buildPaymentInfo } from "../utils/payments.js";
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
 
@@ -20,7 +22,7 @@ const findByToken = async (token) => {
 };
 
 // only what the recipient needs — never ids, user ids or share tokens
-const present = ({ doc, type }) => {
+const present = ({ doc, type }, pay = null) => {
   const isInvoice = type === "invoice";
   return {
     type,
@@ -49,6 +51,7 @@ const present = ({ doc, type }) => {
     reason: doc.reason,
     refInvoiceNumber: doc.refInvoice?.invoiceNumber,
     signature: doc.signature?.imageUrl,
+    pay: pay && { amount: pay.amount, upiId: pay.upiId, link: pay.link, qr: pay.qr, bank: pay.bank },
   };
 };
 
@@ -56,7 +59,14 @@ export const getSharedDocument = async (req, res) => {
   try {
     const found = await findByToken(req.params.token);
     if (!found) return res.status(404).json({ success: false, message: "This link is invalid or has been turned off." });
-    res.status(200).json({ success: true, document: present(found) });
+    let pay = null;
+    try {
+      const company = found.doc.company?.companyId
+        ? await companymodel.findOne({ _id: found.doc.company.companyId, userId: found.doc.userId })
+        : null;
+      pay = await buildPaymentInfo(found.doc, found.type, company);
+    } catch { /* payment details are optional */ }
+    res.status(200).json({ success: true, document: present(found, pay) });
   } catch (error) {
     res.status(500).json({ success: false, message: "Something went wrong" });
   }

@@ -20,3 +20,17 @@
   .main-account { background: #fff !important; }
   .ac-card { box-shadow: none !important; border: 0 !important; }
 }
+
+.rp-pnl { min-width: 0; }
+.rp-pnl td { padding: 12px 16px; }
+.rp-pnl .rp-sub td { background: #f9fafd; font-weight: 700; color: var(--ac-ink); }
+.rp-pnl .rp-total td { background: var(--ac-blue-soft); font-weight: 700; font-size: 16px; color: var(--ac-blue); border-top: 2px solid var(--ac-blue); }
+@media (max-width: 720px) { .rp-pnl tr { display: table-row !important; } }
+
+.ac-table.rp-pnl { min-width: 0; width: 100%; table-layout: auto; }
+.ac-table.rp-pnl td { overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .ac-table.rp-pnl { display: table; }
+  .ac-table.rp-pnl td { padding: 11px 12px; font-size: 13.5px; }
+  .ac-table-wrap:has(.rp-pnl) { border: 1px solid var(--ac-line); background: #fff; overflow-x: auto; }
+}
