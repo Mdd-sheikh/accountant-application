@@ -20,8 +20,20 @@ const User_Register_Schema = new Schema({
     type: String,
     required: true
   },
-  
 
+  // ---- team access ----
+  // Account owners have no ownerId. A team member points at the owner whose
+  // data they work on; their role limits what they may change.
+  ownerId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User_Registration",
+    index: true
+  },
+  role: {
+    type: String,
+    enum: ["admin", "staff", "viewer"],   // owners keep this empty
+  },
+  active: { type: Boolean, default: true },
 
 }, { timestamps: true });
 

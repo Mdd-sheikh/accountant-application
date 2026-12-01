@@ -1,561 +1,300 @@
-import React, { useEffect, useState, useContext } from "react";
+import React, { useContext, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import "./Customer.css";
 import { toast } from "react-toastify";
+import "./Customer.css";
 import { Context } from "../../context/Context";
-import { NavLink } from "react-router-dom";
+import Modal from "../components/Modal";
+import { authHeaders, formatINR } from "../../utils/format";
+
+const GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+
+const EMPTY = {
+  name: "", email: "", phone: "", gstNumber: "", notes: "",
+  address: { line1: "", city: "", state: "", pincode: "" },
+  bankDetails: { bankName: "", accountNumber: "", ifscCode: "" },
+};
 
 const Customer = () => {
+  const { API_URL, UserCustomerData, invoices, loadAllData } = useContext(Context);
+  const navigate = useNavigate();
 
-  const { UserCustomerData, loadAllData } = useContext(Context);
   const [search, setSearch] = useState("");
-  const [openMenu, setOpenMenu] = useState(null);
-  const [showLedgerPopup, setShowLedgerPopup] = useState(false);
-  const [activeAccordion, setActiveAccordion] = useState(null);
-  const [animation, setanimation] = useState(false);
+  const [form, setForm] = useState(EMPTY);
+  const [editingId, setEditingId] = useState(null); // null closed · "new" · id
+  const [deleting, setDeleting] = useState(null);
+  const [errors, setErrors] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [fetchingGst, setFetchingGst] = useState(false);
 
-  // NEW STATE
-  const [showConfirm, setShowConfirm] = useState(false);
-  const [deleteId, setDeleteId] = useState(null);
+  // billed / outstanding per customer, computed from the invoices already loaded
+  const ledger = useMemo(() => {
+    const map = {};
+    invoices.forEach((inv) => {
+      if (inv.displayStatus === "cancelled") return;
+      const key = String(inv.customer?.customerId || inv.customer?.name);
+      const row = map[key] || (map[key] = { billed: 0, balance: 0, count: 0 });
+      row.billed += inv.totalAmount || 0;
+      row.balance += inv.balance || 0;
+      row.count += 1;
+    });
+    return map;
+  }, [invoices]);
 
-  const { API_URL } = useContext(Context);
+  const rowFor = (c) => ledger[String(c._id)] || ledger[String(c.name)] || { billed: 0, balance: 0, count: 0 };
 
-  // for popup form data
-  const [clientsData, setClientsData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    address: {
-      line1: "",
-      city: "",
-      state: "",
-      pincode: ""
-    },
-    gstNumber: "",
-    bankDetails: {
-      bankName: "",
-      accountNumber: "",
-      ifscCode: ""
-    },
-    notes: ""
-  });
-  console.log(clientsData);
+  const shown = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return UserCustomerData;
+    return UserCustomerData.filter((c) =>
+      [c.name, c.phone, c.email, c.gstNumber].some((v) => (v || "").toLowerCase().includes(q))
+    );
+  }, [UserCustomerData, search]);
 
+  const totalOutstanding = UserCustomerData.reduce((s, c) => s + rowFor(c).balance, 0);
 
-  const toggleAccordion = (section) => {
-    setActiveAccordion(prev => (prev === section ? null : section));
+  // ---------- form helpers ----------
+  const openNew = () => { setForm(EMPTY); setErrors({}); setEditingId("new"); };
+  const openEdit = (c) => {
+    setForm({
+      ...EMPTY, ...c,
+      address: { ...EMPTY.address, ...(c.address || {}) },
+      bankDetails: { ...EMPTY.bankDetails, ...(c.bankDetails || {}) },
+      notes: c.notes || "", gstNumber: c.gstNumber || "", phone: c.phone || "", email: c.email || "",
+    });
+    setErrors({});
+    setEditingId(c._id);
   };
 
-  const clientsData_handler = (e) => {
-    const { name, value } = e.target;
+  const setTop = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const setNested = (group) => (e) => setForm({ ...form, [group]: { ...form[group], [e.target.name]: e.target.value } });
 
-    // Address fields
-    if (["line1", "city", "state", "pincode"].includes(name)) {
-      setClientsData((prev) => ({
+  const validate = () => {
+    const e = {};
+    if (!form.name.trim()) e.name = "Name is required";
+    if (form.phone && !/^[6-9]\d{9}$/.test(form.phone.trim())) e.phone = "Enter a valid 10-digit mobile number";
+    if (form.email && !/^\S+@\S+\.\S+$/.test(form.email.trim())) e.email = "Enter a valid email";
+    if (form.gstNumber && !GSTIN_RE.test(form.gstNumber.trim().toUpperCase())) e.gstNumber = "Invalid GSTIN format";
+    if (form.address.pincode && !/^\d{6}$/.test(form.address.pincode.trim())) e.pincode = "Pincode must be 6 digits";
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const fetchGST = async () => {
+    const gstin = form.gstNumber.trim().toUpperCase();
+    if (!GSTIN_RE.test(gstin)) return setErrors({ ...errors, gstNumber: "Enter a valid 15-character GSTIN first" });
+    setFetchingGst(true);
+    try {
+      const { data } = await axios.get(`${API_URL}/gst/fetch/${gstin}`, authHeaders());
+      if (!data?.gstin) return toast.error("GSTIN not found");
+      const a = data.pradr?.addr || {};
+      setForm((prev) => ({
         ...prev,
+        gstNumber: gstin,
+        name: data.lgnm || prev.name,
         address: {
-          ...prev.address,
-          [name]: value
-        }
+          line1: a.bnm || a.st || prev.address.line1,
+          city: a.dst || prev.address.city,
+          state: a.stcd || prev.address.state,
+          pincode: a.pncd || prev.address.pincode,
+        },
       }));
-    }
-
-    // Bank fields
-    else if (["bankName", "accountNumber", "ifscCode"].includes(name)) {
-      setClientsData((prev) => ({
-        ...prev,
-        bankDetails: {
-          ...prev.bankDetails,
-          [name]: value
-        }
-      }));
-    }
-
-    // Normal fields
-    else {
-      setClientsData((prev) => ({
-        ...prev,
-        [name]: value
-      }));
+      toast.success("Details filled from GST records");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not fetch GST details");
+    } finally {
+      setFetchingGst(false);
     }
   };
-  const toggleMenu = (id) => {
-    setOpenMenu(openMenu === id ? null : id);
-  };
 
-  // -------------------------------------------------------
-  // get customers data from backend----------------------------------
-
-
-  // OPEN DELETE CONFIRM
-  const deleteCustomer = (id) => {
-    setDeleteId(id);
-    setShowConfirm(true);
-  };
-
-  // delete customer after confirmation
-  const confirmDeleteCustomer = async () => {
-
+  const save = async () => {
+    if (!validate()) return;
+    setBusy(true);
+    const payload = { ...form, name: form.name.trim(), gstNumber: form.gstNumber.trim().toUpperCase() };
     try {
-
-      const token = localStorage.getItem("token");
-
-      await axios.delete(`${API_URL}/customer/delete/${deleteId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-
-      toast.success("Customer deleted successfully");
-
-     loadAllData()
-
-    } catch (error) {
-
-      toast.error("Error deleting customer");
-
-    }
-
-    setShowConfirm(false);
-  };
-
-
-
-  const filteredCustomers = UserCustomerData.filter((c) =>
-    c.name.toLowerCase().includes(search.toLowerCase())
-  );
-
-  // Fetch GST details using GSTIN
-  const fetchGSTDetails = async () => {
-    if (!clientsData.gstNumber) {
-      toast.error("Please enter a GST Number");
-      return;
-    }
-
-    try {
-      const gstin = clientsData.gstNumber.trim();
-
-      // Call your backend API
-      const response = await axios.get(`${API_URL}/gst/fetch/${gstin}`);
-
-      const data = response.data;
-
-      if (data && data.gstin) {
-        setClientsData(prev => ({
-          ...prev,
-          name: data.lgnm || prev.name,
-          address: {
-            ...prev.address,
-            line1: data.pradr?.addr?.bnm || prev.address.line1,
-            city: data.pradr?.addr?.dst || prev.address.city,
-            state: data.pradr?.addr?.stcd || prev.address.state,
-            pincode: data.pradr?.addr?.pncd || prev.address.pincode,
-          }
-        }));
-
-        toast.success("GST details fetched successfully");
-
+      if (editingId === "new") {
+        await axios.post(`${API_URL}/customer/create`, payload, authHeaders());
+        toast.success("Customer added");
       } else {
-        toast.error("GST not found");
+        await axios.put(`${API_URL}/customer/update/${editingId}`, payload, authHeaders());
+        toast.success("Customer updated");
       }
-
-    } catch (error) {
-      console.error("GST fetch failed", error.response?.data || error.message);
-      // Correct toast message
-      toast.error(error.response?.data?.message || "Error fetching GST details");
-    }
-  };
-
-  // send customer data from frontend to backend for ledger creation
-  const customerData = async () => {
-    try {
-      const token = localStorage.getItem("token");
-
-      await axios.post(
-        `${API_URL}/customer/create`,
-        clientsData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
-      );
-
-      console.log("API Success");
-
-      toast.success("Customer Created");
-
-      console.log("Before loadAllData");
+      setEditingId(null);
       await loadAllData();
-
-      console.log("After loadAllData");
-
-      setClientsData({
-        name: "",
-        email: "",
-        phone: "",
-        address: {
-          line1: "",
-          city: "",
-          state: "",
-          pincode: ""
-        },
-        gstNumber: "",
-        bankDetails: {
-          bankName: "",
-          accountNumber: "",
-          ifscCode: ""
-        },
-        notes: ""
-      });
-
-      setShowLedgerPopup(false);
-
-    } catch (error) {
-      console.error(error);
-      toast.error("Error creating customer");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not save the customer");
+    } finally {
+      setBusy(false);
     }
   };
+
+  const confirmDelete = async () => {
+    setBusy(true);
+    try {
+      await axios.delete(`${API_URL}/customer/delete/${deleting._id}`, authHeaders());
+      toast.success("Customer deleted");
+      setDeleting(null);
+      await loadAllData();
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Error deleting customer");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const err = (k) => errors[k] && <small className="ac-error">{errors[k]}</small>;
 
   return (
     <div className="parties-container">
-
-      {/* Header */}
-      <div className="parties-header">
-
-        <h2>Parties List</h2>
-
-        <div className="header-actions">
-
-          <div className="search-box">
-
-            <input
-              type="text"
-              placeholder="Search"
-              onChange={(e) => setSearch(e.target.value)}
-            />
-
-            <i className="fa-solid fa-magnifying-glass"></i>
-
-          </div>
-
-
-          <button onClick={() => setShowLedgerPopup(true)} className="create-ledger-btn">
-            + Add Parties
-          </button>
-
-
+      <div className="ac-page-head">
+        <div>
+          <h1>Parties</h1>
+          <p>Your customers, with what you've billed them and what they still owe.</p>
         </div>
-
+        <div className="ac-actions">
+          <button className="ac-btn ac-btn-primary" onClick={openNew}><i className="fa-solid fa-user-plus" /> Add customer</button>
+        </div>
       </div>
 
-      {/* Table */}
-      <div className="table-container">
+      <div className="cu-stats">
+        <div className="ac-card"><span>Customers</span><b>{UserCustomerData.length}</b></div>
+        <div className="ac-card"><span>Total to collect</span><b className="warn">{formatINR(totalOutstanding)}</b></div>
+      </div>
 
-        <table>
+      <div className="ac-card cu-panel">
+        <div className="ac-search">
+          <i className="fa-solid fa-magnifying-glass" />
+          <input className="ac-input" placeholder="Search by name, phone, email or GSTIN" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
 
-          <thead>
-            <tr>
-              <th>S.No</th>
-              <th>Group</th>
-              <th>Customers Name</th>
-              <th>Current Balance</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-
-          <tbody>
-
-            {filteredCustomers.map((customer, index) => (
-
-              <tr key={customer._id}>
-
-                <td>{index + 1}</td>
-
-                <td>
-                  {customer.type === "customer"
-                    ? "Customers (Debtors)"
-                    : "Suppliers (Creditors)"}
-                </td>
-
-                <td>{customer.name}</td>
-
-                <td className="balance">
-                  ₹{customer.balance || 0}.00 CR
-                  <div className="topay">(To Pay)</div>
-                </td>
-
-                <td className="action-icons">
-
-                  <i className="fa-solid fa-print icon"></i>
-
-                  <i className="fa-solid fa-share icon"></i>
-
-                  <div className="menu-container">
-
-                    <i
-                      className="fa-solid fa-ellipsis-vertical icon"
-                      onClick={() => toggleMenu(customer._id)}
-                    ></i>
-
-                    {openMenu === customer._id && (
-
-                      <div className="dropdown-menu">
-
-                        <div className="menu-item">Edit</div>
-
-                        <div
-                          className="menu-item delete"
-                          onClick={() => deleteCustomer(customer._id)}
-                        >
-                          Delete
-                        </div>
-
-                        <NavLink to="/503/invoice/create">
-                          <div className="menu-item">Add Invoice</div>
-                        </NavLink>
-
-                        <div className="menu-item">Create Quotation</div>
-
-                        <div className="menu-item">Sales Return</div>
-
-                        <div className="menu-item">Add Credit Note</div>
-
-                        <div className="menu-item">Create Delivery Challan</div>
-
+        <div className="ac-table-wrap">
+          <table className="ac-table stack">
+            <thead>
+              <tr><th>Customer</th><th>Contact</th><th>GSTIN</th><th className="num">Billed</th><th className="num">To collect</th><th /></tr>
+            </thead>
+            <tbody>
+              {shown.length === 0 ? (
+                <tr><td colSpan="6">
+                  <div className="ac-empty">
+                    <i className="fa-solid fa-users" />
+                    <strong>{UserCustomerData.length ? "No customers match your search" : "No customers yet"}</strong>
+                    <p>{UserCustomerData.length ? "Try a different keyword." : "Add your first customer to start invoicing."}</p>
+                  </div>
+                </td></tr>
+              ) : shown.map((c) => {
+                const r = rowFor(c);
+                return (
+                  <tr key={c._id}>
+                    <td data-label="Customer" className="strong">
+                      <div className="cu-name">
+                        <span className="ac-avatar cu-av">{(c.name || "?").charAt(0).toUpperCase()}</span>
+                        <div>{c.name}{c.address?.city && <span className="sub">{c.address.city}{c.address.state ? `, ${c.address.state}` : ""}</span>}</div>
                       </div>
-
-                    )}
-
-                  </div>
-
-                </td>
-
-              </tr>
-
-            ))}
-
-          </tbody>
-
-        </table>
-
+                    </td>
+                    <td data-label="Contact">{c.phone || "—"}{c.email && <span className="sub">{c.email}</span>}</td>
+                    <td data-label="GSTIN">{c.gstNumber || "—"}</td>
+                    <td data-label="Billed" className="num">{formatINR(r.billed)}{r.count > 0 && <span className="sub">{r.count} invoice{r.count === 1 ? "" : "s"}</span>}</td>
+                    <td data-label="To collect" className="num strong">{r.balance > 0 ? <span className="warn">{formatINR(r.balance)}</span> : <span className="ac-badge ac-badge-green">Settled</span>}</td>
+                    <td className="act">
+                      <div className="ac-row-actions">
+                        <button className="ac-icon-btn" title="Create invoice" onClick={() => navigate("/503/invoice/create")}><i className="fa-solid fa-file-invoice" /></button>
+                        <button className="ac-icon-btn" title="Edit" onClick={() => openEdit(c)}><i className="fa-solid fa-pen" /></button>
+                        <button className="ac-icon-btn danger" title="Delete" onClick={() => setDeleting(c)}><i className="fa-solid fa-trash" /></button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
-      {animation && (
-        <div className="loding-animation">
-          <div className="load"></div>
-        </div>
-      )}
 
-      {/* DELETE CONFIRM MODAL */}
-      {showConfirm && (
-        <div className="confirm-overlay">
-          <div className="confirm-box">
-
-            <h3>Delete Customer</h3>
-
-            <p>Are you sure you want to delete this customer?</p>
-
-            <div className="confirm-buttons">
-
-              <button
-                className="yes-btn"
-                onClick={confirmDeleteCustomer}
-              >
-                Yes Delete
-              </button>
-
-              <button
-                className="no-btn"
-                onClick={() => setShowConfirm(false)}
-              >
-                Cancel
-              </button>
-
+      {/* add / edit */}
+      <Modal
+        open={editingId !== null}
+        onClose={() => !busy && setEditingId(null)}
+        title={editingId === "new" ? "Add customer" : "Edit customer"}
+        width={700}
+        footer={
+          <>
+            <button className="ac-btn ac-btn-ghost" onClick={() => setEditingId(null)} disabled={busy}>Cancel</button>
+            <button className="ac-btn ac-btn-primary" onClick={save} disabled={busy}>{busy ? "Saving…" : "Save customer"}</button>
+          </>
+        }
+      >
+        <h4 className="cu-sec">Basic details</h4>
+        <div className="ac-form-grid">
+          <div className="ac-field span-2">
+            <label htmlFor="cu-gst">GSTIN</label>
+            <div className="cu-gst">
+              <input id="cu-gst" name="gstNumber" className="ac-input" value={form.gstNumber} onChange={setTop} placeholder="15-character GSTIN" maxLength={15} style={{ textTransform: "uppercase" }} />
+              <button type="button" className="ac-btn ac-btn-ghost" onClick={fetchGST} disabled={fetchingGst}>{fetchingGst ? "Fetching…" : "Fetch details"}</button>
             </div>
-
+            {err("gstNumber")}
+          </div>
+          <div className="ac-field span-2">
+            <label htmlFor="cu-name">Name *</label>
+            <input id="cu-name" name="name" className="ac-input" value={form.name} onChange={setTop} placeholder="Customer or business name" autoFocus />
+            {err("name")}
+          </div>
+          <div className="ac-field">
+            <label htmlFor="cu-phone">Mobile</label>
+            <input id="cu-phone" name="phone" className="ac-input" value={form.phone} onChange={setTop} placeholder="10-digit mobile" inputMode="numeric" maxLength={10} />
+            {err("phone")}
+          </div>
+          <div className="ac-field">
+            <label htmlFor="cu-email">Email</label>
+            <input id="cu-email" name="email" type="email" className="ac-input" value={form.email} onChange={setTop} placeholder="name@company.com" />
+            {err("email")}
           </div>
         </div>
-      )}
-      {showLedgerPopup && (
-        <div className="popup-overlay">
-          <div className="ledger-popup">
 
-            {/* Header */}
-            <div className="popup-header">
-              <h2>Create Ledger</h2>
-              <button
-                className="close-btn"
-                onClick={() => setShowLedgerPopup(false)}
-              >
-                ×
-              </button>
-            </div>
-
-            <div className="popup-body">
-
-              {/* Group & Basic Info */}
-              <div className="popup-row">
-                <div>
-                  <label>Group *</label>
-                  <select >
-                    <option>Customers (Debtors)</option>
-                    <option>Suppliers (Creditors)</option>
-                  </select>
-                </div>
-
-                <div className="customer-information">
-                  <div>
-                    <label>Name *</label>
-                    <input type="text" name='name' value={clientsData.name} onChange={clientsData_handler} placeholder="Enter Ledger Name" />
-                  </div>
-
-                  <div >
-                    <label>GST Number</label>
-                    <input type="text" name='gstNumber' value={clientsData.gstNumber} onChange={clientsData_handler} placeholder="Enter GST Number" />
-                    <button className="gstfetchbutton" onClick={fetchGSTDetails}>
-                      Fetch
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* F1 Opening Balance */}
-              <div className="accordion-box" onClick={() => toggleAccordion("f1")}>
-                Opening Balance (F1)
-              </div>
-              {activeAccordion === "f1" && (
-                <div className="accordion-content">
-                  <div className="grid-2">
-                    <div>
-                      <label>Amount</label>
-                      <input type="number" name='amount' placeholder="Enter Amount" />
-                    </div>
-                    <div>
-                      <label>Type</label>
-                      <select >
-                        <option>Debit</option>
-                        <option>Credit</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* F2 Address Details */}
-              <div className="accordion-box" onClick={() => toggleAccordion("f2")}>
-                Address Details (F2)
-              </div>
-              {activeAccordion === "f2" && (
-                <div className="accordion-content">
-                  <label>Address</label>
-                  <textarea name='line1' value={clientsData.address.line1} onChange={clientsData_handler} placeholder="Enter Full Address"></textarea>
-
-                  <div className="grid-2">
-                    <div>
-                      <label>City</label>
-                      <input type="text" name='city' value={clientsData.address.city} onChange={clientsData_handler} placeholder="Enter City" />
-                    </div>
-                    <div>
-                      <label>State</label>
-                      <input type="text" name='state' value={clientsData.address.state} onChange={clientsData_handler} placeholder="Enter State" />
-                    </div>
-                  </div>
-
-                  <label>Pincode</label>
-                  <input type="text" name='pincode' value={clientsData.address.pincode} onChange={clientsData_handler} placeholder="Enter Pincode" />
-                </div>
-              )}
-
-              {/* F3 Contact Details */}
-              <div className="accordion-box" onClick={() => toggleAccordion("f3")}>
-                Contact Details (F3)
-              </div>
-              {activeAccordion === "f3" && (
-                <div className="accordion-content">
-                  <div className="grid-2">
-                    <div>
-                      <label>Phone Number</label>
-                      <input type="text" name='phone' value={clientsData.phone} onChange={clientsData_handler} placeholder="Enter Phone Number" />
-                    </div>
-                    <div>
-                      <label>Email</label>
-                      <input type="email" name='email' value={clientsData.email} onChange={clientsData_handler} placeholder="Enter Email" />
-                    </div>
-                  </div>
-
-                  <label>Contact Person</label>
-                  <input type="text" placeholder="Enter Contact Person Name" />
-                </div>
-              )}
-
-              {/* F4 Credit Details */}
-              <div className="accordion-box" onClick={() => toggleAccordion("f4")}>
-                Credit Details (F4)
-              </div>
-              {activeAccordion === "f4" && (
-                <div className="accordion-content">
-                  <div className="grid-2">
-                    <div>
-                      <label>Credit Limit</label>
-                      <input type="number" placeholder="Enter Credit Limit" />
-                    </div>
-                    <div>
-                      <label>Credit Days</label>
-                      <input type="number" placeholder="Enter Credit Days" />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* F5 Bank Details */}
-              <div className="accordion-box" onClick={() => toggleAccordion("f5")}>
-                Bank Details (F5)
-              </div>
-              {activeAccordion === "f5" && (
-                <div className="accordion-content">
-                  <label>Bank Name</label>
-                  <input type="text" name='bankName' value={clientsData.bankDetails.bankName} onChange={clientsData_handler} placeholder="Enter Bank Name" />
-
-                  <div className="grid-2">
-                    <div>
-                      <label>Account Number</label>
-                      <input type="text" name='accountNumber' value={clientsData.bankDetails.accountNumber} onChange={clientsData_handler} placeholder="Enter Account Number" />
-                    </div>
-                    <div>
-                      <label>IFSC Code</label>
-                      <input type="text" name='ifscCode' value={clientsData.bankDetails.ifscCode} onChange={clientsData_handler} placeholder="Enter IFSC Code" />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* F6 Additional Details */}
-              <div className="accordion-box" onClick={() => toggleAccordion("f6")}>
-                Additions Details (F6)
-              </div>
-              {activeAccordion === "f6" && (
-                <div className="accordion-content">
-                  <label>Notes</label>
-                  <textarea name="notes" value={clientsData.notes} onChange={clientsData_handler} placeholder="Enter Additional Notes"></textarea>
-                </div>
-              )}
-
-              {/* Footer */}
-              <div className="popup-footer">
-                <button
-                  className="cancel-btn"
-                  onClick={() => setShowLedgerPopup(false)}
-                >
-                  Cancel
-                </button>
-                <button className="save-btn" onClick={customerData}>Save</button>
-              </div>
-
-            </div>
+        <h4 className="cu-sec">Address</h4>
+        <div className="ac-form-grid">
+          <div className="ac-field span-2">
+            <label htmlFor="cu-line1">Address line</label>
+            <input id="cu-line1" name="line1" className="ac-input" value={form.address.line1} onChange={setNested("address")} />
+          </div>
+          <div className="ac-field"><label htmlFor="cu-city">City</label><input id="cu-city" name="city" className="ac-input" value={form.address.city} onChange={setNested("address")} /></div>
+          <div className="ac-field"><label htmlFor="cu-state">State</label><input id="cu-state" name="state" className="ac-input" value={form.address.state} onChange={setNested("address")} /></div>
+          <div className="ac-field">
+            <label htmlFor="cu-pin">Pincode</label>
+            <input id="cu-pin" name="pincode" className="ac-input" value={form.address.pincode} onChange={setNested("address")} inputMode="numeric" maxLength={6} />
+            {err("pincode")}
           </div>
         </div>
-      )}
 
+        <h4 className="cu-sec">Bank details <em>(optional)</em></h4>
+        <div className="ac-form-grid">
+          <div className="ac-field"><label htmlFor="cu-bank">Bank name</label><input id="cu-bank" name="bankName" className="ac-input" value={form.bankDetails.bankName} onChange={setNested("bankDetails")} /></div>
+          <div className="ac-field"><label htmlFor="cu-acc">Account number</label><input id="cu-acc" name="accountNumber" className="ac-input" value={form.bankDetails.accountNumber} onChange={setNested("bankDetails")} inputMode="numeric" /></div>
+          <div className="ac-field"><label htmlFor="cu-ifsc">IFSC</label><input id="cu-ifsc" name="ifscCode" className="ac-input" value={form.bankDetails.ifscCode} onChange={setNested("bankDetails")} style={{ textTransform: "uppercase" }} /></div>
+        </div>
+
+        <div className="ac-field">
+          <label htmlFor="cu-notes">Notes</label>
+          <textarea id="cu-notes" name="notes" className="ac-textarea" rows={3} maxLength={500} value={form.notes} onChange={setTop} />
+        </div>
+      </Modal>
+
+      {/* delete */}
+      <Modal
+        open={!!deleting}
+        onClose={() => !busy && setDeleting(null)}
+        title="Delete this customer?"
+        width={440}
+        footer={
+          <>
+            <button className="ac-btn ac-btn-ghost" onClick={() => setDeleting(null)} disabled={busy}>Keep customer</button>
+            <button className="ac-btn ac-btn-danger" onClick={confirmDelete} disabled={busy}>{busy ? "Deleting…" : "Delete"}</button>
+          </>
+        }
+      >
+        <p style={{ lineHeight: 1.65, color: "#4b5675" }}>
+          <b>{deleting?.name}</b> will be removed from your parties. Invoices already issued to them keep their details.
+        </p>
+      </Modal>
     </div>
   );
 };

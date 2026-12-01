@@ -433,7 +433,7 @@
     <!-- TOP LABEL BAR -->
     <div class="top-bar">
         <div class="tax-invoice-label">
-            <span class="tax">TAX</span><span class="inv">INVOICE</span>
+            <span class="tax">{{docTitleA}}</span><span class="inv">{{docTitleB}}</span>
         </div>
         <div class="original-label">ORIGINAL FOR RECIPIENT</div>
     </div>
@@ -457,9 +457,7 @@
 
     <!-- INVOICE META -->
     <div class="invoice-meta">
-        <span><strong>Invoice #:</strong> {{invoiceNumber}}</span>
-        <span><strong>Invoice Date:</strong> {{invoiceDate}}</span>
-        <span><strong>Due Date:</strong> {{dueDate}}</span>
+        {{metaBlock}}
     </div>
 
     <!-- CUSTOMER SECTION -->
@@ -508,10 +506,7 @@
             <span class="t-label">Taxable Amount:</span>
             <span class="t-val">₹{{subTotal}}</span>
         </div>
-        <div class="totals-row">
-            <span class="t-label">GST:</span>
-            <span class="t-val">₹{{gstTotal}}</span>
-        </div>
+        {{taxRows}}
         <div class="totals-row total-final">
             <span class="t-label">Total</span>
             <span class="t-val">₹{{billAmount}}</span>
@@ -520,45 +515,18 @@
             <span>Total Items / Qty : {{totalItemsQty}}</span>
             <span>Total amount (in words): <strong>{{amountInWords}}</strong></span>
         </div>
-        <div class="amount-payable-row">
-            <span class="t-label">Amount Payable:</span>
-            <span class="t-val">₹{{billAmount}}</span>
-        </div>
+        {{payableBlock}}
     </div>
 
     <!-- BOTTOM: UPI + BANK + SIGNATURE -->
     <div class="bottom-section">
 
-        <!-- UPI QR -->
-        <div class="upi-block">
-            <p>Pay using UPI:</p>
-            <div class="qr-placeholder">QR<br>Code</div>
-        </div>
-
-        <!-- Bank Details -->
-        <div class="bank-block">
-            <h4>Bank Details:</h4>
-            <div class="bank-row">
-                <span class="bk-label">Bank:</span>
-                <span class="bk-val">{{bankName}}</span>
-            </div>
-            <div class="bank-row">
-                <span class="bk-label">Account #:</span>
-                <span class="bk-val">{{accountNumber}}</span>
-            </div>
-            <div class="bank-row">
-                <span class="bk-label">IFSC Code:</span>
-                <span class="bk-val">{{ifsc}}</span>
-            </div>
-            <div class="bank-row">
-                <span class="bk-label">Branch:</span>
-                <span class="bk-val">{{branch}}</span>
-            </div>
-        </div>
+        {{bankBlock}}
 
         <!-- Signature -->
         <div class="signature-block">
             <p class="for-company">For {{companyName}}</p>
+            {{signatureImg}}
             <div class="sig-logo-area">
                 <div>
                     <div class="sig-company-name">{{companyName}}</div>
@@ -571,21 +539,7 @@
     </div>
 
     <!-- NOTES -->
-    <div class="notes-terms">
-        <h4>Notes:</h4>
-        <ul>
-            <li>Please note that GST is mandatory on product price.</li>
-            <li>Price may vary if M.O.Q is not maintained.</li>
-            <li>All payment should be done through UPI or net banking only.</li>
-            <li>Transport charge is not included in the product price.</li>
-        </ul>
-
-        <h4>Terms and Conditions:</h4>
-        <ul>
-            <li>Once Payment received against the provided product or services, will not be refundable at any circumstances. We are not responsible for any defect or damage of product &amp; services, out of our premises.</li>
-            <li>Revision or correction after successful delivery is chargeable. * 50% Advance Payment is necessary to start the work.</li>
-        </ul>
-    </div>
+    {{notesBlock}}
 
     <!-- POWERED BY BOOKWISE -->
     <div class="powered-by">

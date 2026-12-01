@@ -1,123 +1,14 @@
-.company {
-    width: 100%;
-    display: flex;
-    gap: 100px;
+/* ============ COMPANY ============ */
+.company { width: 100%; }
+.co-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
+.co-grid h2 { font-size: 16px; margin-bottom: 14px; }
+.co-h { margin-bottom: 18px !important; }
+.co-logo-card { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.co-logo-card h2 { justify-self: start; margin: 0; }
+.co-logo { width: 150px; height: 150px; border-radius: 20px; border: 2px dashed var(--ac-line); display: grid; place-items: center; overflow: hidden; background: #f9fafd; color: #c5cde0; font-size: 44px; }
+.co-logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.co-logo-card small { color: var(--ac-muted); font-size: 12.5px; line-height: 1.5; }
 
-}
-
-
-.left-company-input {
-    width: 60%;
-    padding: 5px;
-    transition: all 5s ease-in-out;
-}
-
-.inputs-heading h3 {
-    font-size: max(1vw, 15px);
-}
-
-
-
-.left-company-input p {
-    font-size: max(1vw, 14px);
-    font-weight: 500;
-}
-
-
-.unregistered-gst {
-    display: flex;
-    gap: 20px;
-    padding: 10px;
-
-}
-
-.unregistered-gst input {
-    outline: none;
-}
-
-.company-contacts {
-    display: flex;
-    justify-content: space-between;
-
-
-}
-
-.company-address-details {
-    display: flex;
-    justify-content: space-between;
-}
-
-.create-btn {
-    text-align: center;
-    margin-top: 20px;
-    cursor: pointer;
-
-}
-
-.create-btn button {
-    background-color: transparent;
-    color: white;
-    border: none;
-
-}
-
-
-
-.right-company-images img {
-    width: 80%;
-    position: relative;
-    left: 180px;
-}
-
-sup {
-    color: red;
-}
-
-.cancel-btn {
-    background-color: blue;
-}
-
-
-@media (max-width:550px) {
-    .company {
-        width: 100%;
-        justify-content: center;
-    }
-
-    .left-company-input input {
-        width: 250px;
-    }
-
-
-    .right-company-images img {
-        display: none;
-    }
-
-    .left-company-input {
-        max-width: 100%;
-        justify-content: center;
-    }
-
-
-    .company-address-details {
-        display: block;
-    }
-
-    .company-contacts {
-        display: block;
-    }
-
-}
-
-
-
-@media (max-width:850px) {
-    .left-company-input {
-        width: 70%;
-        justify-self: center
-    }
-
-    .right-company-images img {
-        display: none;
-    }
+@media (max-width: 860px) {
+  .co-grid { grid-template-columns: 1fr; }
 }

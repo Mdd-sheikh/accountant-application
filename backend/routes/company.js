@@ -3,7 +3,7 @@ import { CtreateCompany, GetCompanyData, updateCompanydata } from '../controller
 import cloudinary from '../config/cloudary.js'
 import { CloudinaryStorage } from 'multer-storage-cloudinary'
 import multer from 'multer'
-import auth from '../middleware/auth.js'
+import auth, { requireRole } from '../middleware/auth.js'
 const companyRouter = express.Router()
 
 
@@ -19,8 +19,8 @@ const storage = new CloudinaryStorage({
 
 const upload = multer({storage})
 
-companyRouter.post("/create",auth, CtreateCompany);
+companyRouter.post("/create",auth, requireRole("owner", "admin"), CtreateCompany);
 companyRouter.get("/get",auth,GetCompanyData)
-companyRouter.put("/update",auth,upload.single("companyProfile"),updateCompanydata)
+companyRouter.put("/update",auth, requireRole("owner", "admin"), upload.single("companyProfile"),updateCompanydata)
 
 export default companyRouter;

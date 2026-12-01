@@ -1,40 +1,60 @@
-import React from 'react'
-import './Accounting.css'
+import React, { useContext } from 'react'
+import '../../landing-page/landingpage/LandingPage.css'
+import '../../landing-page/shared/subpages.css'
 import Landing_navbar from '../../landing-page/navbar/Landing_navbar'
-import { Context } from '../../context/Context'
-import { useContext } from 'react'
 import Footer from '../../landing-page/footer/Footer'
+import Cta from '../../landing-page/cta/Cta'
+import Faq from '../../landing-page/faq/Faq'
+import PageHero from '../../landing-page/shared/PageHero'
+import Reveal from '../../landing-page/shared/Reveal'
+import { Context } from '../../context/Context'
+
+const steps = [
+  { n: '01', icon: 'fa-user-plus', title: 'Create your account', desc: 'Sign up in 30 seconds. Your workspace is ready immediately — no setup call, no credit card.' },
+  { n: '02', icon: 'fa-building', title: 'Add your business', desc: 'Enter your company name, GSTIN and address, then upload your logo and signature.' },
+  { n: '03', icon: 'fa-address-book', title: 'Add customers & items', desc: 'Save customers and the products or services you sell, with HSN codes and GST rates.' },
+  { n: '04', icon: 'fa-file-circle-check', title: 'Generate your invoice', desc: 'Pick a customer, add items, and download a professional GST invoice as a PDF.' },
+];
 
 const Accounting = () => {
-  const steps = [
-    { n: "01", title: "Create Account", desc: "Sign up in 30 seconds — no credit card required. Your workspace is ready immediately." },
-    { n: "02", title: "Add Your Brand", desc: "Upload your logo, set your business details, and customize your invoice template in minutes." },
-    { n: "03", title: "Send Invoice", desc: "Pick a client, add line items, and fire off a professional invoice via email or shareable link." },
-    { n: "04", title: "Get Paid", desc: "Clients pay online in one click. Bookwise tracks status and sends reminders automatically." },
-  ];
+  const { setShowLoginPopUp } = useContext(Context)
 
-  const {showLoginPopUp, setShowLoginPopUp} = useContext(Context)
   return (
     <>
       <Landing_navbar setShowLoginPopUp={setShowLoginPopUp} />
-      <section id="how-it-works" className="page-section how-it-works">
-      <div className="section-inner">
-        <div className="how-header">
-          <div className="section-tag">✦ How it works</div>
-          <h2 className="section-heading">Up and running in minutes</h2>
-          <p className="section-sub">Four simple steps from sign-up to your first paid invoice.</p>
-        </div>
-        <div className="steps-wrapper">
-          {steps.map((s) => (
-            <div className="step-card" key={s.n}>
-              <div className="step-number">{s.n}</div>
-              <div className="step-title">{s.title}</div>
-              <p className="step-desc">{s.desc}</p>
+      <main className="lp">
+        <PageHero
+          eyebrow="How it works"
+          title="Up and running in minutes"
+          lead="Four simple steps from sign-up to your first GST invoice. Set things up once and every invoice after that takes seconds."
+        >
+          <div className="lp-hero-actions" style={{ marginTop: 32 }}>
+            <button className="lp-btn lp-btn-primary lp-btn-lg" onClick={() => setShowLoginPopUp(true)}>
+              Create free account <i className="fa-solid fa-arrow-right" />
+            </button>
+          </div>
+        </PageHero>
+
+        <section id="how-it-works" className="lp-section">
+          <div className="lp-container">
+            <div className="lp-timeline">
+              {steps.map((s, i) => (
+                <div className="lp-tl-item" key={s.n}>
+                  <Reveal className="lp-tl-card" x={i % 2 === 0 ? -30 : 30} y={0}>
+                    <div className="lp-icon-box"><i className={`fa-solid ${s.icon}`} /></div>
+                    <h3>{s.title}</h3>
+                    <p>{s.desc}</p>
+                  </Reveal>
+                  <div className="lp-tl-dot">{s.n}</div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </div>
-    </section>
+          </div>
+        </section>
+
+        <Faq />
+        <Cta />
+      </main>
       <Footer />
     </>
   )

@@ -9,6 +9,16 @@ import Gstrouter from './routes/gstfetchRoute.js'
 import SignatureRouter from './routes/signatureRouter.js'
 import companyRouter from './routes/company.js'
 import Invoicerouter from './routes/invoiceRouter.js'
+import dashboardRouter from './routes/dashboardRouter.js'
+import documentRouter from './routes/documentRouter.js'
+import expenseRouter from './routes/expenseRouter.js'
+import publicRouter from './routes/publicRouter.js'
+import purchaseRouter from './routes/purchaseRouter.js'
+import recurringRouter from './routes/recurringRouter.js'
+import emailRouter from './routes/emailRouter.js'
+import complianceRouter from './routes/complianceRouter.js'
+import teamRouter from './routes/teamRouter.js'
+import { startScheduler } from './utils/scheduler.js'
 
 dotenv.config()
 
@@ -31,6 +41,15 @@ app.use("/api/gst", Gstrouter);
 app.use("/api/customer", SignatureRouter);
 app.use("/api/company",companyRouter)
 app.use("/api/invoice",Invoicerouter)
+app.use("/api/dashboard", dashboardRouter)
+app.use("/api/documents", documentRouter)
+app.use("/api/expenses", expenseRouter)
+app.use("/api/public", publicRouter)   // no login: share links
+app.use("/api/purchases", purchaseRouter)
+app.use("/api/recurring", recurringRouter)
+app.use("/api/email", emailRouter)
+app.use("/api/compliance", complianceRouter)
+app.use("/api/team", teamRouter)
 
 
 // mongo db cnnection
@@ -42,6 +61,7 @@ app.get("/", (req, res) => {
 })
 
 app.listen(port, () => {
+    startScheduler()
     console.log(`server is running http://localhost:${port}`);
 
 }) 

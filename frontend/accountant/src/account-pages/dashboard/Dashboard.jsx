@@ -1,214 +1,149 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 import "./Dashboard.css";
 import { assests } from "../../assets/assests";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Context } from "../../context/Context";
 import { toast } from "react-toastify";
+import useRole from "../../utils/useRole";
+
+const salesLinks = [
+    { to: "/503/invoice", create: "/503/invoice/create", label: "Invoices" },
+    { to: "/503/quotation", create: "/503/quotation/create", label: "Quotations" },
+    { to: "/503/performainvoice", create: "/503/performainvoice/create", label: "Proforma Invoices" },
+    { to: "/503/deliverychallan", create: "/503/deliverychallan/create", label: "Delivery Challans" },
+    { to: "/503/creditnote", create: "/503/creditnote/create", label: "Credit Notes" },
+    { to: "/503/salesreturn", create: "/503/salesreturn/create", label: "Sales Returns" },
+    { to: "/503/recurring", label: "Recurring" },
+];
+
+const accountingLinks = [
+    { to: "/503/purchases", label: "Purchases", icon: "fa-cart-shopping" },
+    { to: "/503/expenses", label: "Expenses", icon: "fa-receipt" },
+    { to: "/503/receipts", label: "Receipts", icon: "fa-indian-rupee-sign" },
+    { to: "/503/reports", label: "Reports", icon: "fa-chart-pie" },
+];
+
+const soonLinks = [];
+
+const isMobile = () => window.innerWidth <= 900;
 
 const Dashboard = () => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const { canWrite } = useRole();
 
-    const { IssidebarOpen, setIsSidebarOpen } = useContext(Context);
-    const { collapse, setCollapse } = useContext(Context);
-    const { salesOpen, setSalesOpen } = useContext(Context);
+    const { collapse, setCollapse, salesOpen, setSalesOpen, setInvoices, setUserCustomerData, setItems, setCompanyList, setGetSignature, setUserinformation } = useContext(Context);
 
-    const LogoutHandler = () => {
-        setTimeout(() => {
-            localStorage.removeItem("token");
-            navigate("/");
-            toast.success("Logout successful");
-        }, 2000);
-        setIsSidebarOpen(false);
+    // phones start with the drawer closed and close it after every navigation
+    useEffect(() => {
+        if (isMobile()) setCollapse(true);
+    }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // keep the Sales group open while one of its pages is active
+    useEffect(() => {
+        if (salesLinks.some((l) => location.pathname.startsWith(l.to))) setSalesOpen(true);
+    }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const logout = () => {
+        localStorage.removeItem("token");
+        // clear cached data so the next user never sees it
+        setInvoices([]); setUserCustomerData([]); setItems([]); setCompanyList([]); setGetSignature([]); setUserinformation({});
+        toast.success("Logged out");
+        navigate("/");
     };
+
+    const cls = ({ isActive }) => (isActive ? "menu-item active" : "menu-item");
 
     return (
         <div className="dashboard">
+            {!collapse && <div className="aside-backdrop" onClick={() => setCollapse(true)} />}
 
             <aside className={`aside ${collapse ? "collapse" : ""}`}>
-
-                {/* HEADER */}
+                {/* BRAND */}
                 <div className="sidebar-top">
-
-                    {collapse ? null : <img src={assests.logo} alt="logo" />}
-
-                    <button
-                        className="collapse-btn"
-                        onClick={() => setCollapse(!collapse)}
-                    >
-                        <i className="fa-solid fa-bars"></i>
+                    <NavLink to="/503/home" className="sidebar-brand" title="Dashboard">
+                        <img src={assests.logo} alt="Bookwise" />
+                    </NavLink>
+                    <button className="collapse-btn" onClick={() => setCollapse(!collapse)} aria-label="Toggle sidebar">
+                        <i className="fa-solid fa-angles-left" />
                     </button>
-
                 </div>
 
                 <nav className="aside-nav">
-
-                    {/* DASHBOARD */}
-                    <NavLink
-                        to="/503/home"
-                        end
-                        className={({ isActive }) =>
-                            isActive ? "menu-item active" : "menu-item"}
-                    >
-                        <i className="fa-solid fa-table-columns"></i>
-                        <span >Dashboard</span>
+                    <p className="menu-label">Overview</p>
+                    <NavLink to="/503/home" end className={cls} title="Dashboard">
+                        <i className="fa-solid fa-table-columns" />
+                        <span>Dashboard</span>
                     </NavLink>
 
-
-                    {/* SALES */}
-                    <div
-                        className="menu-item sales-btn"
+                    <p className="menu-label">Sales</p>
+                    <button
+                        type="button"
+                        className={`menu-item sales-btn ${salesOpen ? "open" : ""}`}
                         onClick={() => setSalesOpen(!salesOpen)}
+                        title="Sales"
                     >
                         <div className="menu-left">
-                            <i className="fa-solid fa-desktop"></i>
+                            <i className="fa-solid fa-bag-shopping" />
                             <span>Sales</span>
                         </div>
+                        <i className="fa-solid fa-chevron-down chev" />
+                    </button>
 
-                        <i className={`fa-solid ${salesOpen ? "fa-chevron-up" : "fa-chevron-down"}`}></i>
+                    <div className={`sales-dropdown ${salesOpen && !collapse ? "show" : ""}`}>
+                        {salesLinks.map((l) => (
+                            <div className="dropdown-row" key={l.to}>
+                                <NavLink to={l.to} className={({ isActive }) => (isActive ? "sub-link active" : "sub-link")}>
+                                    {l.label}
+                                </NavLink>
+                                {l.create && canWrite && <NavLink to={l.create} className="plus-btn" title={`New ${l.label.replace(/s$/, "").toLowerCase()}`}>+</NavLink>}
+                            </div>
+                        ))}
                     </div>
 
-
-                    <div className={`sales-dropdown ${salesOpen ? "show" : ""}`}>
-
-                        <div className="dropdown-row">
-                            <NavLink to="/503/invoice">Invoices</NavLink>
-                            <NavLink to="/503/invoice/create">
-                                <button className="plus-btn">+</button>
-                            </NavLink>
-                        </div>
-
-                        <div className="dropdown-row">
-                            <NavLink to="/503/quotation">Quotations</NavLink>
-                            <NavLink to="/503/invoice/create">
-                                <button className="plus-btn">+</button>
-                            </NavLink>
-                        </div>
-
-                        <div className="dropdown-row">
-                            <NavLink to="/503/salesreturn">Sales Return</NavLink>
-                            <NavLink to="/503/invoice/create">
-                                <button className="plus-btn">+</button>
-                            </NavLink>
-                        </div>
-
-                        <div className="dropdown-row">
-                            <NavLink to="/503/creditnote">Credit Note</NavLink>
-                            <NavLink to="/503/invoice/create">
-                                <button className="plus-btn">+</button>
-                            </NavLink>
-                        </div>
-
-                        <div className="dropdown-row">
-                            <NavLink to="/503/deliverychallan">Delivery Challan</NavLink>
-                            <NavLink to="/503/invoice/create">
-                                <button className="plus-btn">+</button>
-                            </NavLink>
-                        </div>
-
-                        <div className="dropdown-row">
-                            <NavLink to="/503/performainvoice">Proforma Invoice</NavLink>
-                            <NavLink to="/503/invoice/create">
-                                <button className="plus-btn">+</button>
-                            </NavLink>
-                        </div>
-
-                    </div>
-
-
-                    {/* PURCHASE */}
-                    <NavLink
-                        to="/503/purchase"
-                        className={({ isActive }) =>
-                            isActive ? "menu-item active" : "menu-item"}
-                    >
-                        <i className="fa-solid fa-cart-shopping"></i>
-                        <span>Purchase</span>
+                    <p className="menu-label">Manage</p>
+                    <NavLink to="/503/customer" className={cls} title="Parties">
+                        <i className="fa-solid fa-users" />
+                        <span>Parties</span>
                     </NavLink>
-
-
-                    {/* EXPENSE */}
-                    <NavLink
-                        to="/503/expense"
-                        className={({ isActive }) =>
-                            isActive ? "menu-item active" : "menu-item"}
-                    >
-                        <i className="fa-solid fa-receipt"></i>
-                        <span>Expenses</span>
-                    </NavLink>
-
-
-                    {/* PAYMENT */}
-                    <NavLink
-                        to="/503/payment"
-                        className={({ isActive }) =>
-                            isActive ? "menu-item active" : "menu-item"}
-                    >
-                        <i className="fa-solid fa-indian-rupee-sign"></i>
-                        <span>Receipt / Payment</span>
-                    </NavLink>
-
-
-                    {/* ACCOUNTANT */}
-                    <NavLink
-                        to="/503/accountant"
-                        className={({ isActive }) =>
-                            isActive ? "menu-item active" : "menu-item"}
-                    >
-                        <i className="fa-solid fa-calculator"></i>
-                        <span>Accountant</span>
-                    </NavLink>
-
-
-                    {/* SETTINGS */}
-
-
-                    {/* ADDED DIVS (before logout) */}
-
-                    <NavLink
-                        to="/503/customer"
-                        className={({ isActive }) =>
-                            isActive ? "menu-item active" : "menu-item"
-                        }
-                    >
-                        <i className="fa-solid fa-users"></i>
-                        <span>Party</span>
-                    </NavLink>
-
-
-                    <NavLink
-                        to="/503/item"
-                        className={({ isActive }) =>
-                            isActive ? "menu-item active" : "menu-item"
-                        }
-                    >
-                        <i className="fa-solid fa-box"></i>
+                    <NavLink to="/503/item" className={cls} title="Items">
+                        <i className="fa-solid fa-box" />
                         <span>Items</span>
                     </NavLink>
-
-                    <NavLink
-                        to="/503/settings"
-                        className={({ isActive }) =>
-                            isActive ? "menu-item active" : "menu-item"}
-                    >
-                        <i className="fa-solid fa-gear"></i>
-                        <NavLink to="/503/account">
-                            <span>Settings</span>
-                        </NavLink>
+                    <NavLink to="/503/company" className={cls} title="Company">
+                        <i className="fa-solid fa-building" />
+                        <span>Company</span>
                     </NavLink>
-                    {/* LOGOUT */}
-                    <div className="logout-container">
 
-                        <button className="logout-btn">
-                            <i className="fa-solid fa-right-from-bracket"></i>
-                            <span onClick={LogoutHandler}>Logout</span>
-                        </button>
+                    <p className="menu-label">Accounting</p>
+                    {accountingLinks.map((l) => (
+                        <NavLink key={l.to} to={l.to} className={cls} title={l.label}>
+                            <i className={`fa-solid ${l.icon}`} />
+                            <span>{l.label}</span>
+                        </NavLink>
+                    ))}
+                    {soonLinks.map((l) => (
+                        <div className="menu-item disabled" key={l.label} title={`${l.label} — coming soon`}>
+                            <i className={`fa-solid ${l.icon}`} />
+                            <span>{l.label}</span>
+                            <em className="soon">Soon</em>
+                        </div>
+                    ))}
 
-                    </div>
-
+                    <p className="menu-label">Account</p>
+                    <NavLink to="/503/account" className={cls} title="Settings">
+                        <i className="fa-solid fa-gear" />
+                        <span>Settings</span>
+                    </NavLink>
                 </nav>
 
+                <div className="logout-container">
+                    <button className="logout-btn" onClick={logout} title="Logout">
+                        <i className="fa-solid fa-right-from-bracket" />
+                        <span>Logout</span>
+                    </button>
+                </div>
             </aside>
-
         </div>
     );
 };

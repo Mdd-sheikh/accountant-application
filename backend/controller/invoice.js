@@ -1,138 +1,159 @@
 // controllers/invoiceController.js
 
-
-import companymodel from "../models/company.js";
-import { Item } from "../models/item.js";
-import { Customer } from "../models/customer.js";
-import Signature from "../models/signature.js";
-import invoice from "../models/invoice.js"; // keeping your import
+import mongoose from "mongoose";
+import invoice from "../models/invoice.js";
+import Recurring, { FREQUENCIES } from "../models/recurring.js";
 import { generatePDF } from "../utils/generatePDF.js";
+import { toNum, round2, balanceOf } from "../utils/invoiceStatus.js";
+import {
+  buildLines, computeTotals, snapshotCompany, snapshotCustomer, snapshotSignature, newShareToken
+} from "../utils/documentBuilder.js";
+import { moveStock, reverseMoves } from "../utils/stock.js";
+import { nextRunAfter } from "../utils/recurrence.js";
+
+const isValidId = (id) => mongoose.isValidObjectId(id);
+
+// ================= INVOICE NUMBER HELPER =================
+export const nextInvoiceNumber = async (userId) => {
+  const lastInvoice = await invoice.findOne({ userId }).sort({ createdAt: -1 });
+
+  let nextNumber = 1;
+
+  if (lastInvoice?.invoiceNumber) {
+    const lastNumber = parseInt(lastInvoice.invoiceNumber.split("/").pop(), 10);
+    nextNumber = Number.isFinite(lastNumber)
+      ? lastNumber + 1
+      : (await invoice.countDocuments({ userId })) + 1;
+  }
+
+  const year = new Date().getFullYear();
+  return `INV/${year}/${String(nextNumber).padStart(4, "0")}`;
+};
+
+class HttpError extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+
+/**
+ * Validate a client payload and save the invoice (also moves stock).
+ * Shared by the create endpoint, conversions and the recurring scheduler.
+ */
+export const issueInvoice = async (userId, body) => {
+  const {
+    customer, company, signature, items,
+    totalAmount: clientTotal, additionalCharges,
+    Receipt, Remark, terms, placeOfSupply, date, dueDate, amountReceived,
+    recurringId
+  } = body;
+
+  if (!Array.isArray(items) || items.length === 0) throw new HttpError(400, "Items required");
+  if (!customer || !company) throw new HttpError(400, "Customer & Company required");
+
+  const { lines, error } = buildLines(items);
+  if (error) throw new HttpError(400, error);
+
+  const totals = computeTotals(lines, {
+    additionalCharges, clientTotal, companyGst: company?.companyGST, placeOfSupply
+  });
+
+  const invoiceDate = date ? new Date(date) : new Date();
+
+  // optional payment taken at the time of billing
+  const received = Math.min(Math.max(0, round2(amountReceived)), totals.totalAmount);
+  const payments = received > 0
+    ? [{ amount: received, method: Receipt || "Cash", date: invoiceDate, note: "Received with invoice" }]
+    : [];
+
+  const created = await invoice.create({
+    userId,
+    invoiceNumber: await nextInvoiceNumber(userId),
+    company: snapshotCompany(company),
+    customer: snapshotCustomer(customer),
+    signature: snapshotSignature(signature),
+    items: lines,
+    ...totals,
+    Receipt,
+    Remark,
+    terms,
+    date: invoiceDate,
+    dueDate: dueDate ? new Date(dueDate) : undefined,
+    placeOfSupply,
+    payments,
+    paidAmount: received,
+    recurringId,
+  });
+
+  // goods leave the shop: take them out of stock (only items that track stock)
+  const { moves, warnings } = await moveStock(userId, lines, -1);
+  if (moves.length) {
+    created.stockMoves = moves;
+    await created.save();
+  }
+
+  return { invoice: created, stockWarnings: warnings };
+};
 
 // ================= CREATE INVOICE =================
 export const createInvoice = async (req, res) => {
   try {
-    const {
-      customer,
-      company,
-      signature,
-      items,
-      subTotal,
-      tax,
-      totalAmount,
-      Receipt,
-      Remark,
-      placeOfSupply,
-      date
-    } = req.body;
-
     const userId = req.user._id;
+    const { invoice: created, stockWarnings } = await issueInvoice(userId, req.body);
 
-    if (!items || items.length === 0) {
-      return res.status(400).json({ message: "Items required" });
+    // "repeat this invoice" — schedule the next one
+    let recurring = null;
+    const rec = req.body.recurring;
+    if (rec && FREQUENCIES.includes(rec.frequency)) {
+      const { date, dueDate, amountReceived, recurring: _skip, ...template } = req.body;
+      const next = nextRunAfter(created.date, rec.frequency);
+      const end = rec.endDate ? new Date(rec.endDate) : undefined;
+      const dueDays = dueDate && date
+        ? Math.max(0, Math.round((new Date(dueDate) - new Date(date)) / 86400000))
+        : toNum(rec.dueDays, 15);
+
+      recurring = await Recurring.create({
+        userId,
+        title: rec.title || `${created.customer?.name} · ${rec.frequency}`,
+        customerName: created.customer?.name,
+        amount: created.totalAmount,
+        template,
+        frequency: rec.frequency,
+        dueDays,
+        nextRunDate: next,
+        endDate: end,
+        active: !end || next <= end,
+        emailCustomer: !!rec.emailCustomer,
+        lastRunAt: created.date,
+        lastInvoiceNumber: created.invoiceNumber,
+        generatedCount: 1,
+      });
+      created.recurringId = recurring._id;
+      await created.save();
     }
-
-    if (!customer || !company) {
-      return res.status(400).json({ message: "Customer & Company required" });
-    }
-
-    const finalItems = items.map(item => ({
-      name: item.name || "",
-      price: Number(item.price || 0),
-      quantity: Number(item.quantity || 0),
-      total: Number(item.total || 0),
-      hsnCode: item.hsnCode || ""
-    }));
-
-    const invoiceNumber =
-      (await generateInvoiceNumberHelper(userId)) ||
-      `INV/${Date.now()}`;
-
-    const newInvoice = await invoice.create({
-      userId,
-      invoiceNumber,
-
-      company: {
-        companyId: company?._id,
-        name: company?.compnayName || "",
-        gst: company?.companyGST || "",
-        address: `${company?.companyAddress || ""}, ${company?.companyCity || ""}`,
-        companyMobileNo: company?.companyMobileNo || "",
-        companyEmail: company?.companyEmail || "",
-        companyLogo: company?.companyProfile || ""
-      },
-
-      customer: {
-        customerId: customer?._id,
-        name: customer?.name || "",
-        phone: customer?.phone || "",
-        address: customer?.address
-          ? `${customer.address.line1 || ""}, ${customer.address.city || ""}`
-          : "",
-        customerGst: customer?.gstNumber || "",
-        customerEmail: customer?.email || ""
-      },
-
-      signature: {
-        signatureId: signature?._id,
-        imageUrl: signature?.signatureImage || ""
-      },
-
-      items: finalItems,
-
-      subTotal,
-      cgst: tax / 2,
-      sgst: tax / 2,
-      igst: 0,
-      totalAmount,
-
-      Receipt,
-      Remark,
-      date: date ? new Date(date) : Date.now(),
-      placeOfSupply
-    });
 
     res.status(201).json({
       success: true,
-      invoice: newInvoice
+      invoice: created,
+      stockWarnings,
+      recurring: recurring ? { id: recurring._id, nextRunDate: recurring.nextRunDate } : null,
     });
 
   } catch (error) {
+    if (error instanceof HttpError) {
+      return res.status(error.status).json({ success: false, message: error.message });
+    }
     console.error("CREATE INVOICE ERROR 👉", error);
-    res.status(500).json({
-      success: false,
-      message: error.message
-    });
+    res.status(500).json({ success: false, message: error.message });
   }
 };
-
 
 
 // ================= GENERATE INVOICE NUMBER =================
 export const generateInvoiceNumber = async (req, res) => {
   try {
-    const userId = req.user._id;
-
-    const lastInvoice = await invoice.findOne({ userId })
-      .sort({ createdAt: -1 });
-
-    let nextNumber = 1;
-
-    if (lastInvoice && lastInvoice.invoiceNumber) {
-      const lastNumber = parseInt(
-        lastInvoice.invoiceNumber.split("/").pop()
-      );
-      nextNumber = lastNumber + 1;
-    }
-
-    const year = new Date().getFullYear();
-
-    const invoiceNumber = `INV/${year}/${String(nextNumber).padStart(4, "0")}`;
-
     res.status(200).json({
       success: true,
-      invoiceNumber
+      invoiceNumber: await nextInvoiceNumber(req.user._id)
     });
-
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -141,31 +162,15 @@ export const generateInvoiceNumber = async (req, res) => {
   }
 };
 
-// helper function
-const generateInvoiceNumberHelper = async (userId) => {
-  const lastInvoice = await invoice.findOne({ userId })
-    .sort({ createdAt: -1 });
-
-  let nextNumber = 1;
-
-  if (lastInvoice?.invoiceNumber) {
-    const lastNumber = parseInt(
-      lastInvoice.invoiceNumber.split("/").pop()
-    );
-    nextNumber = lastNumber + 1;
-  }
-
-  const year = new Date().getFullYear();
-
-  return `INV/${year}/${String(nextNumber).padStart(4, "0")}`;
-};
-
-// get invoice pdf 
+// ================= GET INVOICE PDF =================
 export const getInvoicePDF = async (req, res) => {
   try {
-    console.log("Invoice ID 👉", req.params.id);
+    if (!isValidId(req.params.id)) {
+      return res.status(400).json({ message: "Invalid invoice id" });
+    }
 
-    const data = await invoice.findById(req.params.id);
+    // scoped to the logged-in user so nobody can download another user's invoice
+    const data = await invoice.findOne({ _id: req.params.id, userId: req.user._id });
 
     if (!data) {
       return res.status(404).json({ message: "Invoice not found" });
@@ -177,15 +182,13 @@ export const getInvoicePDF = async (req, res) => {
     console.error("PDF ERROR 👉", error);
 
     res.status(500).json({
-      message: error.message,
-      error: error.stack
+      message: error.message
     });
   }
 };
 
 
-// get all invoice data 
-
+// ================= GET ALL INVOICES =================
 export const Findinvoice = async (req, res) => {
   try {
     const Invoices = await invoice.find({ userId: req.user._id }).sort({ createdAt: -1 });
@@ -203,5 +206,145 @@ export const Findinvoice = async (req, res) => {
       message: "error to fetch",
       success: false,
     });
+  }
+};
+
+// ================= GET ONE INVOICE =================
+export const getInvoiceById = async (req, res) => {
+  try {
+    if (!isValidId(req.params.id)) {
+      return res.status(400).json({ success: false, message: "Invalid invoice id" });
+    }
+
+    const found = await invoice.findOne({ _id: req.params.id, userId: req.user._id });
+    if (!found) {
+      return res.status(404).json({ success: false, message: "Invoice not found" });
+    }
+
+    res.status(200).json({ success: true, invoice: found });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ================= RECORD A PAYMENT =================
+export const recordPayment = async (req, res) => {
+  try {
+    if (!isValidId(req.params.id)) {
+      return res.status(400).json({ success: false, message: "Invalid invoice id" });
+    }
+
+    const found = await invoice.findOne({ _id: req.params.id, userId: req.user._id });
+    if (!found) {
+      return res.status(404).json({ success: false, message: "Invoice not found" });
+    }
+    if (found.status === "cancelled") {
+      return res.status(400).json({ success: false, message: "Cancelled invoices cannot receive payments" });
+    }
+
+    const { method, date, note } = req.body;
+    const amount = round2(req.body.amount);
+    const balance = balanceOf(found);
+
+    if (!(amount > 0)) {
+      return res.status(400).json({ success: false, message: "Enter a valid amount" });
+    }
+    if (amount > balance) {
+      return res.status(400).json({
+        success: false,
+        message: `Amount exceeds the outstanding balance of ₹${balance}`
+      });
+    }
+
+    found.payments.push({
+      amount,
+      method: method || "Cash",
+      date: date ? new Date(date) : new Date(),
+      note
+    });
+    found.paidAmount = round2(toNum(found.paidAmount) + amount);
+
+    await found.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Payment recorded",
+      invoice: found
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ================= CANCEL AN INVOICE =================
+// GST rules want an unbroken number series, so invoices are cancelled, not deleted.
+export const cancelInvoice = async (req, res) => {
+  try {
+    if (!isValidId(req.params.id)) {
+      return res.status(400).json({ success: false, message: "Invalid invoice id" });
+    }
+
+    const found = await invoice.findOne({ _id: req.params.id, userId: req.user._id });
+    if (!found) {
+      return res.status(404).json({ success: false, message: "Invoice not found" });
+    }
+    if (found.status === "cancelled") {
+      return res.status(400).json({ success: false, message: "Invoice is already cancelled" });
+    }
+
+    // the goods are back on the shelf
+    if (found.stockMoves?.length) {
+      await reverseMoves(found.userId, found.stockMoves, +1);
+      found.stockMoves = [];
+    }
+
+    found.status = "cancelled";
+    found.cancelledAt = new Date();
+    await found.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Invoice cancelled",
+      invoice: found
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ================= SHARE LINK =================
+// A private, unguessable link lets a customer view / download the invoice
+// without an account (WhatsApp, email, etc.). It can be switched off again.
+export const createShareLink = async (req, res) => {
+  try {
+    if (!isValidId(req.params.id)) {
+      return res.status(400).json({ success: false, message: "Invalid invoice id" });
+    }
+    const found = await invoice.findOne({ _id: req.params.id, userId: req.user._id });
+    if (!found) return res.status(404).json({ success: false, message: "Invoice not found" });
+
+    if (!found.shareToken) {
+      found.shareToken = newShareToken();
+      await found.save();
+    }
+    res.status(200).json({ success: true, token: found.shareToken });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const revokeShareLink = async (req, res) => {
+  try {
+    if (!isValidId(req.params.id)) {
+      return res.status(400).json({ success: false, message: "Invalid invoice id" });
+    }
+    const found = await invoice.findOne({ _id: req.params.id, userId: req.user._id });
+    if (!found) return res.status(404).json({ success: false, message: "Invoice not found" });
+
+    found.shareToken = undefined;
+    await found.save();
+    res.status(200).json({ success: true, message: "Link disabled" });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
   }
 };

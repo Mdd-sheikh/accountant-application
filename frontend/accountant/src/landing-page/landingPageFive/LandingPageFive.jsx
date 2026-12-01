@@ -1,114 +1,96 @@
 import React from "react";
 import { motion } from "framer-motion";
-import "./LandingPageFive.css";
+import Reveal from "../shared/Reveal";
 
 const features = [
   {
-    title: "GST Billing and Invoicing",
-    icon: "📋",
-    points: [
-      "Create GST Invoices",
-      "Auto Calculate Taxes",
-      "E-Way Bill Generation",
-    ],
-    footer: "Faster Billing, Fewer Mistakes",
+    title: "GST Billing & Invoicing",
+    icon: "fa-file-invoice-dollar",
+    points: ["Create GST invoices", "Auto-calculate taxes", "E-Way bill generation"],
+    footer: "Faster billing, fewer mistakes",
   },
   {
-    title: "Accounting and Ledger",
-    icon: "📄",
-    points: [
-      "Track Expense & Income",
-      "Manage Ledgers",
-      "Bank Reconciliation",
-    ],
-    footer: "Complete Financial Report",
+    title: "Accounting & Ledger",
+    icon: "fa-book-open",
+    points: ["Track expense & income", "Manage ledgers", "Bank reconciliation"],
+    footer: "Complete financial reports",
   },
   {
-    title: "Multi User Access",
-    icon: "👥",
-    points: [
-      "Role Based Permission",
-      "Activity Logs",
-      "Secure Login",
-    ],
-    footer: "Collaborate Securely With Your Team",
+    title: "Multi-User Access",
+    icon: "fa-users",
+    points: ["Role-based permissions", "Activity logs", "Secure login"],
+    footer: "Collaborate securely with your team",
   },
   {
-    title: "Business Insights and Reports",
-    icon: "📈",
-    points: [
-      "Sales Analysis",
-      "Profit & Loss Report",
-      "Customizable Dashboard",
-    ],
-    footer: "Make Smarter Business Decisions",
+    title: "Insights & Reports",
+    icon: "fa-chart-line",
+    points: ["Sales analysis", "Profit & loss report", "Customizable dashboard"],
+    footer: "Make smarter business decisions",
   },
   {
-    title: "Payment Tracking and Collection",
-    icon: "💰",
-    points: [
-      "Send Payment Reminders",
-      "Take Dues",
-      "Multiple Payment Options",
-    ],
-    footer: "Never Miss a Payment",
+    title: "Payment Tracking",
+    icon: "fa-wallet",
+    points: ["Send payment reminders", "Track dues", "Multiple payment options"],
+    footer: "Never miss a payment",
   },
   {
     title: "Cloud Backup",
-    icon: "☁️",
-    points: [
-      "Automatic Backups",
-      "Data Encryption",
-      "Access From Any Device",
-    ],
-    footer: "Your Data Is Always Safe",
+    icon: "fa-cloud-arrow-up",
+    points: ["Automatic backups", "Data encryption", "Access from any device"],
+    footer: "Your data is always safe",
   },
 ];
 
-const cardVariant = {
+const grid = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.08 } },
+};
+const card = {
   hidden: { opacity: 0, y: 30 },
-  visible: (i) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      delay: i * 0.1,
-      duration: 0.5,
-      ease: "easeOut",
-    },
-  }),
+  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } },
 };
 
-const LandingPageFive = () => {
-  return (
-    <div className="features-wrapper">
-      <div className="features-grid">
-        {features.map((item, index) => (
-          <motion.div
-            className="feature-card"
-            key={index}
-            variants={cardVariant}
-            initial="hidden"
-            animate="visible"
-            custom={index}
-            whileHover={{ scale: 1.03 }}
+const LandingPageFive = () => (
+  <section id="features" className="lp-section">
+    <div className="lp-container">
+      <Reveal className="lp-section-head">
+        <span className="lp-eyebrow">Features</span>
+        <h2>Everything you need to run your books</h2>
+        <p>
+          From the first invoice to the final report — one platform that keeps
+          your business compliant, organised and paid on time.
+        </p>
+      </Reveal>
+
+      <motion.div
+        className="lp-feature-grid"
+        variants={grid}
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true, margin: "-80px" }}
+      >
+        {features.map((item) => (
+          <motion.article
+            className="lp-feature-card"
+            key={item.title}
+            variants={card}
+            whileHover={{ y: -6 }}
           >
-            <div className="icon-box">{item.icon}</div>
-
+            <div className="lp-feature-icon">
+              <i className={`fa-solid ${item.icon}`} />
+            </div>
             <h3>{item.title}</h3>
-
             <ul>
-              {item.points.map((point, i) => (
-                <li key={i}>{point}</li>
+              {item.points.map((p) => (
+                <li key={p}><i className="fa-solid fa-check" />{p}</li>
               ))}
             </ul>
-
-            <hr />
-            <p className="card-footer">{item.footer}</p>
-          </motion.div>
+            <p className="lp-feature-foot">{item.footer}</p>
+          </motion.article>
         ))}
-      </div>
+      </motion.div>
     </div>
-  );
-};
+  </section>
+);
 
 export default LandingPageFive;

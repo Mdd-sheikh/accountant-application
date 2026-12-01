@@ -1,11 +1,20 @@
 import jwt from "jsonwebtoken";
 import { UserRegister } from "../models/User.js";
 
+/**
+ * Verifies the token and loads who is calling.
+ *
+ *   req.actor  the person who logged in (owner or team member)
+ *   req.user   the ACCOUNT whose data is being worked on — for a team member
+ *              this is their employer's account, so every existing controller
+ *              keeps scoping data by req.user._id without any change
+ *   req.userId same as req.user._id
+ *   req.role   "owner" | "admin" | "staff" | "viewer"
+ */
 const auth = async (req, res, next) => {
     try {
         const authHeader = req.headers.authorization;
 
-        // 1️⃣ Check token exists
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
             return res.status(401).json({
                 success: false,
@@ -13,26 +22,40 @@ const auth = async (req, res, next) => {
             });
         }
 
-        // 2️⃣ Extract token
         const token = authHeader.split(" ")[1];
-
-        // 3️⃣ Verify token
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        // decoded = { userId, iat, exp }
 
-        // 4️⃣ Find user
-        const user = await UserRegister.findById(decoded.userId).select("-password");
-
-        if (!user) {
-            return res.status(401).json({
-                success: false,
-                message: "User not found"
-            });
+        const actor = await UserRegister.findById(decoded.userId).select("-password");
+        if (!actor) {
+            return res.status(401).json({ success: false, message: "User not found" });
+        }
+        if (actor.active === false) {
+            return res.status(403).json({ success: false, message: "Your access has been switched off by the account owner" });
         }
 
-        // 5️⃣ Attach user to request
-        req.user = user; // full user document
-        req.userId = user._id; // OPTIONAL (easy access)
+        let account = actor;
+        let role = "owner";
+
+        if (actor.ownerId) {
+            account = await UserRegister.findById(actor.ownerId).select("-password");
+            if (!account) {
+                return res.status(401).json({ success: false, message: "The account you belong to no longer exists" });
+            }
+            role = actor.role || "viewer";
+        }
+
+        // role limits
+        if (role === "viewer" && req.method !== "GET") {
+            return res.status(403).json({ success: false, message: "Your role is view-only, so you cannot make changes" });
+        }
+        if (role === "staff" && req.method === "DELETE") {
+            return res.status(403).json({ success: false, message: "Your role cannot delete records. Ask an admin or the owner." });
+        }
+
+        req.actor = actor;
+        req.user = account;
+        req.userId = account._id;
+        req.role = role;
 
         next();
 
@@ -42,6 +65,14 @@ const auth = async (req, res, next) => {
             message: "Invalid or expired token"
         });
     }
+};
+
+/** Use after `auth` on routes only some roles may call. */
+export const requireRole = (...roles) => (req, res, next) => {
+    if (!roles.includes(req.role)) {
+        return res.status(403).json({ success: false, message: "You do not have permission to do this" });
+    }
+    next();
 };
 
 export default auth;

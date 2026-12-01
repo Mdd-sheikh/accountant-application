@@ -36,7 +36,7 @@ const ContextProvider = ({ children }) => {
     //------------------------------------------
 
     // for api Url------------------------------------
-    const API_URL = "https://accountant-application-4-ucz4.onrender.com/api";
+    const API_URL = (import.meta.env.VITE_API_URL || "https://accountant-application-4-ucz4.onrender.com/api").replace(/\/$/, "");
     //---------------------------------------
 
     // for login popup sate -------------------------------------------
@@ -101,14 +101,7 @@ const ContextProvider = ({ children }) => {
                 }
             };
 
-            const [
-                customerRes,
-                itemRes,
-                invoiceRes,
-                companyRes,
-                signatureRes,
-                userres
-            ] = await Promise.all([
+            const results = await Promise.allSettled([
                 axios.get(`${API_URL}/customer/get`, authConfig),
                 axios.get(`${API_URL}/items/get/item`, authConfig),
                 axios.get(`${API_URL}/invoice/getinvoice`, authConfig),
@@ -117,13 +110,23 @@ const ContextProvider = ({ children }) => {
                 axios.get(`${API_URL}/user/profile`, authConfig)
             ]);
 
-            // ✅ SAFE DATA SETTING
-            setInvoices(invoiceRes.data?.Invoices || []);
-            setUserCustomerData(customerRes.data?.customers || []);
-            setItems(itemRes.data?.items || []);
-            setCompanyList(companyRes.data?.companydata || []);
-            setGetSignature(signatureRes.data?.data || []);
-            setUserinformation(userres.data?.data || {});
+            const [customerRes, itemRes, invoiceRes, companyRes, signatureRes, userres] =
+                results.map((r) => (r.status === "fulfilled" ? r.value : null));
+
+            // an expired / invalid token: send the user back to login
+            if (results.some((r) => r.status === "rejected" && r.reason?.response?.status === 401)) {
+                localStorage.removeItem("token");
+                window.location.href = "/";
+                return;
+            }
+
+            // ✅ SAFE DATA SETTING (only touch what actually loaded)
+            if (invoiceRes) setInvoices(invoiceRes.data?.Invoices || []);
+            if (customerRes) setUserCustomerData(customerRes.data?.customers || []);
+            if (itemRes) setItems(itemRes.data?.items || []);
+            if (companyRes) setCompanyList(companyRes.data?.companydata || []);
+            if (signatureRes) setGetSignature(signatureRes.data?.data || []);
+            if (userres) setUserinformation(userres.data?.data || {});
 
         } catch (error) {
             console.log("LOAD ALL DATA ERROR 👉", error.response?.data || error.message);
@@ -172,7 +175,6 @@ const ContextProvider = ({ children }) => {
         invoiceDate, setInvoiceDate,
         placeOfSupply, setplaceOfSupply,
         invoices, setInvoices,
-        UserCustomerData, setUserCustomerData,
         GetSignature, setGetSignature,
         companyList, setCompanyList,
         items, setItems,

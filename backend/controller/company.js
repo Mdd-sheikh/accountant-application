@@ -21,7 +21,7 @@ export const CtreateCompany = async (req, res) => {
         } = req.body;
 
         // ✅ duplicate GST check
-        const existing = await companymodel.findOne({ companyGST });
+        const existing = await companymodel.findOne({ companyGST, userId: req.userId });
         if (existing) {
             return res.status(400).json({
                 success: false,
@@ -82,7 +82,6 @@ export const updateCompanydata = async (req, res) => {
     try {
         const userId = req.user._id;
 
-        // ✅ Find existing company
         const existingCompany = await companymodel.findOne({ userId });
 
         if (!existingCompany) {
@@ -92,40 +91,35 @@ export const updateCompanydata = async (req, res) => {
             });
         }
 
-        let imageUrl = existingCompany.companyProfile;
-        let cloudinaryId = existingCompany.cloudinary_id;
+        // only these fields may be changed by the client (never userId etc.)
+        const allowed = [
+            "compnayName", "companyGST", "companyMobileNo", "companyEmail",
+            "companyAddress", "companyPincode", "companyCity"
+        ];
+        const updates = {};
+        allowed.forEach((key) => {
+            if (req.body[key] !== undefined) updates[key] = req.body[key];
+        });
 
-        // ✅ If new image uploaded
+        // multer-storage-cloudinary has already uploaded the file, so reuse its result
         if (req.file) {
-            // 🔥 Delete old image (important)
             if (existingCompany.cloudinary_id) {
                 await cloudinary.uploader.destroy(existingCompany.cloudinary_id);
             }
-
-            // ✅ Upload new image
-            const result = await cloudinary.uploader.upload(req.file.path, {
-                folder: "companyProfile",
-            });
-
-            imageUrl = result.secure_url;
-            cloudinaryId = result.public_id;
+            updates.companyProfile = req.file.path;
+            updates.cloudinary_id = req.file.filename;
         }
 
-        // ✅ Update data
         const updatedCompany = await companymodel.findOneAndUpdate(
             { userId },
-            {
-                ...req.body,
-                companyProfile: imageUrl,
-                cloudinary_id: cloudinaryId,
-            },
+            updates,
             { new: true }
         );
 
         return res.status(200).json({
             success: true,
             message: "Company updated successfully",
-            
+            company: updatedCompany
         });
 
     } catch (error) {

@@ -81,8 +81,15 @@ export const Login = async (req, res) => {
         const { email, password } = req.body;
 
         const user = await UserRegister.findOne({
-            email: email.toLowerCase()
+            email: String(email || "").toLowerCase()
         });
+
+        if (user && user.active === false) {
+            return res.status(403).json({
+                message: "Your access has been switched off by the account owner",
+                success: false
+            });
+        }
 
         if (!user) {
             return res.status(404).json({
@@ -112,7 +119,8 @@ export const Login = async (req, res) => {
             user: {
                 id: user._id,
                 name: user.name,
-                email: user.email
+                email: user.email,
+                role: user.ownerId ? user.role : "owner"
             }
         });
 
@@ -130,7 +138,8 @@ export const Login = async (req, res) => {
 export const GetUser = async (req, res) => {
     try {
 
-        const user = await UserRegister.findById(req.userId).select("-password");
+        // the person logged in (for a team member that is not the account owner)
+        const user = await UserRegister.findById(req.actor?._id || req.userId).select("-password");
 
         if (!user) {
             return res.status(404).json({
@@ -139,10 +148,14 @@ export const GetUser = async (req, res) => {
             });
         }
 
+        const data = user.toObject();
+        data.role = req.role || "owner";
+        if (user.ownerId) data.workspace = req.user.name;     // whose books they work in
+
         res.status(200).json({
             message: "User fetched successfully",
             success: true,
-            data: user
+            data
         });
 
     } catch (error) {
@@ -155,3 +168,39 @@ export const GetUser = async (req, res) => {
 
 
 
+
+
+// update own name
+export const UpdateProfile = async (req, res) => {
+    try {
+        const name = String(req.body.name || "").trim();
+        if (!name) return res.status(400).json({ success: false, message: "Enter your name" });
+        if (name.length > 80) return res.status(400).json({ success: false, message: "Name is too long" });
+
+        const user = await UserRegister.findByIdAndUpdate(req.actor._id, { name }, { new: true }).select("-password");
+        res.status(200).json({ success: true, message: "Profile updated", data: user });
+    } catch (error) {
+        res.status(500).json({ success: false, message: "Something went wrong" });
+    }
+};
+
+// change own password
+export const ChangePassword = async (req, res) => {
+    try {
+        const { currentPassword, newPassword } = req.body;
+
+        if (String(newPassword || "").length < 10) {
+            return res.status(400).json({ success: false, message: "The new password must be at least 10 characters" });
+        }
+
+        const user = await UserRegister.findById(req.actor._id);
+        const ok = await bcrypt.compare(String(currentPassword || ""), user.password);
+        if (!ok) return res.status(401).json({ success: false, message: "Your current password is not correct" });
+
+        user.password = await bcrypt.hash(newPassword, 10);
+        await user.save();
+        res.status(200).json({ success: true, message: "Password changed" });
+    } catch (error) {
+        res.status(500).json({ success: false, message: "Something went wrong" });
+    }
+};

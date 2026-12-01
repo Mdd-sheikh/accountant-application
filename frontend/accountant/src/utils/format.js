@@ -1,0 +1,109 @@
+// Shared number / date formatting for the logged-in app (Indian conventions).
+
+const inr = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 2,
+});
+
+const inrWhole = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 0,
+});
+
+/** ₹1,23,456.50 */
+export const formatINR = (n) => inr.format(Number(n) || 0);
+
+/** ₹1,23,457 — for big KPI numbers */
+export const formatINRWhole = (n) => inrWhole.format(Number(n) || 0);
+
+/** ₹1.2L, ₹3.4Cr, ₹850 — for charts and tight spaces */
+export const compactINR = (n) => {
+  const v = Number(n) || 0;
+  const a = Math.abs(v);
+  const sign = v < 0 ? "-" : "";
+  if (a >= 1e7) return `${sign}₹${+(a / 1e7).toFixed(2)}Cr`;
+  if (a >= 1e5) return `${sign}₹${+(a / 1e5).toFixed(2)}L`;
+  if (a >= 1e3) return `${sign}₹${+(a / 1e3).toFixed(1)}K`;
+  return `${sign}₹${Math.round(a)}`;
+};
+
+export const formatDate = (d) =>
+  d
+    ? new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+    : "—";
+
+export const todayISO = () => new Date().toISOString().split("T")[0];
+
+export const addDaysISO = (days, from = new Date()) => {
+  const d = new Date(from);
+  d.setDate(d.getDate() + days);
+  return d.toISOString().split("T")[0];
+};
+
+export const greeting = () => {
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
+};
+
+export const STATUS_META = {
+  // invoices
+  paid: { label: "Paid", tone: "green" },
+  partial: { label: "Partial", tone: "blue" },
+  unpaid: { label: "Unpaid", tone: "amber" },
+  overdue: { label: "Overdue", tone: "red" },
+  cancelled: { label: "Cancelled", tone: "grey" },
+  // other documents
+  draft: { label: "Draft", tone: "grey" },
+  sent: { label: "Sent", tone: "blue" },
+  accepted: { label: "Accepted", tone: "green" },
+  rejected: { label: "Rejected", tone: "red" },
+  expired: { label: "Expired", tone: "amber" },
+  converted: { label: "Converted", tone: "violet" },
+  dispatched: { label: "Dispatched", tone: "blue" },
+  delivered: { label: "Delivered", tone: "green" },
+  issued: { label: "Issued", tone: "green" },
+};
+
+export const authHeaders = () => ({
+  headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+});
+
+/** Turn an axios error into a message a person can act on. */
+export const apiError = (err, fallback = "Something went wrong. Please try again.") => {
+  if (!err?.response) return "Cannot reach the server. Check your internet connection.";
+  const { status, data } = err.response;
+  if (status === 404 && !data?.message) {
+    return "This feature needs the latest backend. Redeploy your server and try again.";
+  }
+  if (status === 401) return "Your session expired. Please log in again.";
+  return data?.message || fallback;
+};
+
+/** Download a CSV built in the browser. rows = array of arrays (first row = header). */
+export const downloadCSV = (filename, rows) => {
+  const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const blob = new Blob(["﻿" + rows.map((r) => r.map(esc).join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+/** Download an authenticated PDF from the API. */
+export const downloadPDF = async (axios, url, filename) => {
+  const res = await axios.get(url, { ...authHeaders(), responseType: "blob" });
+  const href = window.URL.createObjectURL(new Blob([res.data], { type: "application/pdf" }));
+  const a = document.createElement("a");
+  a.href = href;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.URL.revokeObjectURL(href);
+};

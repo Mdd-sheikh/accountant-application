@@ -1,102 +1,169 @@
 import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import { DOC_TYPES } from "./documentBuilder.js";
 
-export const generateHTML = (invoice) => {
-  let template = fs.readFileSync("template/invoice.html", "utf-8");
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const TEMPLATE_PATH = path.join(__dirname, "..", "template", "invoice.html");
 
-  // ─────────────────────────────────────────────────────────────
-  // DATA STRUCTURE:
-  //   invoice.items[0..n-2]  → actual product rows
-  //   invoice.items[n-1]     → summary object (subTotal, cgst, sgst, igst, totalAmount, Receipt, Remark, date)
-  // ─────────────────────────────────────────────────────────────
+// Everything a user typed ends up inside HTML that a headless browser renders,
+// so it must be escaped.
+const esc = (v) =>
+  String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
-  const allItems = invoice.items || [];
-  const summary = allItems[allItems.length - 1] || {};   // last element = summary
-  const productRows = allItems.slice(0, allItems.length - 1); // all except last = real items
+const money = (n) => Number(n || 0).toFixed(2);
 
-  // ── FORMAT DATE ──────────────────────────────────────────────
-  const formatDate = (date) =>
-    date ? new Date(date).toLocaleDateString("en-IN", {
-      day: "2-digit", month: "short", year: "numeric"
-    }) : "-";
+const formatDate = (date) =>
+  date ? new Date(date).toLocaleDateString("en-IN", {
+    day: "2-digit", month: "short", year: "numeric"
+  }) : "-";
 
-  // ── GST TOTAL ─────────────────────────────────────────────────
-  const gstTotal = (summary.cgst || 0) + (summary.sgst || 0) + (summary.igst || 0);
+const DEFAULT_TERMS = {
+  invoice: "Goods once sold will not be taken back unless found defective at the time of delivery. Payment is due by the date shown above.",
+  quotation: "This quotation is valid until the date shown above. Prices are subject to change after that date.",
+  proforma: "This is not a tax invoice. A tax invoice will be issued on confirmation of the order.",
+  challan: "Goods are delivered for the purpose stated and remain the property of the supplier until invoiced.",
+  creditnote: "This credit note is issued against the invoice referenced above.",
+  salesreturn: "Goods returned are subject to inspection by the supplier.",
+};
 
-  // ── AMOUNT IN WORDS ───────────────────────────────────────────
-  const amountInWords = numberToWords(summary.totalAmount || 0);
+/**
+ * Build the printable HTML for an invoice or any other sales document.
+ * `type` is "invoice" or one of the document types.
+ */
+export const generateHTML = (doc, type = "invoice") => {
+  let template = fs.readFileSync(TEMPLATE_PATH, "utf-8");
+  const meta = DOC_TYPES[type] || DOC_TYPES.invoice;
+  const isInvoice = type === "invoice";
 
-  // ── TOTAL ITEMS / QTY ─────────────────────────────────────────
-  const totalQty = productRows.reduce((acc, item) => acc + (item.quantity || 0), 0);
-  const totalItemsQty = `${productRows.length} / ${totalQty}`;
+  const number = isInvoice ? doc.invoiceNumber : doc.docNumber;
+  const dueDate = isInvoice ? doc.dueDate : doc.validUntil;
+  const notes = isInvoice ? doc.Remark : doc.notes;
+  const rows = doc.items || [];
+
+  // ── TOTALS ────────────────────────────────────────────────────
+  const gstTotal = (doc.cgst || 0) + (doc.sgst || 0) + (doc.igst || 0);
+  const totalQty = rows.reduce((acc, item) => acc + (item.quantity || 0), 0);
+  const totalItemsQty = `${rows.length} / ${totalQty}`;
 
   // ── ITEMS TABLE HTML ──────────────────────────────────────────
-  const itemsHTML = productRows.map((item, index) => {
-    const taxable = (item.price || 0) * (item.quantity || 1);
-    const gstAmount = ((item.gstRate || 0) / 100) * taxable;
-    const itemTotal = item.total || (taxable + gstAmount);
+  const itemsHTML = rows.map((item, index) => {
+    const quantity = item.quantity || 0;
+    const price = item.price || 0;
+    const taxable = item.taxable ?? (price * quantity - (item.discount || 0));
+    const gstRate = item.gstRate || 0;
+    const taxAmount = item.taxAmount ?? (taxable * gstRate) / 100;
+    const itemTotal = item.total ?? (taxable + taxAmount);
 
     return `
       <tr>
         <td>${index + 1}</td>
-        <td>
-          <strong>${invoice.items?.name || "-"}</strong>
-          ${item.hsnCode ? `<br><small style="color:#888">HSN: ${invoice.items?.hsnCode}</small>` : ""}
-        </td>
-        <td>${item.hsnCode || "-"}</td>
-        <td>₹${(invoice.items?.price || 0).toFixed(2)}</td>
-        <td>${invoice.items?.quantity || 1}</td>
-        <td>₹${(invoice.items?.subTotal || 0).toFixed(2)}</td>
-        <td>${invoice.items?.gstRate || 0}%${gstAmount > 0 ? ` (₹${gstAmount.toFixed(2)})` : ""}</td>
-        <td>₹${Number(itemTotal).toFixed(2)}</td>
+        <td><strong>${esc(item.name) || "-"}</strong></td>
+        <td>${esc(item.hsnCode) || "-"}</td>
+        <td>₹${money(price)}</td>
+        <td>${quantity}${item.unit ? " " + esc(item.unit) : ""}</td>
+        <td>₹${money(taxable)}</td>
+        <td>₹${money(taxAmount)}${gstRate ? ` (${gstRate}%)` : ""}</td>
+        <td>₹${money(itemTotal)}</td>
       </tr>
     `;
   }).join("");
 
-  // ── REPLACE HELPER ────────────────────────────────────────────
-  const replaceAll = (str, key, value) =>
-    str.replace(new RegExp(key.replace(/[{}]/g, "\\$&"), "g"), value ?? "-");
+  // ── META LINE ─────────────────────────────────────────────────
+  const metaParts = [
+    `<span><strong>${esc(meta.label)} #:</strong> ${esc(number)}</span>`,
+    `<span><strong>${esc(meta.dateLabel)}:</strong> ${formatDate(doc.date || doc.createdAt)}</span>`,
+  ];
+  if (meta.dueLabel && dueDate) metaParts.push(`<span><strong>${esc(meta.dueLabel)}:</strong> ${formatDate(dueDate)}</span>`);
+  if (doc.refInvoice?.invoiceNumber) metaParts.push(`<span><strong>Against Invoice:</strong> ${esc(doc.refInvoice.invoiceNumber)}</span>`);
+  if (doc.vehicleNo) metaParts.push(`<span><strong>Vehicle:</strong> ${esc(doc.vehicleNo)}</span>`);
+  if (doc.transporter) metaParts.push(`<span><strong>Transporter:</strong> ${esc(doc.transporter)}</span>`);
 
-  // ── COMPANY ───────────────────────────────────────────────────
-  template = replaceAll(template, "{{companyName}}", invoice.company?.name);
-  template = replaceAll(template, "{{companyGST}}", invoice.company?.gst);
-  template = replaceAll(template, "{{companyAddress}}", invoice.company?.address);
-  template = replaceAll(template, "{{companyPhone}}", invoice.company?.companyMobileNo);
-  template = replaceAll(template, "{{companyEmail}}", invoice.company?.companyEmail);
-  template = replaceAll(template, "{{companyLogo}}", invoice.company?.companyLogo || "");
+  // ── TAX ROWS ──────────────────────────────────────────────────
+  const row = (label, value) =>
+    `<div class="totals-row"><span class="t-label">${label}:</span><span class="t-val">₹${money(value)}</span></div>`;
+  let taxRows = doc.igst > 0
+    ? row("IGST", doc.igst)
+    : row("CGST", doc.cgst) + row("SGST", doc.sgst);
+  if (!gstTotal) taxRows = row("GST", 0);
+  if (doc.additionalCharges > 0) taxRows += row("Additional Charges", doc.additionalCharges);
 
-  // ── INVOICE META ──────────────────────────────────────────────
-  template = replaceAll(template, "{{invoiceNumber}}", invoice.invoiceNumber);
-  template = replaceAll(template, "{{invoiceDate}}", formatDate(summary.date || invoice.createdAt));
-  template = replaceAll(template, "{{dueDate}}", formatDate(summary.date || invoice.createdAt));
+  // ── PAYABLE BLOCK (invoices only) ─────────────────────────────
+  let payableBlock = "";
+  if (isInvoice) {
+    const paid = doc.paidAmount || 0;
+    const balance = Math.max(0, (doc.totalAmount || 0) - paid);
+    payableBlock = paid > 0
+      ? `<div class="amount-payable-row"><span class="t-label">Amount Received:</span><span class="t-val">₹${money(paid)}</span></div>
+         <div class="amount-payable-row"><span class="t-label">Balance Due:</span><span class="t-val">₹${money(balance)}</span></div>`
+      : `<div class="amount-payable-row"><span class="t-label">Amount Payable:</span><span class="t-val">₹${money(doc.totalAmount)}</span></div>`;
+  }
 
-  // ── CUSTOMER ──────────────────────────────────────────────────
-  template = replaceAll(template, "{{customerName}}", invoice.customer?.name);
-  template = replaceAll(template, "{{customerCompany}}", invoice.customer?.company || "-");
-  template = replaceAll(template, "{{customerGST}}", invoice.customer?.customerGst);
-  template = replaceAll(template, "{{customerPhone}}", invoice.customer?.phone);
-  template = replaceAll(template, "{{customerEmail}}", invoice.customer?.customerEmail);
-  template = replaceAll(template, "{{billingAddress}}", invoice.customer?.address);
-  template = replaceAll(template, "{{shippingAddress}}", invoice.customer?.address);
-
-  // ── SUPPLY & ITEMS ────────────────────────────────────────────
-  template = replaceAll(template, "{{placeOfSupply}}", invoice.placeOfSupply);
-  template = replaceAll(template, "{{items}}", itemsHTML);
-  template = replaceAll(template, "{{totalItemsQty}}", totalItemsQty);
-
-  // ── TOTALS ────────────────────────────────────────────────────
-  template = replaceAll(template, "{{subTotal}}", Number(summary.subTotal || 0).toFixed(2));
-  template = replaceAll(template, "{{gstTotal}}", Number(gstTotal).toFixed(2));
-  template = replaceAll(template, "{{billAmount}}", Number(summary.totalAmount || 0).toFixed(2));
-  template = replaceAll(template, "{{amountInWords}}", amountInWords);
-
-  // ── BANK ──────────────────────────────────────────────────────
-  template = replaceAll(template, "{{bankName}}", invoice.company?.bankName);
-  template = replaceAll(template, "{{accountNumber}}", invoice.company?.accountNumber);
-  template = replaceAll(template, "{{ifsc}}", invoice.company?.ifsc);
-  template = replaceAll(template, "{{branch}}", invoice.company?.branch);
+  // ── NOTES / TERMS ─────────────────────────────────────────────
+  const noteLines = [];
+  if (doc.reason) noteLines.push(`<h4>Reason:</h4><p>${esc(doc.reason)}</p>`);
+  if (notes) noteLines.push(`<h4>Notes:</h4><p>${esc(notes).replace(/\n/g, "<br>")}</p>`);
+  noteLines.push(`<h4>Terms and Conditions:</h4><p>${esc(doc.terms || DEFAULT_TERMS[type]).replace(/\n/g, "<br>")}</p>`);
+  const notesBlock = `<div class="notes-terms">${noteLines.join("")}</div>`;
 
   // ── SIGNATURE ─────────────────────────────────────────────────
-  template = replaceAll(template, "{{signatureUrl}}", invoice.signature?.imageUrl || "");
+  const sigUrl = doc.signature?.imageUrl;
+  const signatureImg = sigUrl
+    ? `<img src="${esc(sigUrl)}" alt="Signature" style="max-height:56px;max-width:170px;display:block;margin:6px 0;" />`
+    : "";
+
+  // function-free split/join keeps "$" in user text from being treated specially
+  const put = (key, value, { raw = false } = {}) => {
+    const text = value === undefined || value === null || value === "" ? "-" : String(value);
+    template = template.split(key).join(raw ? text : esc(text));
+  };
+  const putRaw = (key, html) => { template = template.split(key).join(html); };
+
+  putRaw("{{docTitleA}}", esc(meta.title[0]));
+  putRaw("{{docTitleB}}", esc(meta.title[1]));
+
+  // ── COMPANY ───────────────────────────────────────────────────
+  put("{{companyName}}", doc.company?.name);
+  put("{{companyGST}}", doc.company?.gst);
+  put("{{companyAddress}}", doc.company?.address);
+  put("{{companyPhone}}", doc.company?.companyMobileNo);
+  put("{{companyEmail}}", doc.company?.companyEmail);
+  putRaw("{{companyLogo}}", esc(doc.company?.companyLogo || ""));
+
+  // ── META ──────────────────────────────────────────────────────
+  putRaw("{{metaBlock}}", metaParts.join("\n"));
+
+  // ── CUSTOMER ──────────────────────────────────────────────────
+  put("{{customerName}}", doc.customer?.name);
+  put("{{customerCompany}}", doc.customer?.company || "-");
+  put("{{customerGST}}", doc.customer?.customerGst);
+  put("{{customerPhone}}", doc.customer?.phone);
+  put("{{customerEmail}}", doc.customer?.customerEmail);
+  put("{{billingAddress}}", doc.customer?.address);
+  put("{{shippingAddress}}", doc.customer?.address);
+
+  // ── SUPPLY & ITEMS ────────────────────────────────────────────
+  put("{{placeOfSupply}}", doc.placeOfSupply);
+  putRaw("{{items}}", itemsHTML);
+  put("{{totalItemsQty}}", totalItemsQty);
+
+  // ── TOTALS ────────────────────────────────────────────────────
+  put("{{subTotal}}", money(doc.subTotal));
+  putRaw("{{taxRows}}", taxRows);
+  put("{{gstTotal}}", money(gstTotal));
+  put("{{billAmount}}", money(doc.totalAmount));
+  put("{{amountInWords}}", numberToWords(doc.totalAmount || 0));
+  putRaw("{{payableBlock}}", payableBlock);
+
+  // ── BOTTOM ────────────────────────────────────────────────────
+  putRaw("{{bankBlock}}", "");
+  putRaw("{{signatureImg}}", signatureImg);
+  putRaw("{{notesBlock}}", notesBlock);
 
   return template;
 };

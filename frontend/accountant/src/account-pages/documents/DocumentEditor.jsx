@@ -1,0 +1,537 @@
+import React, { useContext, useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import axios from "axios";
+import { toast } from "react-toastify";
+import "./documents.css";
+import { Context } from "../../context/Context";
+import Modal from "../components/Modal";
+import ShareModal from "./ShareModal";
+import { DOCS, GST_SLABS, PAY_METHODS } from "./docConfig";
+import { INDIAN_STATES, isInterState } from "../../utils/states";
+import { addDaysISO, apiError, authHeaders, formatINR, todayISO } from "../../utils/format";
+
+const blankLine = () => ({ key: Math.random().toString(36).slice(2), name: "", hsnCode: "", unit: "", quantity: "1", price: "", discount: "", gstRate: "18" });
+const num = (v) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : 0);
+const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+/**
+ * One editor for invoices, quotations, proforma invoices, delivery challans,
+ * credit notes and sales returns. `type` picks the labels and the API.
+ */
+const DocumentEditor = ({ type }) => {
+  const cfg = DOCS[type];
+  const isInvoice = type === "invoice";
+  const isCredit = type === "creditnote" || type === "salesreturn";
+  const { id } = useParams();                 // present when editing
+  const navigate = useNavigate();
+
+  const { API_URL, UserCustomerData, items: catalogue, companyList, GetSignature, invoices, loadAllData } = useContext(Context);
+
+  const [number, setNumber] = useState("");
+  const [customerId, setCustomerId] = useState("");
+  const [companyId, setCompanyId] = useState("");
+  const [signatureId, setSignatureId] = useState("");
+  const [date, setDate] = useState(todayISO());
+  const [dueDate, setDueDate] = useState(isInvoice ? addDaysISO(15) : cfg.validityDays ? addDaysISO(cfg.validityDays) : "");
+  const [placeOfSupply, setPlaceOfSupply] = useState("");
+  const [lines, setLines] = useState([blankLine()]);
+  const [additional, setAdditional] = useState("");
+  const [notes, setNotes] = useState("");
+  const [terms, setTerms] = useState(cfg.defaultTerms || "");
+  const [reason, setReason] = useState("");
+  const [vehicleNo, setVehicleNo] = useState("");
+  const [transporter, setTransporter] = useState("");
+  const [refInvoiceId, setRefInvoiceId] = useState("");
+  const [adjust, setAdjust] = useState(!!cfg.adjustsByDefault);
+  const [received, setReceived] = useState("");
+  const [method, setMethod] = useState("Cash");
+  const [repeat, setRepeat] = useState(false);
+  const [freq, setFreq] = useState("monthly");
+  const [repeatEnd, setRepeatEnd] = useState("");
+  const [repeatEmail, setRepeatEmail] = useState(false);
+  const [showMore, setShowMore] = useState(false);
+
+  const [loading, setLoading] = useState(!!id);
+  const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [sharing, setSharing] = useState(null);
+  const [quickCustomer, setQuickCustomer] = useState(null);
+
+  const company = companyList.find((c) => c._id === companyId);
+  const customer = UserCustomerData.find((c) => c._id === customerId);
+  const signature = GetSignature.find((s) => s._id === signatureId);
+
+  // ---------- defaults ----------
+  useEffect(() => {
+    if (!companyId && companyList.length) setCompanyId(companyList[0]._id);
+  }, [companyList, companyId]);
+  useEffect(() => {
+    if (!signatureId && GetSignature.length) setSignatureId(GetSignature[0]._id);
+  }, [GetSignature, signatureId]);
+
+  // place of supply defaults to the state in the company's GSTIN
+  useEffect(() => {
+    if (placeOfSupply || !company) return;
+    const code = String(company.companyGST || "").slice(0, 2);
+    setPlaceOfSupply(INDIAN_STATES.find((s) => s.startsWith(code)) || "");
+  }, [company, placeOfSupply]);
+
+  // next number preview
+  useEffect(() => {
+    if (id) return;
+    const url = isInvoice ? `${API_URL}/invoice/get` : `${API_URL}/documents/number?type=${type}`;
+    axios.get(url, authHeaders())
+      .then((r) => setNumber(r.data.invoiceNumber || r.data.docNumber || ""))
+      .catch(() => setNumber(""));
+  }, [API_URL, type, isInvoice, id]);
+
+  // ---------- load existing document for editing ----------
+  useEffect(() => {
+    if (!id || isInvoice) return;
+    axios.get(`${API_URL}/documents/get/${id}`, authHeaders())
+      .then(({ data }) => {
+        const d = data.document;
+        setNumber(d.docNumber);
+        setCustomerId(String(d.customer?.customerId || ""));
+        setCompanyId(String(d.company?.companyId || ""));
+        setSignatureId(String(d.signature?.signatureId || ""));
+        setDate((d.date || "").slice(0, 10) || todayISO());
+        setDueDate((d.validUntil || "").slice(0, 10));
+        setPlaceOfSupply(d.placeOfSupply || "");
+        setLines((d.items || []).map((i) => ({
+          key: i._id, name: i.name, hsnCode: i.hsnCode || "", unit: i.unit || "", quantity: String(i.quantity),
+          price: String(i.price), discount: i.discount ? String(i.discount) : "", gstRate: String(i.gstRate ?? 0),
+        })));
+        setAdditional(d.additionalCharges ? String(d.additionalCharges) : "");
+        setNotes(d.notes || ""); setTerms(d.terms || cfg.defaultTerms || ""); setReason(d.reason || "");
+        setVehicleNo(d.vehicleNo || ""); setTransporter(d.transporter || "");
+        setRefInvoiceId(String(d.refInvoice?.invoiceId || ""));
+      })
+      .catch((err) => { toast.error(apiError(err, "Could not load this document")); navigate(cfg.listPath); })
+      .finally(() => setLoading(false));
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ---------- money ----------
+  const calc = useMemo(() => {
+    const rows = lines.map((l) => {
+      const taxable = Math.max(0, num(l.quantity) * num(l.price) - num(l.discount));
+      const tax = (taxable * num(l.gstRate)) / 100;
+      return { taxable: r2(taxable), tax: r2(tax), total: r2(taxable + tax) };
+    });
+    const subTotal = r2(rows.reduce((s, r) => s + r.taxable, 0));
+    const tax = r2(rows.reduce((s, r) => s + r.tax, 0));
+    const extra = Math.max(0, num(additional));
+    const inter = isInterState(company?.companyGST, placeOfSupply);
+    return { rows, subTotal, tax, extra, inter, total: r2(subTotal + tax + extra) };
+  }, [lines, additional, company, placeOfSupply]);
+
+  // ---------- lines ----------
+  const setLine = (key, patch) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
+  const removeLine = (key) => setLines((ls) => (ls.length > 1 ? ls.filter((l) => l.key !== key) : [blankLine()]));
+
+  const addFromCatalogue = (e) => {
+    const item = catalogue.find((i) => i._id === e.target.value);
+    e.target.value = "";
+    if (!item) return;
+    const line = {
+      key: Math.random().toString(36).slice(2), name: item.name, hsnCode: item.hsnCode || "", unit: item.unit || "",
+      quantity: "1", price: String(item.price ?? ""), discount: item.discount ? String(item.discount) : "",
+      gstRate: String(item.gstRate ?? 18),
+    };
+    // reuse an empty first row instead of leaving a blank line behind
+    setLines((ls) => (ls.length === 1 && !ls[0].name && !ls[0].price ? [line] : [...ls, line]));
+  };
+
+  // credit notes / returns: pick the invoice they refer to and start from its lines
+  const pickInvoice = (invId) => {
+    setRefInvoiceId(invId);
+    const inv = invoices.find((i) => i._id === invId);
+    if (!inv) return;
+    if (inv.customer?.customerId) setCustomerId(String(inv.customer.customerId));
+    if (inv.placeOfSupply) setPlaceOfSupply(inv.placeOfSupply);
+    setLines((inv.items || []).map((i) => ({
+      key: Math.random().toString(36).slice(2), name: i.name, hsnCode: i.hsnCode || "", unit: i.unit || "",
+      quantity: String(i.quantity), price: String(i.price), discount: i.discount ? String(i.discount) : "", gstRate: String(i.gstRate ?? 0),
+    })));
+  };
+
+  const refChoices = useMemo(
+    () => invoices.filter((i) => i.displayStatus !== "cancelled" && (!customerId || String(i.customer?.customerId) === String(customerId))),
+    [invoices, customerId]
+  );
+
+  // ---------- validation + save ----------
+  const validate = () => {
+    const e = {};
+    if (!customer) e.customer = "Choose a customer";
+    if (!company) e.company = companyList.length ? "Choose your company" : "Add your company first";
+    const filled = lines.filter((l) => l.name.trim());
+    if (!filled.length) e.lines = "Add at least one item";
+    else if (filled.some((l) => num(l.quantity) <= 0)) e.lines = "Every item needs a quantity above zero";
+    else if (filled.some((l) => num(l.price) < 0)) e.lines = "Prices cannot be negative";
+    if (isInvoice && num(received) > calc.total + 0.001) e.received = "Cannot be more than the total";
+    if (isCredit && refInvoiceId) {
+      const inv = invoices.find((i) => i._id === refInvoiceId);
+      if (inv && calc.total > inv.totalAmount + 0.01) e.lines = `Cannot exceed the invoice total of ${formatINR(inv.totalAmount)}`;
+    }
+    setErrors(e);
+    if (Object.keys(e).length) toast.error(Object.values(e)[0]);
+    return Object.keys(e).length === 0;
+  };
+
+  const save = async (thenShare = false) => {
+    if (!validate()) return;
+    setSaving(true);
+
+    const items = lines.filter((l) => l.name.trim()).map((l) => ({
+      name: l.name.trim(), hsnCode: l.hsnCode, unit: l.unit, quantity: num(l.quantity), price: num(l.price),
+      discount: num(l.discount), gstRate: num(l.gstRate),
+    }));
+    const common = {
+      customer: {
+        _id: customer._id, name: customer.name, phone: customer.phone, gstNumber: customer.gstNumber,
+        email: customer.email, address: customer.address || {},
+      },
+      company: {
+        _id: company._id, compnayName: company.compnayName, companyGST: company.companyGST, companyAddress: company.companyAddress,
+        companyCity: company.companyCity, companyMobileNo: company.companyMobileNo, companyEmail: company.companyEmail,
+        companyProfile: company.companyProfile,
+      },
+      signature: signature || undefined,
+      items,
+      additionalCharges: calc.extra,
+      placeOfSupply,
+      date,
+    };
+
+    try {
+      let record;
+      if (isInvoice) {
+        const { data } = await axios.post(`${API_URL}/invoice/create`, {
+          ...common, dueDate: dueDate || undefined, Remark: notes, terms, Receipt: method, amountReceived: num(received),
+          recurring: repeat ? { frequency: freq, endDate: repeatEnd || undefined, emailCustomer: repeatEmail } : undefined,
+        }, authHeaders());
+        record = data.invoice;
+        toast.success(`Invoice ${record.invoiceNumber} created`);
+        (data.stockWarnings || []).forEach((w) => toast.warn(w));
+        if (data.recurring) toast.info(`Next invoice is scheduled for ${new Date(data.recurring.nextRunDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`);
+      } else {
+        const body = {
+          ...common, type, validUntil: dueDate || undefined, notes, terms, reason, vehicleNo, transporter,
+          refInvoiceId: refInvoiceId || undefined, adjustInvoice: adjust,
+        };
+        const { data } = id
+          ? await axios.put(`${API_URL}/documents/update/${id}`, body, authHeaders())
+          : await axios.post(`${API_URL}/documents/create`, body, authHeaders());
+        record = data.document;
+        toast.success(`${cfg.label} ${record.docNumber} ${id ? "updated" : "created"}`);
+        if (data.adjusted > 0) toast.info(`${formatINR(data.adjusted)} adjusted against the invoice`);
+        (data.stockWarnings || []).forEach((w) => toast.warn(w));
+      }
+      await loadAllData();
+      if (thenShare) setSharing(record);
+      else navigate(cfg.listPath);
+    } catch (err) {
+      toast.error(apiError(err, `Could not save the ${cfg.label.toLowerCase()}`));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // ---------- quick add customer ----------
+  const saveQuickCustomer = async () => {
+    if (!quickCustomer.name.trim()) return toast.error("Enter the customer's name");
+    try {
+      const { data } = await axios.post(`${API_URL}/customer/create`, quickCustomer, authHeaders());
+      await loadAllData();
+      setCustomerId(data.customer._id);
+      setQuickCustomer(null);
+      toast.success("Customer added");
+    } catch (err) {
+      toast.error(apiError(err));
+    }
+  };
+
+  if (loading) return <div className="de"><div className="ac-skel" style={{ height: 420 }} /></div>;
+
+  const err = (k) => errors[k] && <small className="ac-error">{errors[k]}</small>;
+
+  return (
+    <div className="de">
+      <div className="ac-page-head">
+        <div>
+          <h1>{id ? `Edit ${cfg.label}` : `New ${cfg.label}`}</h1>
+          <p>{number ? `${cfg.label} no. ${number}` : cfg.blurb}</p>
+        </div>
+        <div className="ac-actions">
+          <Link to={cfg.listPath} className="ac-btn ac-btn-ghost">Cancel</Link>
+        </div>
+      </div>
+
+      <div className="de-layout">
+        <div className="de-main">
+          {/* ---------- party ---------- */}
+          <section className="ac-card">
+            <div className="ac-card-head"><h2>Parties</h2></div>
+            <div className="ac-form-grid">
+              <div className="ac-field">
+                <label htmlFor="de-customer">Customer *</label>
+                <div className="de-inline">
+                  <select id="de-customer" className="ac-select" value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
+                    <option value="">Select customer</option>
+                    {UserCustomerData.map((c) => <option key={c._id} value={c._id}>{c.name}{c.gstNumber ? ` · ${c.gstNumber}` : ""}</option>)}
+                  </select>
+                  <button type="button" className="ac-btn ac-btn-ghost" onClick={() => setQuickCustomer({ name: "", phone: "", email: "", gstNumber: "" })} title="Add customer">
+                    <i className="fa-solid fa-plus" />
+                  </button>
+                </div>
+                {err("customer")}
+              </div>
+              <div className="ac-field">
+                <label htmlFor="de-company">Your company *</label>
+                <select id="de-company" className="ac-select" value={companyId} onChange={(e) => setCompanyId(e.target.value)}>
+                  <option value="">Select company</option>
+                  {companyList.map((c) => <option key={c._id} value={c._id}>{c.compnayName}</option>)}
+                </select>
+                {err("company")}
+                {!companyList.length && <small className="ac-error"><Link to="/503/company">Set up your company →</Link></small>}
+              </div>
+              {customer && (
+                <div className="de-party span-2">
+                  <b>{customer.name}</b>
+                  <span>{[customer.address?.line1, customer.address?.city, customer.address?.state].filter(Boolean).join(", ") || "No address saved"}</span>
+                  <span>{customer.gstNumber ? `GSTIN ${customer.gstNumber}` : "Unregistered customer"}{customer.phone ? ` · ${customer.phone}` : ""}</span>
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* ---------- details ---------- */}
+          <section className="ac-card">
+            <div className="ac-card-head"><h2>{cfg.label} details</h2></div>
+            <div className="ac-form-grid">
+              <div className="ac-field">
+                <label htmlFor="de-date">{cfg.dateLabel}</label>
+                <input id="de-date" type="date" className="ac-input" value={date} onChange={(e) => setDate(e.target.value)} />
+              </div>
+              {cfg.dueLabel && (
+                <div className="ac-field">
+                  <label htmlFor="de-due">{cfg.dueLabel}</label>
+                  <input id="de-due" type="date" className="ac-input" value={dueDate} min={date} onChange={(e) => setDueDate(e.target.value)} />
+                </div>
+              )}
+              <div className="ac-field span-2">
+                <label htmlFor="de-pos">Place of supply</label>
+                <select id="de-pos" className="ac-select" value={placeOfSupply} onChange={(e) => setPlaceOfSupply(e.target.value)}>
+                  <option value="">Select state</option>
+                  {INDIAN_STATES.map((s) => <option key={s}>{s}</option>)}
+                </select>
+                <small className="de-hint">{calc.inter ? "Different state → IGST applies." : "Same state → CGST + SGST apply."}</small>
+              </div>
+
+              {isCredit && (
+                <>
+                  <div className="ac-field span-2">
+                    <label htmlFor="de-ref">Against invoice</label>
+                    <select id="de-ref" className="ac-select" value={refInvoiceId} onChange={(e) => pickInvoice(e.target.value)}>
+                      <option value="">— none —</option>
+                      {refChoices.map((i) => <option key={i._id} value={i._id}>{i.invoiceNumber} · {i.customer?.name} · {formatINR(i.totalAmount)}</option>)}
+                    </select>
+                    <small className="de-hint">Choosing an invoice fills in its items — change the quantities to match what is being credited or returned.</small>
+                  </div>
+                  <div className="ac-field span-2">
+                    <label htmlFor="de-reason">Reason</label>
+                    <input id="de-reason" className="ac-input" maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={type === "creditnote" ? "e.g. Price correction, goods returned" : "e.g. Damaged on arrival"} />
+                  </div>
+                  {refInvoiceId && (
+                    <label className="de-check span-2">
+                      <input type="checkbox" checked={adjust} onChange={(e) => setAdjust(e.target.checked)} />
+                      Reduce the outstanding balance of that invoice by this amount
+                    </label>
+                  )}
+                </>
+              )}
+
+              {type === "challan" && (
+                <>
+                  <div className="ac-field"><label htmlFor="de-veh">Vehicle number</label><input id="de-veh" className="ac-input" value={vehicleNo} maxLength={30} onChange={(e) => setVehicleNo(e.target.value.toUpperCase())} placeholder="GJ01AB1234" /></div>
+                  <div className="ac-field"><label htmlFor="de-trn">Transporter</label><input id="de-trn" className="ac-input" value={transporter} maxLength={80} onChange={(e) => setTransporter(e.target.value)} /></div>
+                </>
+              )}
+            </div>
+          </section>
+
+          {/* ---------- items ---------- */}
+          <section className="ac-card">
+            <div className="ac-card-head">
+              <h2>Items</h2>
+              <select className="ac-select de-pick" onChange={addFromCatalogue} defaultValue="" aria-label="Add from your items">
+                <option value="">+ Add from my items</option>
+                {catalogue.map((i) => <option key={i._id} value={i._id}>{i.name} · {formatINR(i.price)}{i.quantity !== undefined && i.quantity !== null ? ` · ${i.quantity} in stock` : ""}</option>)}
+              </select>
+            </div>
+
+            <div className="de-lines">
+              <div className="de-line de-line-head" aria-hidden="true">
+                <span>Item</span><span>HSN/SAC</span><span>Qty</span><span>Price (₹)</span><span>Disc. (₹)</span><span>GST</span><span className="r">Amount</span><span />
+              </div>
+              {lines.map((l, idx) => (
+                <div className="de-line" key={l.key}>
+                  <div className="de-cell de-name" data-label="Item">
+                    <input className="ac-input" placeholder={`Item ${idx + 1} name`} value={l.name} onChange={(e) => setLine(l.key, { name: e.target.value })} list="de-catalogue" />
+                  </div>
+                  <div className="de-cell" data-label="HSN/SAC"><input className="ac-input" value={l.hsnCode} inputMode="numeric" onChange={(e) => setLine(l.key, { hsnCode: e.target.value })} /></div>
+                  <div className="de-cell" data-label="Qty"><input className="ac-input" type="number" min="0" step="any" value={l.quantity} onChange={(e) => setLine(l.key, { quantity: e.target.value })} /></div>
+                  <div className="de-cell" data-label="Price (₹)"><input className="ac-input" type="number" min="0" step="0.01" value={l.price} onChange={(e) => setLine(l.key, { price: e.target.value })} /></div>
+                  <div className="de-cell" data-label="Discount (₹)"><input className="ac-input" type="number" min="0" step="0.01" value={l.discount} onChange={(e) => setLine(l.key, { discount: e.target.value })} /></div>
+                  <div className="de-cell" data-label="GST">
+                    <select className="ac-select" value={l.gstRate} onChange={(e) => setLine(l.key, { gstRate: e.target.value })}>
+                      {GST_SLABS.map((r) => <option key={r} value={r}>{r}%</option>)}
+                    </select>
+                  </div>
+                  <div className="de-cell de-amt" data-label="Amount">{formatINR(calc.rows[idx]?.total)}</div>
+                  <div className="de-cell de-x">
+                    <button type="button" className="ac-icon-btn danger" onClick={() => removeLine(l.key)} aria-label="Remove item"><i className="fa-solid fa-trash" /></button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <datalist id="de-catalogue">{catalogue.map((i) => <option key={i._id} value={i.name} />)}</datalist>
+            {err("lines")}
+
+            <button type="button" className="ac-btn ac-btn-ghost ac-btn-sm de-add" onClick={() => setLines((ls) => [...ls, blankLine()])}>
+              <i className="fa-solid fa-plus" /> Add another line
+            </button>
+          </section>
+
+          {/* ---------- notes ---------- */}
+          <section className="ac-card">
+            <div className="ac-card-head">
+              <h2>Notes &amp; terms</h2>
+              <button type="button" className="ac-link de-toggle" onClick={() => setShowMore(!showMore)}>{showMore ? "Hide" : "Edit terms"}</button>
+            </div>
+            <div className="ac-field">
+              <label htmlFor="de-notes">Note to customer</label>
+              <textarea id="de-notes" className="ac-textarea" rows={3} maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Thank you for your business!" />
+            </div>
+            {showMore && (
+              <div className="ac-field" style={{ marginTop: 14 }}>
+                <label htmlFor="de-terms">Terms &amp; conditions</label>
+                <textarea id="de-terms" className="ac-textarea" rows={4} maxLength={2000} value={terms} onChange={(e) => setTerms(e.target.value)} />
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* ---------- summary ---------- */}
+        <aside className="de-side">
+          <div className="ac-card de-summary">
+            <div className="ac-card-head"><h2>Summary</h2></div>
+            <dl>
+              <div><dt>Taxable value</dt><dd>{formatINR(calc.subTotal)}</dd></div>
+              {calc.inter
+                ? <div><dt>IGST</dt><dd>{formatINR(calc.tax)}</dd></div>
+                : <><div><dt>CGST</dt><dd>{formatINR(calc.tax / 2)}</dd></div><div><dt>SGST</dt><dd>{formatINR(calc.tax / 2)}</dd></div></>}
+              <div className="de-extra">
+                <dt>Additional charges</dt>
+                <dd><input className="ac-input" type="number" min="0" step="0.01" placeholder="0.00" value={additional} onChange={(e) => setAdditional(e.target.value)} aria-label="Additional charges" /></dd>
+              </div>
+              <div className="de-total"><dt>Total</dt><dd>{formatINR(calc.total)}</dd></div>
+            </dl>
+
+            {isInvoice && (
+              <div className="de-pay">
+                <div className="ac-field">
+                  <label htmlFor="de-recv">Amount received now (₹)</label>
+                  <input id="de-recv" className="ac-input" type="number" min="0" step="0.01" placeholder="0.00" value={received} onChange={(e) => setReceived(e.target.value)} />
+                  {err("received")}
+                </div>
+                <div className="ac-field">
+                  <label htmlFor="de-method">Received via</label>
+                  <select id="de-method" className="ac-select" value={method} onChange={(e) => setMethod(e.target.value)}>
+                    {PAY_METHODS.map((m) => <option key={m}>{m}</option>)}
+                  </select>
+                </div>
+                {num(received) > 0 && <p className="de-balance">Balance due: <b>{formatINR(Math.max(0, calc.total - num(received)))}</b></p>}
+
+                <label className="de-check">
+                  <input type="checkbox" checked={repeat} onChange={(e) => setRepeat(e.target.checked)} />
+                  Repeat this invoice automatically
+                </label>
+                {repeat && (
+                  <div className="de-repeat">
+                    <div className="ac-field">
+                      <label htmlFor="de-freq">How often</label>
+                      <select id="de-freq" className="ac-select" value={freq} onChange={(e) => setFreq(e.target.value)}>
+                        <option value="weekly">Every week</option><option value="monthly">Every month</option>
+                        <option value="quarterly">Every 3 months</option><option value="yearly">Every year</option>
+                      </select>
+                    </div>
+                    <div className="ac-field">
+                      <label htmlFor="de-rend">Stop after (optional)</label>
+                      <input id="de-rend" type="date" className="ac-input" value={repeatEnd} min={date} onChange={(e) => setRepeatEnd(e.target.value)} />
+                    </div>
+                    <label className="de-check">
+                      <input type="checkbox" checked={repeatEmail} onChange={(e) => setRepeatEmail(e.target.checked)} />
+                      Email each one to the customer
+                    </label>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="ac-field" style={{ marginTop: 14 }}>
+              <label htmlFor="de-sign">Signature</label>
+              <select id="de-sign" className="ac-select" value={signatureId} onChange={(e) => setSignatureId(e.target.value)}>
+                <option value="">None</option>
+                {GetSignature.map((s) => <option key={s._id} value={s._id}>{s.signatureName || "Signature"}</option>)}
+              </select>
+              {signature?.signatureImage && <img className="de-sig" src={signature.signatureImage} alt="Selected signature" />}
+            </div>
+
+            <div className="de-actions">
+              <button className="ac-btn ac-btn-primary" onClick={() => save(false)} disabled={saving}>
+                {saving ? "Saving…" : id ? "Save changes" : `Save ${cfg.label.toLowerCase()}`}
+              </button>
+              <button className="ac-btn ac-btn-ghost" onClick={() => save(true)} disabled={saving}>
+                <i className="fa-solid fa-share-nodes" /> Save &amp; share
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      {/* mobile bottom bar */}
+      <div className="de-bar">
+        <div><small>Total</small><b>{formatINR(calc.total)}</b></div>
+        <button className="ac-btn ac-btn-primary" onClick={() => save(false)} disabled={saving}>{saving ? "Saving…" : "Save"}</button>
+      </div>
+
+      <Modal
+        open={!!quickCustomer}
+        onClose={() => setQuickCustomer(null)}
+        title="Add customer"
+        footer={<><button className="ac-btn ac-btn-ghost" onClick={() => setQuickCustomer(null)}>Cancel</button><button className="ac-btn ac-btn-primary" onClick={saveQuickCustomer}>Add customer</button></>}
+      >
+        {quickCustomer && (
+          <div className="ac-form-grid">
+            <div className="ac-field span-2"><label htmlFor="qc-name">Name *</label><input id="qc-name" className="ac-input" autoFocus value={quickCustomer.name} onChange={(e) => setQuickCustomer({ ...quickCustomer, name: e.target.value })} /></div>
+            <div className="ac-field"><label htmlFor="qc-phone">Mobile</label><input id="qc-phone" className="ac-input" inputMode="numeric" maxLength={10} value={quickCustomer.phone} onChange={(e) => setQuickCustomer({ ...quickCustomer, phone: e.target.value })} /></div>
+            <div className="ac-field"><label htmlFor="qc-email">Email</label><input id="qc-email" className="ac-input" type="email" value={quickCustomer.email} onChange={(e) => setQuickCustomer({ ...quickCustomer, email: e.target.value })} /></div>
+            <div className="ac-field span-2"><label htmlFor="qc-gst">GSTIN</label><input id="qc-gst" className="ac-input" maxLength={15} style={{ textTransform: "uppercase" }} value={quickCustomer.gstNumber} onChange={(e) => setQuickCustomer({ ...quickCustomer, gstNumber: e.target.value.toUpperCase() })} /></div>
+          </div>
+        )}
+      </Modal>
+
+      <ShareModal
+        open={!!sharing}
+        onClose={() => { setSharing(null); navigate(cfg.listPath); }}
+        kind={isInvoice ? "invoice" : "document"}
+        item={sharing}
+        label={cfg.label}
+      />
+    </div>
+  );
+};
+
+export default DocumentEditor;

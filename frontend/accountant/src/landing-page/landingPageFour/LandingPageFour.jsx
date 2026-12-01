@@ -1,88 +1,72 @@
-import React from "react";
+import React, { useContext } from "react";
 import { motion } from "framer-motion";
-import "./LandingPageFour.css";
+import Reveal from "../shared/Reveal";
+import { Context } from "../../context/Context";
 
 const businessList = [
-  { title: "E-Commerce", icon: "🖥️" },
-  { title: "Hardware", icon: "📦" },
-  { title: "Electronics", icon: "💻" },
-  { title: "Jewellery", icon: "💎" },
-  { title: "Supermarkets", icon: "🏪" },
-  { title: "Grocery", icon: "🛒" },
-  { title: "Medical", icon: "➕" },
-  { title: "Lifestyle", icon: "🌿" },
-  { title: "Fashion", icon: "👕" },
+  { title: "E-Commerce", icon: "fa-bag-shopping" },
+  { title: "Hardware", icon: "fa-screwdriver-wrench" },
+  { title: "Electronics", icon: "fa-laptop" },
+  { title: "Jewellery", icon: "fa-gem" },
+  { title: "Supermarkets", icon: "fa-store" },
+  { title: "Grocery", icon: "fa-cart-shopping" },
+  { title: "Medical", icon: "fa-briefcase-medical" },
+  { title: "Lifestyle", icon: "fa-spa" },
+  { title: "Fashion", icon: "fa-shirt" },
 ];
 
-const cardVariant = {
-  hidden: { opacity: 0, y: 30 },
-  visible: (i) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      delay: i * 0.1,
-      duration: 0.5,
-      ease: "easeOut",
-    },
-  }),
+const grid = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.06 } },
+};
+const item = {
+  hidden: { opacity: 0, y: 24 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" } },
 };
 
 const LandingPageFour = () => {
+  const { setShowLoginPopUp } = useContext(Context);
+
   return (
-    <div className="business-bg">
-      {/* Floating Particles */}
-      <div className="particles"></div>
+    <section id="industries" className="lp-section">
+      <div className="lp-container">
+        <Reveal className="lp-section-head">
+          <span className="lp-eyebrow">Industries</span>
+          <h2>Made for every type of business</h2>
+          <p>Accurate, compliant and hassle-free GST billing — whatever you sell.</p>
+        </Reveal>
 
-      <div className="business-wrapper">
-        <motion.h1
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+        <motion.div
+          className="lp-biz-grid"
+          variants={grid}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: "-60px" }}
         >
-          Made For Every Type Of Business
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-        >
-          Expert guidance to ensure accurate, compliant, and hassle-free GST
-          billing.
-        </motion.p>
-
-        <div className="business-grid">
-          {businessList.map((item, index) => (
-            <motion.div
-              className="business-card"
-              key={index}
-              variants={cardVariant}
-              initial="hidden"
-              animate="visible"
-              custom={index}
-              whileHover={{ scale: 1.03 }}
+          {businessList.map((b) => (
+            <motion.button
+              type="button"
+              className="lp-biz-card"
+              key={b.title}
+              variants={item}
+              whileHover={{ y: -4 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => setShowLoginPopUp(true)}
             >
-              <div className="left">
-                <span className="icon">{item.icon}</span>
-                <span className="title">{item.title}</span>
-              </div>
-              <span className="arrow">→</span>
-            </motion.div>
+              <span className="lp-biz-left">
+                <span className="lp-biz-icon"><i className={`fa-solid ${b.icon}`} /></span>
+                {b.title}
+              </span>
+              <i className="fa-solid fa-arrow-right lp-biz-arrow" />
+            </motion.button>
           ))}
-        </div>
+        </motion.div>
 
-        <motion.button
-          className="explore-btn"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1 }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          Explore all features
-        </motion.button>
+        <Reveal className="lp-center" delay={0.1}>
+          <a href="#features" className="lp-btn lp-btn-outline lp-btn-lg">Explore all features</a>
+        </Reveal>
       </div>
-    </div>
+    </section>
   );
 };
 

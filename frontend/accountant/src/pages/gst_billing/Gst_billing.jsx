@@ -1,152 +1,127 @@
-import React from 'react'
-import './Gst_billing.css'
+import React, { useContext } from 'react'
+import '../../landing-page/landingpage/LandingPage.css'
+import '../../landing-page/shared/subpages.css'
 import Landing_navbar from '../../landing-page/navbar/Landing_navbar'
-import { useRef, useEffect ,useState} from 'react'
-import { Context } from '../../context/Context'
-import { useContext } from 'react'
 import Footer from '../../landing-page/footer/Footer'
+import Cta from '../../landing-page/cta/Cta'
+import PageHero from '../../landing-page/shared/PageHero'
+import Reveal from '../../landing-page/shared/Reveal'
+import { Context } from '../../context/Context'
+
+const features = [
+  { icon: 'fa-file-invoice', title: 'GST tax invoices', desc: 'Create invoices with CGST, SGST and IGST worked out for you, plus automatic invoice numbering.' },
+  { icon: 'fa-file-pdf', title: 'One-click PDF', desc: 'Download a print-ready A4 PDF carrying your logo, GSTIN, signature and amount in words.' },
+  { icon: 'fa-magnifying-glass', title: 'GSTIN lookup', desc: 'Enter a GSTIN and fetch the taxpayer\'s registered details instead of typing them out.' },
+  { icon: 'fa-users', title: 'Customer book', desc: 'Keep every customer\'s contact, address, GST number and bank details in one searchable place.' },
+  { icon: 'fa-boxes-stacked', title: 'Item catalogue', desc: 'Save products and services with HSN code, GST rate, unit and price, then reuse them in seconds.' },
+  { icon: 'fa-signature', title: 'Branding & signature', desc: 'Upload your company logo and a signature once — both appear on every invoice you issue.' },
+];
+
+const upcoming = [
+  'Quotations', 'Proforma invoices', 'Delivery challans', 'Credit notes', 'Sales returns', 'Payment reminders',
+];
 
 const Gst_billing = () => {
-  const { showLoginPopUp, setShowLoginPopUp } = useContext(Context)
+  const { setShowLoginPopUp } = useContext(Context)
 
-  const[scrollY, setScrollY] = useState(0);
-
-  useEffect(() => {
-    const handleScroll = () => setScrollY(window.scrollY);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const scrollToSection = (id) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-
-  const addToRefs = (el) => {
-    if (el && !slidesRef.current.includes(el)) {
-      slidesRef.current.push(el);
-    }
-  };
   return (
     <>
       <Landing_navbar setShowLoginPopUp={setShowLoginPopUp} />
-      
-        {/* Navigation */}
+      <main className="lp">
+        <PageHero
+          eyebrow="Features"
+          title="Powerful features for smarter GST billing"
+          lead="Everything you need to create compliant invoices, manage customers and keep your paperwork professional — without the spreadsheet."
+        >
+          <div className="lp-hero-actions" style={{ marginTop: 32 }}>
+            <button className="lp-btn lp-btn-primary lp-btn-lg" onClick={() => setShowLoginPopUp(true)}>
+              Start for Free <i className="fa-solid fa-arrow-right" />
+            </button>
+            <a href="#showcase" className="lp-btn lp-btn-ghost lp-btn-lg">See an invoice</a>
+          </div>
+        </PageHero>
 
-
-        {/* Features Section */}
-        <section id="features" className="features">
-          <div className="container">
-            <div className="section-header">
-              <h2>Powerful Features for Smarter Billing</h2>
-              <p>Everything you need to manage invoices professionally</p>
-            </div>
-            <div className="features-grid">
-              {[
-                { icon: '📄', title: 'Create Invoices', desc: 'Generate professional invoices in minutes with beautiful templates and automatic numbering.' },
-                { icon: '📧', title: 'Send & Track', desc: 'Send invoices directly via email and track when clients view and pay them.' },
-                { icon: '💳', title: 'Payment Links', desc: 'Accept payments instantly with secure payment links embedded in your invoices.' },
-                { icon: '📊', title: 'Analytics Dashboard', desc: 'Track revenue, outstanding invoices, and business metrics at a glance.' },
-                { icon: '🤝', title: 'Client Management', desc: 'Organize all client information and billing history in one place.' },
-                { icon: '⚡', title: 'Automation', desc: 'Set up recurring invoices and automatic reminders for unpaid bills.' },
-              ].map((feature, i) => (
-                <div key={i} className="feature-card">
-                  <div className="feature-icon">{feature.icon}</div>
-                  <h3>{feature.title}</h3>
-                  <p>{feature.desc}</p>
-                </div>
+        {/* FEATURE GRID */}
+        <section className="lp-section">
+          <div className="lp-container">
+            <Reveal className="lp-section-head">
+              <span className="lp-eyebrow">What you get</span>
+              <h2>Built for how Indian businesses bill</h2>
+              <p>Six essentials, done properly.</p>
+            </Reveal>
+            <div className="lp-grid-3">
+              {features.map((f, i) => (
+                <Reveal key={f.title} delay={(i % 3) * 0.1}>
+                  <div className="lp-card">
+                    <div className="lp-icon-box"><i className={`fa-solid ${f.icon}`} /></div>
+                    <h3>{f.title}</h3>
+                    <p>{f.desc}</p>
+                  </div>
+                </Reveal>
               ))}
             </div>
           </div>
         </section>
 
-        {/* How It Works Section */}
-        <section id="how-it-works" className="how-it-works">
-          <div className="container">
-            <div className="section-header">
-              <h2>How BookWise Works</h2>
-              <p>Three simple steps to professional invoicing</p>
-            </div>
-            <div className="steps">
-              {[
-                { num: 1, title: 'Create', desc: 'Add your client details and invoice items. Choose from our professional templates.' },
-                { num: 2, title: 'Send', desc: 'Send invoices instantly via email with custom branding and payment options.' },
-                { num: 3, title: 'Track & Get Paid', desc: 'Monitor payment status and receive automatic notifications when invoices are paid.' },
-              ].map((step, i) => (
-                <div key={i} className="step">
-                  <div className="step-number">{step.num}</div>
-                  <h3>{step.title}</h3>
-                  <p>{step.desc}</p>
+        {/* SHOWCASE */}
+        <section id="showcase" className="lp-section lp-section-alt">
+          <div className="lp-container lp-split">
+            <Reveal x={-30} y={0}>
+              <span className="lp-eyebrow">GST ready</span>
+              <h2>Accurate to the last rupee</h2>
+              <p>Taxable value, tax and the final amount are calculated as you add items, so what you see is exactly what lands on the PDF.</p>
+              <ul className="lp-checks">
+                <li><i className="fa-solid fa-check" />Per-item GST rate and HSN code</li>
+                <li><i className="fa-solid fa-check" />Discounts applied before tax</li>
+                <li><i className="fa-solid fa-check" />Place of supply and GSTIN of both parties</li>
+                <li><i className="fa-solid fa-check" />Amount in words in the Indian numbering system</li>
+              </ul>
+            </Reveal>
+
+            <Reveal x={30} y={0} delay={0.1}>
+              <div className="lp-invoice">
+                <div className="lp-invoice-head">
+                  <div><strong>Tax Invoice</strong><small>INV/2026/0001</small></div>
+                  <span className="lp-tag lp-tag-live">GST</span>
                 </div>
-              ))}
-            </div>
+                <table>
+                  <thead><tr><th>Item</th><th>Qty</th><th>GST</th><th>Amount</th></tr></thead>
+                  <tbody>
+                    <tr><td>Website design</td><td>1</td><td>18%</td><td>₹59,000</td></tr>
+                    <tr><td>Hosting (annual)</td><td>2</td><td>18%</td><td>₹11,800</td></tr>
+                    <tr><td>Support pack</td><td>1</td><td>12%</td><td>₹5,600</td></tr>
+                  </tbody>
+                </table>
+                <div className="lp-invoice-total">
+                  <div><span>Taxable value</span><span>₹65,000</span></div>
+                  <div><span>CGST + SGST</span><span>₹11,400</span></div>
+                  <div className="grand"><span>Total</span><span>₹76,400</span></div>
+                </div>
+              </div>
+            </Reveal>
           </div>
         </section>
 
-        {/* Pricing Section */}
-        <section id="pricing" className="pricing">
-          <div className="container">
-            <div className="section-header">
-              <h2>Simple, Transparent Pricing</h2>
-              <p>Choose the plan that's right for your business</p>
-            </div>
-            <div className="pricing-cards">
-              <div className="pricing-card">
-                <h3>Starter</h3>
-                <div className="price">$0<span>/month</span></div>
-                <p className="price-desc">Perfect for freelancers</p>
-                <ul className="features-list">
-                  <li>✓ Up to 10 invoices</li>
-                  <li>✓ Basic templates</li>
-                  <li>✓ Email support</li>
-                </ul>
-                <button className="btn btn-outline">Get Started</button>
+        {/* ROADMAP */}
+        <section className="lp-section">
+          <div className="lp-container">
+            <Reveal className="lp-section-head">
+              <span className="lp-eyebrow">Coming soon</span>
+              <h2>More documents on the way</h2>
+              <p>We are expanding Bookwise to cover the rest of your sales paperwork.</p>
+            </Reveal>
+            <Reveal>
+              <div className="lp-filter">
+                {upcoming.map((u) => (
+                  <span key={u} className="lp-tag lp-tag-soon" style={{ padding: '10px 18px', fontSize: 13 }}>{u}</span>
+                ))}
               </div>
-
-              <div className="pricing-card featured">
-                <div className="badge">Most Popular</div>
-                <h3>Professional</h3>
-                <div className="price">$29<span>/month</span></div>
-                <p className="price-desc">For growing businesses</p>
-                <ul className="features-list">
-                  <li>✓ Unlimited invoices</li>
-                  <li>✓ Premium templates</li>
-                  <li>✓ Payment tracking</li>
-                  <li>✓ Client portal</li>
-                  <li>✓ Priority support</li>
-                </ul>
-                <button className="btn btn-primary">Start Free Trial</button>
-              </div>
-
-              <div className="pricing-card">
-                <h3>Enterprise</h3>
-                <div className="price">Custom</div>
-                <p className="price-desc">For large organizations</p>
-                <ul className="features-list">
-                  <li>✓ Everything in Pro</li>
-                  <li>✓ Custom integrations</li>
-                  <li>✓ Dedicated support</li>
-                  <li>✓ Advanced analytics</li>
-                </ul>
-                <button className="btn btn-outline">Contact Sales</button>
-              </div>
-            </div>
+            </Reveal>
           </div>
         </section>
 
-        {/* CTA Section */}
-        <section className="cta">
-          <div className="container">
-            <h2>Ready to Simplify Your Invoicing?</h2>
-            <p>Join thousands of businesses that trust BookWise for their billing needs</p>
-            <button className="btn btn-primary btn-large">Start Your Free Trial Today</button>
-          </div>
-        </section>
-
-        {/* Footer */}
+        <Cta />
+      </main>
       <Footer />
     </>
   )

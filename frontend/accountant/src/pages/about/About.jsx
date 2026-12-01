@@ -1,139 +1,88 @@
-import React from 'react'
-import './About.css'
+import React, { useContext } from 'react'
+import '../../landing-page/landingpage/LandingPage.css'
+import '../../landing-page/shared/subpages.css'
 import Landing_navbar from '../../landing-page/navbar/Landing_navbar'
-import { Context } from '../../context/Context'
-import { useContext } from 'react'
-import { useEffect, useRef, useState } from 'react'
 import Footer from '../../landing-page/footer/Footer'
+import Cta from '../../landing-page/cta/Cta'
+import PageHero from '../../landing-page/shared/PageHero'
+import Reveal from '../../landing-page/shared/Reveal'
+import usePageMeta from '../../landing-page/shared/usePageMeta'
+import { SITE } from '../../config/siteConfig'
+import { Context } from '../../context/Context'
+
+const values = [
+  { icon: 'fa-indian-rupee-sign', title: 'Built for Indian businesses', desc: 'GST-first from day one — CGST, SGST, IGST, HSN codes and amounts in words.' },
+  { icon: 'fa-wand-magic-sparkles', title: 'Simple yet powerful', desc: 'Easy for beginners, robust enough for the people who live in invoices all day.' },
+  { icon: 'fa-cloud', title: 'Cloud-first', desc: 'Secure access from any device, any time. Nothing to install or back up.' },
+];
 
 const About = () => {
-  const { showLoginPopUp, setShowLoginPopUp } = useContext(Context)
-
-  const sections = useRef([]);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("show");
-          }
-        });
-      },
-      { threshold: 0.2 }
-    );
-
-    sections.current.forEach((sec) => {
-      if (sec) observer.observe(sec);
-    });
-  }, []);
+  const { setShowLoginPopUp } = useContext(Context)
+  usePageMeta({ title: `About ${SITE.name} | Free GST Invoicing for India`, description: 'Bookwise is a GST invoicing tool built for Indian businesses and freelancers. Learn about our mission, vision and what makes us different.', path: '/about' })
 
   return (
     <>
       <Landing_navbar setShowLoginPopUp={setShowLoginPopUp} />
-      <div className="about-wrapper">
-
-        {/* HERO SECTION */}
-        <section className="hero">
-          <div className="hero-left">
-            <h1>Where Simplicity Meets Smart Finance</h1>
-            <p>
-              At BookWise, we believe accounting should be simple,
-              smart, and stress-free. From GST billing to financial
-              tracking — everything in one powerful platform.
-            </p>
-            <button className="primary-btn">Start free trial</button>
-          </div>
-
-          <div className="hero-right">
-            <img
-              src="https://images.unsplash.com/photo-1551288049-bebda4e38f71"
-              alt="dashboard"
-            />
-          </div>
-        </section>
+      <main className="lp">
+        <PageHero
+          eyebrow="About us"
+          title="Where simplicity meets smart finance"
+          lead="At Bookwise we believe accounting should be simple, smart and stress-free — from GST billing to financial tracking, in one platform."
+        >
+        </PageHero>
 
         {/* WHAT MAKES US DIFFERENT */}
-        <section
-          className="split-section fade"
-          ref={(el) => (sections.current[0] = el)}
-        >
-          <div className="split-left">
-            <h2>What Makes Us Different?</h2>
-
-            <div className="feature">
-              <h3>✔ Built for Indian Businesses</h3>
-              <p>100% GST compliant and tailored to local needs.</p>
+        <section className="lp-section lp-section-alt">
+          <div className="lp-container">
+            <Reveal className="lp-section-head">
+              <span className="lp-eyebrow">Why Bookwise</span>
+              <h2>What makes us different</h2>
+            </Reveal>
+            <div className="lp-grid-3">
+              {values.map((v, i) => (
+                <Reveal key={v.title} delay={i * 0.1}>
+                  <div className="lp-card">
+                    <div className="lp-icon-box"><i className={`fa-solid ${v.icon}`} /></div>
+                    <h3>{v.title}</h3>
+                    <p>{v.desc}</p>
+                  </div>
+                </Reveal>
+              ))}
             </div>
-
-            <div className="feature">
-              <h3>✔ Simple Yet Powerful</h3>
-              <p>Easy for beginners, robust for professionals.</p>
-            </div>
-
-            <div className="feature">
-              <h3>✔ Cloud-First</h3>
-              <p>Secure access anytime, anywhere.</p>
-            </div>
-          </div>
-
-          <div className="split-right">
-            <img
-              src="https://images.unsplash.com/photo-1554224155-6726b3ff858f"
-              alt="finance"
-            />
           </div>
         </section>
 
         {/* MISSION & VISION */}
-        <section
-          className="mission-section fade"
-          ref={(el) => (sections.current[1] = el)}
-        >
-          <h2 className="center-heading">Grow Faster with BookWise</h2>
-
-          <div className="mission-grid">
-            <div className="mission-card">
-              <h3>Our Mission</h3>
-              <p>
-                To empower businesses with seamless financial tools
-                that save time, reduce errors, and provide real-time insights.
-              </p>
-            </div>
-
-            <div className="mission-card">
-              <h3>Our Vision</h3>
-              <p>
-                To become the most trusted accounting partner in India,
-                transforming financial management into a competitive advantage.
-              </p>
+        <section className="lp-section">
+          <div className="lp-container">
+            <Reveal className="lp-section-head">
+              <span className="lp-eyebrow">Our story</span>
+              <h2>Grow faster with Bookwise</h2>
+            </Reveal>
+            <div className="lp-mission">
+              <Reveal>
+                <div className="lp-card">
+                  <div className="lp-icon-box"><i className="fa-solid fa-bullseye" /></div>
+                  <h3>Our mission</h3>
+                  <p>To empower businesses with seamless financial tools that save time, reduce errors and provide real-time insights.</p>
+                </div>
+              </Reveal>
+              <Reveal delay={0.12}>
+                <div className="lp-card">
+                  <div className="lp-icon-box"><i className="fa-solid fa-eye" /></div>
+                  <h3>Our vision</h3>
+                  <p>To become the most trusted accounting partner in India, turning financial management into a competitive advantage.</p>
+                </div>
+              </Reveal>
             </div>
           </div>
         </section>
 
-        {/* CTA SECTION */}
-        <section
-          className="cta-section fade"
-          ref={(el) => (sections.current[2] = el)}
-        >
-          <div className="cta-left">
-            <h2>The future of strategic finance</h2>
-            <p>Try BookWise free today and experience effortless accounting.</p>
-          </div>
-
-          <div className="cta-card">
-            <h3>Trusted by 3k+ customers</h3>
-            <button className="primary-btn">Start free trial</button>
-          </div>
-        </section>
-
-      </div>
-      
+        <Cta />
+      </main>
       <Footer />
     </>
-
-
   )
 }
 
-export default About
+export default About;

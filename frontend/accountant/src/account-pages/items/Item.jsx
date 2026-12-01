@@ -1,312 +1,254 @@
-import React, { useEffect, useState, useContext } from "react";
+import React, { useContext, useMemo, useState } from "react";
 import axios from "axios";
-import "./Item.css";
 import { toast } from "react-toastify";
+import "./Item.css";
 import { Context } from "../../context/Context";
-import { NavLink } from "react-router-dom";
+import Modal from "../components/Modal";
+import { authHeaders, formatINR } from "../../utils/format";
+
+const GST_SLABS = [0, 0.1, 0.25, 1.5, 3, 5, 6, 7.5, 12, 18, 28];
+const UNITS = ["PCS", "KG", "GM", "LTR", "MTR", "BOX", "BAG", "BAL", "SET", "HRS", "NOS", "OTH"];
+
+const EMPTY = { name: "", hsnCode: "", gstRate: "18", unit: "PCS", category: "", price: "", quantity: "", discount: "" };
 
 const Item = () => {
+    const { API_URL, items, loadAllData } = useContext(Context);
 
-    const { items, setItems, loadAllData } = useContext(Context);
     const [search, setSearch] = useState("");
-    const [animation, setAnimation] = useState(false);
+    const [category, setCategory] = useState("all");
+    const [form, setForm] = useState(EMPTY);
+    const [editingId, setEditingId] = useState(null);   // null = closed, "new" = add, id = edit
+    const [deleting, setDeleting] = useState(null);
+    const [busy, setBusy] = useState(false);
+    const [errors, setErrors] = useState({});
 
-    const [showConfirm, setShowConfirm] = useState(false);
-    const [deleteId, setDeleteId] = useState(null);
+    const categories = useMemo(
+        () => [...new Set(items.map((i) => i.category).filter(Boolean))].sort(),
+        [items]
+    );
 
-    const { API_URL } = useContext(Context);
-
-    const token = localStorage.getItem("token");
-
-
-    const [showAddPopup, setShowAddPopup] = useState(false);
-
-    const [formData, setFormData] = useState({
-        name: "",
-        hsnCode: "",
-        gstRate: "",
-        quantity: "",
-        unit: "",
-        category: "",
-        price: "",
-        discount: ""
-    });
-
-    // handle input change
-    const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value
+    const shown = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        return items.filter((i) => {
+            if (category !== "all" && i.category !== category) return false;
+            if (!q) return true;
+            return [i.name, i.category, i.hsnCode].some((v) => (v || "").toLowerCase().includes(q));
         });
+    }, [items, search, category]);
+
+    const stats = useMemo(() => ({
+        total: items.length,
+        value: items.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.quantity) || 0), 0),
+        low: items.filter((i) => i.quantity !== undefined && i.quantity !== null && i.quantity !== "" && Number(i.quantity) <= 5).length,
+    }), [items]);
+
+    const openNew = () => { setForm(EMPTY); setErrors({}); setEditingId("new"); };
+    const openEdit = (item) => {
+        setForm({
+            name: item.name || "",
+            hsnCode: item.hsnCode || "",
+            gstRate: item.gstRate !== undefined && item.gstRate !== null ? String(item.gstRate) : "18",
+            unit: item.unit || "PCS",
+            category: item.category || "",
+            price: item.price ?? "",
+            quantity: item.quantity ?? "",
+            discount: item.discount ?? "",
+        });
+        setErrors({});
+        setEditingId(item._id);
+    };
+    const set = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+    const validate = () => {
+        const e = {};
+        if (!form.name.trim()) e.name = "Item name is required";
+        if (form.price === "" || Number(form.price) < 0) e.price = "Enter a valid price";
+        if (form.hsnCode && !/^\d{4,8}$/.test(form.hsnCode.trim())) e.hsnCode = "HSN/SAC must be 4–8 digits";
+        if (form.quantity !== "" && Number(form.quantity) < 0) e.quantity = "Cannot be negative";
+        if (form.discount !== "" && Number(form.discount) < 0) e.discount = "Cannot be negative";
+        setErrors(e);
+        return Object.keys(e).length === 0;
     };
 
-
-    // post item data const addItem = async () => {
-    const addItem = async () => {
+    const save = async () => {
+        if (!validate()) return;
+        setBusy(true);
+        const payload = {
+            ...form,
+            name: form.name.trim(),
+            hsnCode: form.hsnCode.trim(),
+            gstRate: Number(form.gstRate),
+            price: Number(form.price),
+            quantity: form.quantity === "" ? undefined : Number(form.quantity),
+            discount: form.discount === "" ? undefined : Number(form.discount),
+        };
         try {
-            await axios.post(
-                `${API_URL}/items/create/item`,
-                formData,
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
-
-            toast.success("Item added successfully");
-
-            setShowAddPopup(false);
-
-            setFormData({
-                name: "",
-                hsnCode: "",
-                gstRate: "",
-                quantity: "",
-                unit: "",
-                category: "",
-                price: "",
-                discount: ""
-            });
-
-            loadAllData();
-
+            if (editingId === "new") {
+                await axios.post(`${API_URL}/items/create/item`, payload, authHeaders());
+                toast.success("Item added");
+            } else {
+                await axios.put(`${API_URL}/items/update/item/${editingId}`, payload, authHeaders());
+                toast.success("Item updated");
+            }
+            setEditingId(null);
+            await loadAllData();
         } catch (err) {
-            toast.error("Failed to add item");
+            toast.error(err.response?.data?.message || "Could not save the item");
+        } finally {
+            setBusy(false);
         }
     };
-    // Fetch items
 
-
-    // OPEN DELETE CONFIRM
-    const deleteItem = (id) => {
-        setDeleteId(id);
-        setShowConfirm(true);
-    };
-
-    // CONFIRM DELETE
-    const confirmDeleteItem = async () => {
-
+    const confirmDelete = async () => {
+        setBusy(true);
         try {
-
-            await axios.delete(`${API_URL}/items/delete/item/${deleteId}`, {
-                headers: { Authorization: `Bearer ${token}` },
-            });
-
-            toast.success("Item deleted successfully");
-
-            loadAllData();
-
-        } catch (error) {
-
-            toast.error("Delete failed");
-
-        }
-
-        setShowConfirm(false);
-    };
-
-    const updateItem = async (id) => {
-        try {
-
-            await axios.put(
-                `${API_URL}/items/update/item/${id}`,
-                {},
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
-
-            toast.success("Item updated successfully");
-
-            fetchItems();
-
-        } catch (error) {
-
-            toast.error("Update failed");
-
+            await axios.delete(`${API_URL}/items/delete/item/${deleting._id}`, authHeaders());
+            toast.success("Item deleted");
+            setDeleting(null);
+            await loadAllData();
+        } catch (err) {
+            toast.error(err.response?.data?.message || "Delete failed");
+        } finally {
+            setBusy(false);
         }
     };
 
-    const filteredItems = items.filter((item) => {
-
-        const name = item.name ? item.name.toLowerCase() : "";
-        const category = item.category ? item.category.toLowerCase() : "";
-        const query = search.toLowerCase();
-
-        return name.includes(query) || category.includes(query);
-
-    });
+    const field = (name, label, props = {}) => (
+        <div className="ac-field">
+            <label htmlFor={`item-${name}`}>{label}</label>
+            <input id={`item-${name}`} name={name} className="ac-input" value={form[name]} onChange={set} {...props} />
+            {errors[name] && <small className="ac-error">{errors[name]}</small>}
+        </div>
+    );
 
     return (
         <div className="item-page">
-
-            <div className="item-header">
-
-                <h2>Items List</h2>
-
-                <div className="item-actions">
-
-                    <input
-                        type="text"
-                        placeholder="Search by item name, category..."
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                    />
-
-                    <button className="create-btn" onClick={() => setShowAddPopup(true)}>
-                        + Create Item
-                    </button>
-
+            <div className="ac-page-head">
+                <div>
+                    <h1>Items</h1>
+                    <p>Products and services you can add to invoices in one click.</p>
                 </div>
-
+                <div className="ac-actions">
+                    <button className="ac-btn ac-btn-primary" onClick={openNew}><i className="fa-solid fa-plus" /> Add item</button>
+                </div>
             </div>
 
-            <div className="item-table-wrapper">
-
-                <table className="item-table">
-
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Item Type</th>
-                            <th>Quantity</th>
-                            <th>Unit</th>
-                            <th>HSN Code</th>
-                            <th>Category</th>
-                            <th>MRP</th>
-                            <th>GST Rate</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        {filteredItems.length > 0 ? (
-
-                            filteredItems.map((item) => (
-
-                                <tr key={item._id}>
-
-                                    <td>{item.name || "-"}</td>
-                                    <td>{item.category || "-"}</td>
-                                    <td>{item.quantity || "-"}</td>
-                                    <td>{item.unit || "-"}</td>
-                                    <td>{item.hsnCode || "-"}</td>
-                                    <td>{item.category || "-"}</td>
-                                    <td>₹{item.price || "0"}</td>
-                                    <td>{item.gstRate || "0"}%</td>
-
-                                    <td className="action-btns">
-
-                                        <button
-                                            className="update-btn"
-                                            onClick={() => updateItem(item._id)}
-                                        >
-                                            Update
-                                        </button>
-
-                                        <button
-                                            className="delete-btn"
-                                            onClick={() => deleteItem(item._id)}
-                                        >
-                                            Delete
-                                        </button>
-
-                                    </td>
-
-                                </tr>
-
-                            ))) : animation ? (
-                                <tr>
-                                    <td colSpan="9">
-                                        <div className="loding-animation">
-                                            <div className="load"></div>
-                                        </div>
-                                    </td>
-                                </tr>
-                            ) : null}
-
-                    </tbody>
-
-                </table>
-
+            <div className="it-stats">
+                <div className="ac-card"><span>Total items</span><b>{stats.total}</b></div>
+                <div className="ac-card"><span>Stock value</span><b>{formatINR(stats.value)}</b></div>
+                <div className="ac-card"><span>Low stock (≤ 5)</span><b className={stats.low ? "warn" : ""}>{stats.low}</b></div>
             </div>
 
-            {/* DELETE CONFIRM MODAL */}
-
-            {showConfirm && (
-
-                <div className="confirm-overlay">
-
-                    <div className="confirm-box">
-
-                        <h3>Delete Item</h3>
-
-                        <p>Are you sure you want to delete this item?</p>
-
-                        <div className="confirm-buttons">
-
-                            <button
-                                className="yes-btn"
-                                onClick={confirmDeleteItem}
-                            >
-                                Yes Delete
-                            </button>
-
-                            <button
-                                className="no-btn"
-                                onClick={() => setShowConfirm(false)}
-                            >
-                                Cancel
-                            </button>
-
-                        </div>
-
+            <div className="ac-card it-panel">
+                <div className="it-filters">
+                    <div className="ac-search">
+                        <i className="fa-solid fa-magnifying-glass" />
+                        <input className="ac-input" placeholder="Search by name, category or HSN" value={search} onChange={(e) => setSearch(e.target.value)} />
                     </div>
-
+                    <select className="ac-select it-cat" value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category">
+                        <option value="all">All categories</option>
+                        {categories.map((c) => <option key={c}>{c}</option>)}
+                    </select>
                 </div>
 
-            )}
-            {showAddPopup && (
-                <div className="confirm-overlay">
-                    <div className="confirm-box add-popup">
-
-                        <h3>Add Item</h3>
-
-                        <div className="form-grid">
-
-                            <input name="name" placeholder="Item Name" value={formData.name} onChange={handleChange} />
-
-                            <input name="hsnCode" placeholder="HSN Code" value={formData.hsnCode} onChange={handleChange} />
-
-                            <input name="gstRate" placeholder="GST Rate (%)" value={formData.gstRate} onChange={handleChange} />
-
-                            <input name="quantity" placeholder="Quantity" value={formData.quantity} onChange={handleChange} />
-
-                            <input name="unit" placeholder="Unit (kg, pcs...)" value={formData.unit} onChange={handleChange} />
-
-                            <input name="category" placeholder="Category" value={formData.category} onChange={handleChange} />
-
-                            <input name="price" placeholder="Price" value={formData.price} onChange={handleChange} />
-
-                            <input name="discount" placeholder="Discount" value={formData.discount} onChange={handleChange} />
-
-                        </div>
-
-                        <div className="confirm-buttons">
-
-                            <button className="yes-btn" onClick={addItem}>
-                                Add Item
-                            </button>
-
-                            <button
-                                className="no-btn"
-                                onClick={() => setShowAddPopup(false)}
-                            >
-                                Cancel
-                            </button>
-
-                        </div>
-
-                    </div>
+                <div className="ac-table-wrap">
+                    <table className="ac-table stack">
+                        <thead>
+                            <tr>
+                                <th>Item</th><th>HSN / SAC</th><th>Category</th>
+                                <th className="num">Price</th><th className="num">GST</th><th className="num">Stock</th><th />
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {shown.length === 0 ? (
+                                <tr><td colSpan="7">
+                                    <div className="ac-empty">
+                                        <i className="fa-solid fa-box-open" />
+                                        <strong>{items.length ? "No items match your search" : "No items yet"}</strong>
+                                        <p>{items.length ? "Try a different keyword." : "Add products or services to speed up invoicing."}</p>
+                                    </div>
+                                </td></tr>
+                            ) : shown.map((item) => {
+                                const low = item.quantity !== undefined && item.quantity !== null && item.quantity !== "" && Number(item.quantity) <= 5;
+                                return (
+                                    <tr key={item._id}>
+                                        <td data-label="Item" className="strong">{item.name}<span className="sub">per {item.unit || "unit"}</span></td>
+                                        <td data-label="HSN / SAC">{item.hsnCode || "—"}</td>
+                                        <td data-label="Category">{item.category ? <span className="ac-badge ac-badge-blue">{item.category}</span> : "—"}</td>
+                                        <td data-label="Price" className="num strong">{formatINR(item.price)}</td>
+                                        <td data-label="GST" className="num">{item.gstRate ?? 0}%</td>
+                                        <td data-label="Stock" className="num">
+                                            {item.quantity === undefined || item.quantity === null || item.quantity === "" ? "—" : (
+                                                <span className={`ac-badge ${low ? "ac-badge-amber" : "ac-badge-green"}`}>{item.quantity}</span>
+                                            )}
+                                        </td>
+                                        <td className="act">
+                                            <div className="ac-row-actions">
+                                                <button className="ac-icon-btn" title="Edit" onClick={() => openEdit(item)}><i className="fa-solid fa-pen" /></button>
+                                                <button className="ac-icon-btn danger" title="Delete" onClick={() => setDeleting(item)}><i className="fa-solid fa-trash" /></button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
                 </div>
-            )}
+            </div>
 
+            {/* add / edit */}
+            <Modal
+                open={editingId !== null}
+                onClose={() => !busy && setEditingId(null)}
+                title={editingId === "new" ? "Add item" : "Edit item"}
+                width={620}
+                footer={
+                    <>
+                        <button className="ac-btn ac-btn-ghost" onClick={() => setEditingId(null)} disabled={busy}>Cancel</button>
+                        <button className="ac-btn ac-btn-primary" onClick={save} disabled={busy}>{busy ? "Saving…" : editingId === "new" ? "Add item" : "Save changes"}</button>
+                    </>
+                }
+            >
+                <div className="ac-form-grid">
+                    <div className="span-2">{field("name", "Item name *", { placeholder: "e.g. Website design", autoFocus: true })}</div>
+                    {field("hsnCode", "HSN / SAC code", { placeholder: "e.g. 998314", inputMode: "numeric" })}
+                    <div className="ac-field">
+                        <label htmlFor="item-gstRate">GST rate</label>
+                        <select id="item-gstRate" name="gstRate" className="ac-select" value={form.gstRate} onChange={set}>
+                            {GST_SLABS.map((r) => <option key={r} value={r}>{r}%</option>)}
+                        </select>
+                    </div>
+                    {field("price", "Price (₹) *", { type: "number", min: "0", step: "0.01", placeholder: "0.00" })}
+                    <div className="ac-field">
+                        <label htmlFor="item-unit">Unit</label>
+                        <select id="item-unit" name="unit" className="ac-select" value={form.unit} onChange={set}>
+                            {UNITS.map((u) => <option key={u}>{u}</option>)}
+                        </select>
+                    </div>
+                    {field("quantity", "Stock quantity", { type: "number", min: "0", placeholder: "Optional" })}
+                    {field("discount", "Default discount (₹)", { type: "number", min: "0", placeholder: "Optional" })}
+                    <div className="span-2">{field("category", "Category", { placeholder: "e.g. Services", list: "item-categories" })}</div>
+                    <datalist id="item-categories">{categories.map((c) => <option key={c} value={c} />)}</datalist>
+                </div>
+            </Modal>
+
+            {/* delete */}
+            <Modal
+                open={!!deleting}
+                onClose={() => !busy && setDeleting(null)}
+                title="Delete this item?"
+                width={440}
+                footer={
+                    <>
+                        <button className="ac-btn ac-btn-ghost" onClick={() => setDeleting(null)} disabled={busy}>Keep item</button>
+                        <button className="ac-btn ac-btn-danger" onClick={confirmDelete} disabled={busy}>{busy ? "Deleting…" : "Delete"}</button>
+                    </>
+                }
+            >
+                <p style={{ lineHeight: 1.65, color: "#4b5675" }}>
+                    <b>{deleting?.name}</b> will be removed from your catalogue. Existing invoices that used it are not affected.
+                </p>
+            </Modal>
         </div>
     );
 };

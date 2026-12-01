@@ -1,0 +1,26 @@
+/* ============ EXPENSES ============ */
+.ex { width: 100%; }
+.ex-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+.ex-stats .ac-card { display: grid; gap: 4px; }
+.ex-stats span { font-size: 13px; font-weight: 600; color: var(--ac-muted); }
+.ex-stats b { font-size: clamp(18px, 2vw, 24px); font-variant-numeric: tabular-nums; }
+.ex-cats { margin-bottom: 18px; }
+.ex-cats ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 28px; }
+.ex-cats li { display: grid; gap: 6px; }
+.ex-cats li > div:first-child { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.ex-cats span { color: var(--ac-text); font-variant-numeric: tabular-nums; }
+.ex-bar { height: 7px; background: #eef1f8; border-radius: 99px; overflow: hidden; }
+.ex-bar i { display: block; height: 100%; background: linear-gradient(90deg, #f5a623, #e5484d); border-radius: 99px; }
+.ex-panel { display: grid; gap: 16px; }
+.ex-filters { display: flex; gap: 12px; flex-wrap: wrap; }
+.ex-filters .ac-search { flex: 1 1 240px; }
+.ex-filters .ac-select { width: auto; min-width: 160px; }
+.ex-preview { padding: 10px 14px; background: #f6f8fd; border-radius: 10px; font-size: 14px; color: var(--ac-text); }
+
+@media (max-width: 820px) {
+  .ex-cats ul { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .ex-stats, .ex-cats ul { grid-template-columns: 1fr; }
+  .ex-filters .ac-select { flex: 1; }
+}

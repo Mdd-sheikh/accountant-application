@@ -1,743 +1,381 @@
-
-import React, { useEffect, useState, useContext } from "react";
-import "./Personal_account.css";
-import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
-import { Context } from "../../context/Context";
+import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import axios from "axios";
-import Company from "../company/Company";
-import { assests } from "../../assets/assests";
+import { toast } from "react-toastify";
+import "./Personal_account.css";
+import { Context } from "../../context/Context";
+import Modal from "../components/Modal";
+import useRole from "../../utils/useRole";
+import { apiError, authHeaders, formatDate } from "../../utils/format";
+
+const SIGN_FONTS = ["Clicker Script", "Bree Serif", "Jost", "Quicksand"];
+const ROLE_INFO = {
+  owner: "Full control, including billing and the team.",
+  admin: "Everything except changing the owner. Can manage the team.",
+  staff: "Can create and edit records, but not delete anything.",
+  viewer: "Can look at everything but cannot change anything.",
+};
+
+// draw a typed signature on a canvas so it can be uploaded as a real image
+const renderSignature = async (text, font) => {
+  const size = 90;
+  try { await document.fonts.load(`${size}px "${font}"`); } catch { /* fall back to the default font */ }
+  const canvas = document.createElement("canvas");
+  canvas.width = 720; canvas.height = 220;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#111936";
+  ctx.font = `${size}px "${font}", cursive`;
+  ctx.textBaseline = "middle";
+  let px = size;
+  while (ctx.measureText(text).width > 680 && px > 28) { px -= 4; ctx.font = `${px}px "${font}", cursive`; }
+  ctx.fillText(text, 20, 110);
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+};
+
+const TABS = [
+  { key: "profile", label: "Profile", icon: "fa-user" },
+  { key: "signature", label: "Signatures", icon: "fa-signature" },
+  { key: "team", label: "Team", icon: "fa-users", managerOnly: true },
+  { key: "security", label: "Security", icon: "fa-shield-halved" },
+];
 
 const Personal_account = () => {
-  const { UserCustomerData } = useContext(Context);
-
-  const [showEdit, setShowEdit] = useState(false);
-  const [image, setImage] = useState(null);
-  
-  // for signature file
-  const [signature, setSignature] = useState("");
-  const [signatureFile, setSignatureFile] = useState(null);
-
-  // all fetch data
-  const {userinformation, setUserinformation} = useContext(Context);
-  const {GetSignature, setGetSignature} = useContext(Context);
-  const {companyList, setCompanyList} = useContext(Context);
-  
-
-
-  // data send to backend 
-  const { companyMainData,
-    setcompnayMainData,
-    signatureMainData,
-    setsignatureMainData,loadAllData } = useContext(Context)
-
-
-  // user or for profile 
-
-  const [profileImage, setprofileImage] = useState(null)
-
-
-
-  const handleProfile = (e) => {
-    const file = e.target.files[0]
-    setCompanyProfile(file)
-    setImage(URL.createObjectURL(file))
-  }
-  const { API_URL } = useContext(Context);
-  const navigate = useNavigate();
-
-  // NEW STATES FOR USER SETTINGS
-  const [activeTab, setActiveTab] = useState("profile");
-  const [showSignatureForm, setShowSignatureForm] = useState(false);
-  // for password fields
-  const [passwordData, setPasswordData] = useState({
-    newPassword: "",
-    confirmPassword: ""
-  });
-  // for password visibility toggle
-  const [showPassword, setShowPassword] = useState(false);
-
-  // show signature preview--------------------------------------------------------------
-  const showsignature = (e) => {
-    const file = e.target.files[0];
-    setSignatureFile(file);
-    setSignature(URL.createObjectURL(file));
-  }
-  const [signatureData, setSignatureData] = useState({
-    signatureName: "",
-    font: "",
-    fontSize: ""
-  });
-
-
-
-  const [showCancelPopup, setShowCancelPopup] = useState(false);
-
-  //-----------------------------------------------------------------------------------------
-  // get user info on component mount
-  const GetUserInfo = async () => {
-    const token = localStorage.getItem("token");
-    if (!token) return;
-
-    try {
-      const response = await axios.get(`${API_URL}/user/profile`, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-
-      setUserinformation(response.data.data);
-
-    } catch (error) {
-      console.error("Error fetching user info:", error);
-    }
-  };
-
-  //------------------------------------------------------------------------------------------------------------
-
-  // post signature data to backend
-  const postSignature = async () => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      toast.error("Please login again");
-      return;
-    }
-
-    try {
-      let response;
-
-      const isImageSignature = !!signatureFile;
-
-      // CASE 1: Text Signature
-      if (!isImageSignature) {
-        response = await axios.post(
-          `${API_URL}/customer/signature`,
-          signatureData,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json"
-            }
-          }
-        );
-      }
-
-      // CASE 2: Image Signature
-      else {
-        const formData = new FormData();
-
-        formData.append("signatureImage", signatureFile);
-        formData.append("signatureName", signatureData.signatureName || "");
-        formData.append("font", signatureData.font || "");
-        formData.append("fontSize", signatureData.fontSize || "");
-
-        response = await axios.post(
-          `${API_URL}/customer/signature`,
-          formData,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "multipart/form-data"
-            }
-          }
-        );
-      }
-
-      // RESET STATE
-      setSignatureData({
-        signatureName: "",
-        font: "",
-        fontSize: ""
-      });
-
-      setSignatureFile(null);
-      setSignature("");
-
-      loadAllData && loadAllData(); // ✅ refresh data
-      toast.success("Signature added successfully");
-      setShowSignatureForm(false);
-
-      return response.data;
-
-    } catch (error) {
-      console.log("FULL ERROR:", error);
-      console.log("RESPONSE ERROR:", error?.response?.data);
-
-      toast.error(error?.response?.data?.message || "Something went wrong");
-    }
-  };
-
-
-
-
-
-
-
-
-  //------------------------------------------------------------------------------------------------------------------------------
-  // get signatures from backend (for display in table)
-  
-
-
-  // delete signature--------------------------------------------------------------------
-  const deleteSignature = async (signatureId) => {
-    const token = localStorage.getItem("token");
-    if (!token) return;
-    const confirmDelete = window.confirm("Are you sure you want to delete this signature?");
-    if (!confirmDelete) return;
-
-    try {
-      await axios.delete(`${API_URL}/customer/signature/delete/${signatureId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-      loadAllData && loadAllData(); // ✅ refresh data
-      toast.success("Signature deleted successfully");
-    } catch (error) {
-      console.error("Error deleting signature:", error);
-      toast.error(error?.response?.data?.message || "Failed to delete signature");
-    }
-  };
-
-
-  //--------------------------------------------- get company detail
-  
-  const [showCreateCompany, setShowCreateCompany] = useState(false);
-
-
-  const fetchCompanyData = async () => {
-    const token = localStorage.getItem("token");
-
-    try {
-      const response = await axios.get(`${API_URL}/company/get`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      const data = response.data.companydata;
-
-      console.log("Company Data:", data);
-
-      // ✅ THIS LINE IS MISSING
-      setCompanyList(data);
-
-    } catch (error) {
-      console.log("Error fetching company:", error);
-    }
-  };
-
-
-  // -------------------------------upload profile picture in company logo----
-  const [companyProfile, setCompanyProfile] = useState(null)
-  console.log(companyProfile);
-
-  const updateCompany = async () => {
-    const token = localStorage.getItem("token")
-    try {
-      const formData = new FormData();
-      formData.append("companyProfile", companyProfile);
-
-      const response = await axios.put(`${API_URL}/company/update`, formData, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "multipart/form-data",
-        },
-      });
-      toast.success(response?.data.message || "failed to update")
-    } catch (error) {
-      toast.error(error.response?.data.error)
-    }
-  }
-
-  useEffect(() => {
-    if (companyProfile) {
-      updateCompany();
-    }
-  }, [companyProfile]); // ✅ dependency added
-
-  // ✅ load data once
-  useEffect(() => {
-    
-    GetUserInfo();
-  }, []);
-
-
-
-
-  //------------------------------------------ updates profile pichture or user like ,name,email,password -----------------------------  
-
-  // Logout handler
-  const Logout_handler = () => {
-    toast.success("Logout successful");
-
-    setTimeout(() => {
-      localStorage.removeItem("token");
-      navigate("/");
-    }, 1500);
-  };
+  const { API_URL, userinformation, setUserinformation, GetSignature, companyList, loadAllData } = useContext(Context);
+  const { role, isManager, canWrite } = useRole();
+  const [tab, setTab] = useState("profile");
+
+  const visibleTabs = TABS.filter((t) => !t.managerOnly || isManager);
 
   return (
-
-    <div className="profile-page">
-
-      <h1 className="settings-title">User Settings</h1>
-
-      {/* SETTINGS TABS */}
-
-      <div className="settings-tabs">
-
-        <button
-          className={activeTab === "profile" ? "active-tab" : ""}
-          onClick={() => setActiveTab("profile")}
-        >
-          Profile
-        </button>
-
-        <button
-          className={activeTab === "signature" ? "active-tab" : ""}
-          onClick={() => setActiveTab("signature")}
-        >
-          Signatures
-        </button>
-
-        <button
-          className={activeTab === "company" ? "active-tab" : ""}
-          onClick={() => setActiveTab("company")}
-        >
-          Company
-        </button>
-
+    <div className="profile-page st">
+      <div className="ac-page-head">
+        <div>
+          <h1>Settings</h1>
+          <p>Your profile, signatures, team and security.</p>
+        </div>
       </div>
 
-
-      {/* PROFILE SECTION */}
-
-      {activeTab === "profile" && (
-
-        <div className="profile-card">
-
-          <div className="avatar-container">
-
-            <label htmlFor="image" className="avatar-click">
-
-              {companyList[0]?.companyProfile ? (
-                <img
-                  src={companyList[0].companyProfile}
-                  alt="profile"
-                  className="profile-image"
-                />
-              ) : (
-                <div className="profile-avatar">
-                  {userinformation?.name?.charAt(0)?.toUpperCase()}
-                </div>
-              )}
-
-            </label>
-
-            <input
-              type="file"
-              id="image"
-              accept="image/*"
-              hidden
-              onChange={handleProfile}
-            />
-
-          </div>
-
-          <div className="profile-details">
-
-            <div className="profile-row">
-              <span>Name</span>
-              <p>{userinformation?.name}</p>
-            </div>
-
-            <div className="profile-row">
-              <span>Email</span>
-              <p>{userinformation?.email}</p>
-            </div>
-
-            <div className="profile-row">
-              <span>Mobile</span>
-              <p>
-                {UserCustomerData.length > 0
-                  ? UserCustomerData.slice(0, 1)[0].phone
-                  : "Enter Mobile No."}
-              </p>
-            </div>
-
-          </div>
-
-          <div className="profile-actions">
-
-            <button
-              className="edit-btn"
-              onClick={() => setShowEdit(true)}
-            >
-              Edit Profile
+      <div className="st-layout">
+        <nav className="st-nav" aria-label="Settings sections">
+          {visibleTabs.map((t) => (
+            <button key={t.key} className={tab === t.key ? "active" : ""} onClick={() => setTab(t.key)}>
+              <i className={`fa-solid ${t.icon}`} /> <span>{t.label}</span>
             </button>
+          ))}
+          <Link to="/503/company"><i className="fa-solid fa-building" /> <span>Company profile</span></Link>
+        </nav>
 
-            <button
-              className="logout-btn"
-              onClick={Logout_handler}
-            >
-              Logout
-            </button>
-
-          </div>
-
+        <div className="st-body">
+          {tab === "profile" && <ProfileTab API_URL={API_URL} user={userinformation} setUser={setUserinformation} role={role} company={companyList?.[0]} canWrite={canWrite} />}
+          {tab === "signature" && <SignatureTab API_URL={API_URL} list={GetSignature} reload={loadAllData} canWrite={canWrite} />}
+          {tab === "team" && isManager && <TeamTab API_URL={API_URL} myRole={role} />}
+          {tab === "security" && <SecurityTab API_URL={API_URL} />}
         </div>
-      )}
-
-
-      {/* SIGNATURE SECTION */}
-
-      {activeTab === "signature" && (
-
-        <div className="settings-card">
-
-          {!showSignatureForm && (
-
-            <>
-              <button
-                className="add-signature-btn"
-                onClick={() => setShowSignatureForm(true)}
-              >
-                Add Signature
-              </button>
-              <div class="signature-container">
-
-                <table class="signature-table">
-                  <thead>
-                    <tr>
-                      <th>S.No</th>
-                      <th>Signature Name</th>
-                      <th>Signature Image</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  { /* =========================================================
-                  SIGNATURE SELECT
-========================================================= */}
-                  <tbody>
-                    {GetSignature.length > 0 ? (
-                      GetSignature.map((sig, index) => (
-                        <tr
-                          key={sig._id}
-                          onClick={() => setsignatureMainData(sig)}
-                          style={{
-                            cursor: "pointer",
-                            border:
-                              signatureMainData?._id === sig._id
-                                ? "2px solid green"
-                                : "1px solid #ddd",
-                            background:
-                              signatureMainData?._id === sig._id
-                                ? "#f0fff0"
-                                : "white"
-                          }}
-                        >
-                          <td>{index + 1}</td>
-
-                          <td>
-                            {sig.signatureName || "N/A"}
-
-                            {signatureMainData?._id === sig._id && (
-                              <small
-                                style={{
-                                  color: "green",
-                                  marginLeft: "8px",
-                                  fontWeight: "600"
-                                }}
-                              >
-                                Selected
-                              </small>
-                            )}
-                          </td>
-
-                          <td>
-                            {sig.signatureImage ? (
-                              <img
-                                src={sig.signatureImage}
-                                alt="signature"
-                                className="signature-image"
-                              />
-                            ) : (
-                              <span
-                                style={{
-                                  fontFamily: sig.font,
-                                  fontSize: sig.fontSize
-                                }}
-                              >
-                                {sig.signatureName}
-                              </span>
-                            )}
-                          </td>
-
-                          <td>
-                            <button
-                              className="icon-btn"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                deleteSignature(sig._id)
-                              }}
-                            >
-                              <i className="fa-solid fa-trash"></i>
-                            </button>
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td colSpan="4">No signatures found</td>
-                      </tr>
-                    )}
-                  </tbody>
-
-                </table>
-
-                <div class="bottom-section">
-
-                  <div class="left-side">
-                    <span>Showing</span>
-
-                    <select>
-                      <option>10</option>
-                      <option>25</option>
-                      <option>50</option>
-                    </select>
-
-                    <span>records of records</span>
-                  </div>
-
-                  <div class="right-side">
-                    <button class="page-btn">Previous</button>
-                    <button class="page-btn active">1</button>
-                    <button class="page-btn">Next</button>
-                  </div>
-
-                </div>
-
-              </div>
-            </>
-
-
-
-
-          )}
-
-
-
-
-
-          {/**-------------------------------------Display signature of user */}
-          {showSignatureForm && (
-
-            <div className="signature-form">
-              <label htmlFor="image">Upload Signature</label>
-              <input type="file" name="file" id="image" hidden onChange={showsignature} />
-
-              <input
-                type="text"
-                placeholder="Signature Name"
-                required
-                value={signatureData.signatureName}
-                onChange={(e) =>
-                  setSignatureData({
-                    ...signatureData,
-                    signatureName: e.target.value
-                  })
-                }
-              />
-
-
-              {!signature ? <select
-                onChange={(e) =>
-                  setSignatureData({
-                    ...signatureData,
-                    font: e.target.value
-                  })
-                }
-              >
-                <option >select</option>
-                <option>Carette</option>
-                <option>Poppins</option>
-                <option>Pacifico</option>
-              </select> : ""}
-
-              {!signature ? <select
-                onChange={(e) =>
-                  setSignatureData({
-                    ...signatureData,
-                    fontSize: e.target.value
-                  })
-                }
-              >
-                <option>select</option>
-                <option >5px</option>
-                <option>10px</option>
-                <option>20px</option>
-                <option>25px</option>
-              </select> : ""}
-
-              <div
-                className="signature-preview"
-                style={{
-                  fontFamily: signatureData.font,
-                  fontSize: signatureData.fontSize
-                }}
-              >
-                {signature ? <img className="signatureImage" src={signature} alt="" /> : signatureData.signatureName}
-              </div>
-
-              <div className="signature-buttons">
-
-                <button
-                  className="cancel-btn"
-                  onClick={() => setShowCancelPopup(true)}
-                >
-                  Cancel
-                </button>
-
-                <button onClick={postSignature} className="save-btn">
-                  Create
-                </button>
-
-              </div>
-
-            </div>
-          )}
-
-        </div>
-      )}
-
-      {/*---------------------------------------- company tab*/}
-
-      {activeTab === "company" && (
-
-        <div className="settings-card">
-
-          <div className="setting-card-one">
-            {!showCreateCompany && (
-              <>
-                <h2>Choose Your Company</h2>
-
-                <div className="company-container">
-
-                  {
-                    companyList.map((comp) => (
-                      <div
-                        key={comp._id}
-                        className="company-card"
-                        onClick={() => setcompnayMainData(comp)}
-                        style={{
-                          cursor: "pointer",
-                          border:
-                            companyMainData?._id === comp._id
-                              ? "2px solid green"
-                              : "1px solid #ddd",
-                          background:
-                            companyMainData?._id === comp._id
-                              ? "#f0fff0"
-                              : "white"
-                        }}
-                      >
-                        <div className="company-left">
-                          <div className="company-avatar">
-                            {comp.compnayName?.charAt(0)?.toUpperCase()}
-                          </div>
-
-                          <div className="plan">
-                            <h3>
-                              {comp.compnayName}
-
-                              {companyMainData?._id === comp._id && (
-                                <small
-                                  style={{
-                                    color: "green",
-                                    marginLeft: "8px"
-                                  }}
-                                >
-                                  Selected
-                                </small>
-                              )}
-                            </h3>
-
-                            <p>Plan : Free</p>
-                          </div>
-                        </div>
-
-                        <div className="company-arrow">➤</div>
-                      </div>
-                    ))
-                  }
-
-                </div>
-
-                <div className="divider">
-                  <span>Or</span>
-                </div>
-
-                <button
-                  className="create-company-btn"
-                  onClick={() => setShowCreateCompany(true)}
-                >
-                  Create New Company
-                </button>
-              </>
-            )}
-
-            {/* 👉 SHOW COMPANY COMPONENT */}
-            {showCreateCompany && (
-              <Company setShowCreateCompany={setShowCreateCompany} getcompany={fetchCompanyData} />
-            )}
-          </div>
-
-
-        </div>
-      )}
-
-
-
-
-      {/* CANCEL POPUP */}
-
-      {showCancelPopup && (
-
-        <div className="custom-popup">
-
-          <div className="popup-box">
-
-            <p>Are you sure you want to cancel?</p>
-
-            <div className="popup-buttons">
-
-              <button
-                onClick={() => {
-                  setShowCancelPopup(false);
-                  setShowSignatureForm(false);
-                }}
-              >
-                Yes
-              </button>
-
-              <button
-                onClick={() => setShowCancelPopup(false)}
-              >
-                No
-              </button>
-
-            </div>
-
-          </div>
-
-        </div>
-      )}
-
+      </div>
     </div>
   );
 };
 
-export default Personal_account;
+/* ---------------------------------------------------------------- profile */
+const ProfileTab = ({ API_URL, user, setUser, role, company }) => {
+  const [name, setName] = useState(user?.name || "");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => setName(user?.name || ""), [user?.name]);
 
+  const save = async () => {
+    setBusy(true);
+    try {
+      const { data } = await axios.put(`${API_URL}/user/profile`, { name }, authHeaders());
+      setUser({ ...user, name: data.data.name });
+      toast.success("Profile updated");
+    } catch (err) { toast.error(apiError(err)); } finally { setBusy(false); }
+  };
+
+  return (
+    <section className="ac-card st-card">
+      <div className="st-profile-head">
+        <span className="ac-avatar st-avatar">{(user?.name || "?").charAt(0).toUpperCase()}</span>
+        <div>
+          <h2>{user?.name}</h2>
+          <p>{user?.email}</p>
+          <span className="ac-badge ac-badge-blue">{role}</span>
+          {user?.workspace && <span className="st-ws"> · works in {user.workspace}'s books</span>}
+        </div>
+      </div>
+      <p className="st-roleinfo">{ROLE_INFO[role]}</p>
+
+      <div className="ac-form-grid">
+        <div className="ac-field"><label htmlFor="st-name">Your name</label><input id="st-name" className="ac-input" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></div>
+        <div className="ac-field"><label htmlFor="st-email">Email</label><input id="st-email" className="ac-input" value={user?.email || ""} readOnly /></div>
+        <div className="ac-field"><label>Member since</label><input className="ac-input" value={formatDate(user?.createdAt)} readOnly /></div>
+        <div className="ac-field"><label>Company</label><input className="ac-input" value={company?.compnayName || "Not set up yet"} readOnly /></div>
+      </div>
+      <div className="st-actions"><button className="ac-btn ac-btn-primary" onClick={save} disabled={busy || !name.trim() || name === user?.name}>{busy ? "Saving…" : "Save changes"}</button></div>
+    </section>
+  );
+};
+
+/* ------------------------------------------------------------- signatures */
+const SignatureTab = ({ API_URL, list, reload, canWrite }) => {
+  const [mode, setMode] = useState("type");
+  const [text, setText] = useState("");
+  const [font, setFont] = useState(SIGN_FONTS[0]);
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState("");
+  const [label, setLabel] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(null);
+  const fileRef = useRef(null);
+
+  const pick = (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    if (!/^image\/(png|jpe?g|webp)$/.test(f.type)) return toast.error("Use a PNG, JPG or WEBP image");
+    if (f.size > 2 * 1024 * 1024) return toast.error("Image must be under 2 MB");
+    setFile(f); setPreview(URL.createObjectURL(f));
+  };
+
+  const add = async () => {
+    if (mode === "type" && !text.trim()) return toast.error("Type your name to create a signature");
+    if (mode === "upload" && !file) return toast.error("Choose an image first");
+    setBusy(true);
+    try {
+      const body = new FormData();
+      const blob = mode === "type" ? await renderSignature(text.trim(), font) : file;
+      body.append("signatureImage", blob, mode === "type" ? "signature.png" : file.name);
+      body.append("signatureName", label.trim() || (mode === "type" ? text.trim() : "Signature"));
+      body.append("font", mode === "type" ? font : "");
+      await axios.post(`${API_URL}/customer/signature`, body, authHeaders());
+      toast.success("Signature saved");
+      setText(""); setFile(null); setPreview(""); setLabel("");
+      await reload();
+    } catch (err) { toast.error(apiError(err, "Could not save the signature")); } finally { setBusy(false); }
+  };
+
+  const confirmDelete = async () => {
+    setBusy(true);
+    try {
+      await axios.delete(`${API_URL}/customer/signature/delete/${deleting._id}`, authHeaders());
+      toast.success("Signature deleted"); setDeleting(null); await reload();
+    } catch (err) { toast.error(apiError(err)); } finally { setBusy(false); }
+  };
+
+  return (
+    <>
+      <section className="ac-card st-card">
+        <h2>Your signatures</h2>
+        <p className="st-sub">The one you pick when creating an invoice is printed above "Authorized Signatory".</p>
+        {list.length === 0 ? (
+          <div className="ac-empty" style={{ padding: "24px 0" }}><i className="fa-solid fa-signature" /><strong>No signatures yet</strong><p>Add one below.</p></div>
+        ) : (
+          <div className="st-sigs">
+            {list.map((s) => (
+              <figure key={s._id}>
+                {s.signatureImage ? <img src={s.signatureImage} alt={s.signatureName || "Signature"} /> : <span className="st-noimg">No image</span>}
+                <figcaption>{s.signatureName || "Signature"}</figcaption>
+                {canWrite && <button className="ac-icon-btn danger" title="Delete" onClick={() => setDeleting(s)}><i className="fa-solid fa-trash" /></button>}
+              </figure>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {canWrite && (
+        <section className="ac-card st-card">
+          <h2>Add a signature</h2>
+          <div className="ac-tabs" style={{ margin: "12px 0 16px" }}>
+            <button className={`ac-tab ${mode === "type" ? "active" : ""}`} onClick={() => setMode("type")}>Type it</button>
+            <button className={`ac-tab ${mode === "upload" ? "active" : ""}`} onClick={() => setMode("upload")}>Upload image</button>
+          </div>
+
+          {mode === "type" ? (
+            <>
+              <div className="ac-form-grid">
+                <div className="ac-field"><label htmlFor="sg-text">Your name</label><input id="sg-text" className="ac-input" value={text} maxLength={40} onChange={(e) => setText(e.target.value)} placeholder="e.g. Anil Shah" /></div>
+                <div className="ac-field"><label htmlFor="sg-font">Style</label><select id="sg-font" className="ac-select" value={font} onChange={(e) => setFont(e.target.value)}>{SIGN_FONTS.map((f) => <option key={f}>{f}</option>)}</select></div>
+              </div>
+              <div className="st-sig-preview" style={{ fontFamily: `"${font}", cursive` }}>{text || "Your signature"}</div>
+            </>
+          ) : (
+            <div className="st-upload">
+              <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={pick} />
+              <button className="ac-btn ac-btn-ghost" onClick={() => fileRef.current?.click()}><i className="fa-solid fa-upload" /> Choose image</button>
+              {preview && <img src={preview} alt="Signature preview" />}
+              <small>Best on a white or transparent background · PNG, JPG or WEBP · max 2 MB</small>
+            </div>
+          )}
+
+          <div className="ac-field" style={{ marginTop: 14 }}><label htmlFor="sg-label">Label (optional)</label><input id="sg-label" className="ac-input" value={label} maxLength={40} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Director" /></div>
+          <div className="st-actions"><button className="ac-btn ac-btn-primary" onClick={add} disabled={busy}>{busy ? "Saving…" : "Save signature"}</button></div>
+        </section>
+      )}
+
+      <Modal open={!!deleting} onClose={() => !busy && setDeleting(null)} title="Delete this signature?" width={440}
+        footer={<><button className="ac-btn ac-btn-ghost" onClick={() => setDeleting(null)}>Keep it</button><button className="ac-btn ac-btn-danger" onClick={confirmDelete} disabled={busy}>{busy ? "Deleting…" : "Delete"}</button></>}>
+        <p className="inv-hint">Invoices you already issued keep their copy of this signature.</p>
+      </Modal>
+    </>
+  );
+};
+
+/* ------------------------------------------------------------------- team */
+const TeamTab = ({ API_URL, myRole }) => {
+  const [members, setMembers] = useState([]);
+  const [owner, setOwner] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [form, setForm] = useState(null);       // null | { id?, name, email, password, role }
+  const [removing, setRemoving] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true); setError("");
+    try {
+      const { data } = await axios.get(`${API_URL}/team/list`, authHeaders());
+      setMembers(data.members); setOwner(data.owner);
+    } catch (err) { setError(apiError(err, "Could not load your team")); } finally { setLoading(false); }
+  }, [API_URL]);
+  useEffect(() => { load(); }, [load]);
+
+  const save = async () => {
+    if (!form.id && (!form.name.trim() || !form.email.trim())) return toast.error("Enter a name and email");
+    if (form.password && form.password.length < 10) return toast.error("The password must be at least 10 characters");
+    if (!form.id && !form.password) return toast.error("Set a password of at least 10 characters");
+    setBusy(true);
+    try {
+      if (form.id) await axios.put(`${API_URL}/team/update/${form.id}`, { role: form.role, name: form.name, password: form.password || undefined }, authHeaders());
+      else await axios.post(`${API_URL}/team/add`, form, authHeaders());
+      toast.success(form.id ? "Team member updated" : "Team member added");
+      setForm(null); load();
+    } catch (err) { toast.error(apiError(err)); } finally { setBusy(false); }
+  };
+
+  const toggleActive = async (m) => {
+    try { await axios.put(`${API_URL}/team/update/${m.id}`, { active: !m.active }, authHeaders()); load(); }
+    catch (err) { toast.error(apiError(err)); }
+  };
+
+  const confirmRemove = async () => {
+    setBusy(true);
+    try { await axios.delete(`${API_URL}/team/remove/${removing.id}`, authHeaders()); toast.success("Team member removed"); setRemoving(null); load(); }
+    catch (err) { toast.error(apiError(err)); } finally { setBusy(false); }
+  };
+
+  const roles = myRole === "owner" ? ["admin", "staff", "viewer"] : ["staff", "viewer"];
+
+  return (
+    <section className="ac-card st-card">
+      <div className="st-head">
+        <div><h2>Team</h2><p className="st-sub">Give accountants and staff their own login to this business's books.</p></div>
+        <button className="ac-btn ac-btn-primary" onClick={() => setForm({ name: "", email: "", password: "", role: "staff" })}><i className="fa-solid fa-user-plus" /> Add member</button>
+      </div>
+
+      <ul className="st-roles">
+        {["admin", "staff", "viewer"].map((r) => <li key={r}><b>{r}</b> — {ROLE_INFO[r]}</li>)}
+      </ul>
+
+      {loading ? <div className="ac-skel" style={{ height: 120 }} /> : error ? (
+        <div className="ac-empty"><i className="fa-solid fa-triangle-exclamation" /><strong>{error}</strong><button className="ac-btn ac-btn-primary" style={{ marginTop: 12 }} onClick={load}>Try again</button></div>
+      ) : (
+        <div className="st-members">
+          {owner && (
+            <div className="st-member">
+              <span className="ac-avatar">{owner.name.charAt(0).toUpperCase()}</span>
+              <div><b>{owner.name}</b><small>{owner.email}</small></div>
+              <span className="ac-badge ac-badge-violet" style={{ background: "#f0eaff", color: "#7c5cff" }}>owner</span>
+            </div>
+          )}
+          {members.length === 0 && <p className="st-sub" style={{ padding: "8px 0" }}>No team members yet.</p>}
+          {members.map((m) => (
+            <div className={`st-member ${m.active ? "" : "off"}`} key={m.id}>
+              <span className="ac-avatar">{m.name.charAt(0).toUpperCase()}</span>
+              <div><b>{m.name}</b><small>{m.email}</small></div>
+              <span className={`ac-badge ${m.role === "admin" ? "ac-badge-blue" : m.role === "staff" ? "ac-badge-green" : "ac-badge-grey"}`}>{m.role}</span>
+              <div className="st-member-actions">
+                {(myRole === "owner" || m.role !== "admin") && (
+                  <>
+                    <button className="ac-icon-btn" title="Edit" onClick={() => setForm({ id: m.id, name: m.name, email: m.email, password: "", role: m.role })}><i className="fa-solid fa-pen" /></button>
+                    <button className="ac-icon-btn" title={m.active ? "Switch access off" : "Switch access on"} onClick={() => toggleActive(m)}><i className={`fa-solid ${m.active ? "fa-toggle-on" : "fa-toggle-off"}`} /></button>
+                    <button className="ac-icon-btn danger" title="Remove" onClick={() => setRemoving(m)}><i className="fa-solid fa-trash" /></button>
+                  </>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <Modal open={!!form} onClose={() => !busy && setForm(null)} title={form?.id ? "Edit team member" : "Add team member"}
+        footer={<><button className="ac-btn ac-btn-ghost" onClick={() => setForm(null)} disabled={busy}>Cancel</button><button className="ac-btn ac-btn-primary" onClick={save} disabled={busy}>{busy ? "Saving…" : "Save"}</button></>}>
+        {form && (
+          <div className="ac-form-grid">
+            <div className="ac-field span-2"><label htmlFor="tm-name">Name</label><input id="tm-name" className="ac-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus /></div>
+            <div className="ac-field span-2"><label htmlFor="tm-email">Email (their login)</label><input id="tm-email" type="email" className="ac-input" value={form.email} readOnly={!!form.id} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
+            <div className="ac-field span-2"><label htmlFor="tm-role">Role</label>
+              <select id="tm-role" className="ac-select" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+                {roles.map((r) => <option key={r} value={r}>{r}</option>)}
+              </select>
+              <small className="de-hint">{ROLE_INFO[form.role]}</small>
+            </div>
+            <div className="ac-field span-2"><label htmlFor="tm-pass">{form.id ? "New password (leave empty to keep)" : "Password (min. 10 characters)"}</label>
+              <input id="tm-pass" type="password" className="ac-input" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+              <small className="de-hint">Share it with them privately — they can change it under Security.</small></div>
+          </div>
+        )}
+      </Modal>
+
+      <Modal open={!!removing} onClose={() => !busy && setRemoving(null)} title="Remove this team member?" width={440}
+        footer={<><button className="ac-btn ac-btn-ghost" onClick={() => setRemoving(null)}>Keep</button><button className="ac-btn ac-btn-danger" onClick={confirmRemove} disabled={busy}>{busy ? "Removing…" : "Remove"}</button></>}>
+        <p className="inv-hint"><b>{removing?.name}</b> will no longer be able to log in. Anything they created stays in your books.</p>
+      </Modal>
+    </section>
+  );
+};
+
+/* --------------------------------------------------------------- security */
+const SecurityTab = ({ API_URL }) => {
+  const [f, setF] = useState({ currentPassword: "", newPassword: "", confirm: "" });
+  const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(false);
+
+  const strength = (() => {
+    const p = f.newPassword;
+    let s = 0;
+    if (p.length >= 10) s++;
+    if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++;
+    if (/\d/.test(p)) s++;
+    if (/[^A-Za-z0-9]/.test(p)) s++;
+    return p ? s : 0;
+  })();
+
+  const save = async () => {
+    if (f.newPassword.length < 10) return toast.error("The new password must be at least 10 characters");
+    if (f.newPassword !== f.confirm) return toast.error("The two new passwords do not match");
+    setBusy(true);
+    try {
+      await axios.put(`${API_URL}/user/password`, { currentPassword: f.currentPassword, newPassword: f.newPassword }, authHeaders());
+      toast.success("Password changed");
+      setF({ currentPassword: "", newPassword: "", confirm: "" });
+    } catch (err) { toast.error(apiError(err)); } finally { setBusy(false); }
+  };
+
+  return (
+    <section className="ac-card st-card">
+      <h2>Change password</h2>
+      <p className="st-sub">Use at least 10 characters. A mix of letters, numbers and symbols is stronger.</p>
+      <div className="ac-form-grid" style={{ maxWidth: 520 }}>
+        <div className="ac-field span-2"><label htmlFor="pw-cur">Current password</label><input id="pw-cur" type={show ? "text" : "password"} autoComplete="current-password" className="ac-input" value={f.currentPassword} onChange={(e) => setF({ ...f, currentPassword: e.target.value })} /></div>
+        <div className="ac-field span-2">
+          <label htmlFor="pw-new">New password</label>
+          <input id="pw-new" type={show ? "text" : "password"} autoComplete="new-password" className="ac-input" value={f.newPassword} onChange={(e) => setF({ ...f, newPassword: e.target.value })} />
+          <div className="st-meter" aria-hidden="true"><i className={`s${strength}`} /></div>
+        </div>
+        <div className="ac-field span-2"><label htmlFor="pw-conf">Confirm new password</label><input id="pw-conf" type={show ? "text" : "password"} autoComplete="new-password" className="ac-input" value={f.confirm} onChange={(e) => setF({ ...f, confirm: e.target.value })} /></div>
+        <label className="de-check span-2"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show passwords</label>
+      </div>
+      <div className="st-actions"><button className="ac-btn ac-btn-primary" onClick={save} disabled={busy || !f.currentPassword || !f.newPassword}>{busy ? "Saving…" : "Update password"}</button></div>
+    </section>
+  );
+};
+
+export default Personal_account;

@@ -1,7 +1,7 @@
 import { useContext } from 'react'
 import './App.css'
 import LoginPopUp from './components/loginPopup/LoginPopUp';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import About from './pages/about/About';
 import Billing from './pages/billing/Billing';
 import Gst_billing from './pages/gst_billing/Gst_billing';
@@ -17,23 +17,33 @@ import Home from './account-pages/home/Home';
 import Personal_account from './account-pages/setting/Personal_account';
 import PrivateRoute from './routes/PrivateRoute';
 import PublicRoute from './routes/PublicRoute';
-import SaleInvoice from './account-pages/Sales/sales-option/sale_invoice/SaleInvoice';
-import PerformaInvoice from './account-pages/Sales/sales-option/performa_invoice/PerformaInvoice';
-import Quotation from './account-pages/Sales/sales-option/quotation/Quotation';
-import DeliveryChallan from './account-pages/Sales/sales-option/delivery_challan/DeliveryChallan';
-import SaleReturn from './account-pages/Sales/sales-option/salesReturn/SaleReturn';
 import Account_navbar from './account-pages/account-navbar/Account_navbar';
 import Customer from './account-pages/customers/Customer';
 import Item from './account-pages/items/Item';
-import CreditNote from './account-pages/Sales/sales-option/creadit_note/CreditNote';
 import Company from './account-pages/company/Company';
+import DocumentEditor from './account-pages/documents/DocumentEditor';
+import DocumentList from './account-pages/documents/DocumentList';
+import { DOCS, DOC_ORDER } from './account-pages/documents/docConfig';
+import Expenses from './account-pages/expenses/Expenses';
+import Receipts from './account-pages/receipts/Receipts';
+import Reports from './account-pages/reports/Reports';
+import SharedDocument from './pages/share/SharedDocument';
+import PurchaseList from './account-pages/purchases/PurchaseList';
+import PurchaseEditor from './account-pages/purchases/PurchaseEditor';
+import Recurring from './account-pages/recurring/Recurring';
+import './account-pages/account-ui.css';
+import Privacy from './pages/legal/Privacy';
+import Terms from './pages/legal/Terms';
+import Contact from './pages/legal/Contact';
+import Guides from './pages/guides/Guides';
+import GuideArticle from './pages/guides/GuideArticle';
 
 
 
 
 
 const App = () => {
-  const { showLoginPopUp, setShowLoginPopUp } = useContext(Context)
+  const { showLoginPopUp, setShowLoginPopUp, collapse } = useContext(Context)
 
 
 
@@ -56,30 +66,55 @@ const App = () => {
           <Route path="/about" element={<About />} />
         </Route>
 
+        {/* Customer-facing share link (no login) */}
+        <Route path="/d/:token" element={<SharedDocument />} />
+
+        {/* Informational pages: always reachable, also when logged in */}
+        <Route path="/privacy-policy" element={<Privacy />} />
+        <Route path="/terms-of-service" element={<Terms />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/guides" element={<Guides />} />
+        <Route path="/guides/:slug" element={<GuideArticle />} />
+
         {/* 🔐 Private Routes */}
         <Route
           path="/503/*"
           element={
             <PrivateRoute>
-              <div className="main-account">
-                <Account_navbar/>
+              <div className={`main-account ${collapse ? "is-collapsed" : ""}`}>
                 <Dashboard />
+                <div className="account-main">
+                <Account_navbar/>
+                <div className="account-content">
                 <Routes>
+                  <Route index element={<Navigate to="home" replace />} />
                   <Route path="invoice" element={<Sale />} />
-                  <Route path='invoice/create' element={<SaleInvoice />} />
-                  <Route path='performainvoice' element={<PerformaInvoice/>} />
                   <Route path="home" element={<Home />} />
                   <Route path="account" element={<Personal_account />} />
-                  <Route path='quotation' element={<Quotation/>}/>
-                  <Route path='/deliverychallan' element={<DeliveryChallan/>}/>
-                  <Route path='salesreturn' element={<SaleReturn/>}/>
                   <Route path='customer' element={<Customer/>}/>
                   <Route path='item' element={<Item/>}/>
-                  <Route path='creditnote' element={<CreditNote/>}/>
                   <Route path='company' element={<Company/>}/>
+                  <Route path='invoice/create' element={<DocumentEditor key="invoice" type="invoice" />} />
+                  {DOC_ORDER.filter((t) => t !== 'invoice').flatMap((t) => {
+                    const base = DOCS[t].listPath.replace('/503/', '')
+                    return [
+                      <Route key={t} path={base} element={<DocumentList key={t} type={t} />} />,
+                      <Route key={`${t}-new`} path={`${base}/create`} element={<DocumentEditor key={`${t}-new`} type={t} />} />,
+                      <Route key={`${t}-edit`} path={`${base}/edit/:id`} element={<DocumentEditor key={`${t}-edit`} type={t} />} />,
+                    ]
+                  })}
+                  <Route path='purchases' element={<PurchaseList/>}/>
+                  <Route path='purchases/create' element={<PurchaseEditor/>}/>
+                  <Route path='recurring' element={<Recurring/>}/>
+                  <Route path='expenses' element={<Expenses/>}/>
+                  <Route path='receipts' element={<Receipts/>}/>
+                  <Route path='reports' element={<Reports/>}/>
+                  <Route path='*' element={<Navigate to="/503/home" replace />} />
 
 
                 </Routes>
+                </div>
+                </div>
               </div>
             </PrivateRoute>
           }

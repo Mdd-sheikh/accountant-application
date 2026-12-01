@@ -1,170 +1,147 @@
-import React, { useContext, useState } from 'react'
-import './Company.css'
-import { assests } from '../../assets/assests'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import axios from 'axios'
-import { Context } from '../../context/Context'
 import { toast } from 'react-toastify'
+import './Company.css'
+import { Context } from '../../context/Context'
+import { authHeaders } from '../../utils/format'
 
-const Company = ({ setShowCreateCompany ,getcompany}) => {
+const GST_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/
 
-  const [isgst, setIsGst] = useState(false)// gst input 
+const EMPTY = {
+  compnayName: '', companyGST: '', companyMobileNo: '', companyEmail: '',
+  companyAddress: '', companyCity: '', companyPincode: '',
+}
 
-  //-----------------------------------vaidate a gst//
-  const validateGSTFormat = (gst) => {
-    const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
-    return gstRegex.test(gst);
-  };
+// Create the business profile once, then edit it (logo included) any time.
+const Company = () => {
+  const { API_URL, companyList, loadAllData } = useContext(Context)
+  const company = companyList?.[0] || null
 
-  //----------------------api url fron context------//
-  const { API_URL } = useContext(Context)
+  const [form, setForm] = useState(EMPTY)
+  const [logo, setLogo] = useState(null)        // newly picked file
+  const [preview, setPreview] = useState('')
+  const [errors, setErrors] = useState({})
+  const [busy, setBusy] = useState(false)
+  const fileRef = useRef(null)
 
-  // for company data to send backend
-  const [companyData, setCompnayData] = useState({
-    compnayName: "",
-    companyGST: "",
-    companyMobileNo: "",
-    companyEmail: "",
-    companyAddress: "",
-    companyPincode: "",
-    companyCity: "",
+  // fill the form from the saved company
+  useEffect(() => {
+    if (!company) return
+    setForm({
+      compnayName: company.compnayName || '',
+      companyGST: company.companyGST || '',
+      companyMobileNo: company.companyMobileNo || '',
+      companyEmail: company.companyEmail || '',
+      companyAddress: company.companyAddress || '',
+      companyCity: company.companyCity || '',
+      companyPincode: company.companyPincode || '',
+    })
+    setPreview(company.companyProfile || '')
+  }, [company])
 
+  const set = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
-  })
-
-
-
-
-  // handle company data 
-  const handleCompanyData = (e) => {
-    setCompnayData({ ...companyData, [e.target.name]: e.target.value })
+  const pickLogo = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) return toast.error('Use a PNG, JPG or WEBP image')
+    if (file.size > 2 * 1024 * 1024) return toast.error('Logo must be under 2 MB')
+    setLogo(file)
+    setPreview(URL.createObjectURL(file))
   }
 
+  const validate = () => {
+    const e = {}
+    if (!form.compnayName.trim()) e.compnayName = 'Business name is required'
+    const gst = form.companyGST.trim().toUpperCase()
+    if (gst && !GST_RE.test(gst)) e.companyGST = 'Invalid GSTIN format'
+    if (form.companyMobileNo && !/^[6-9]\d{9}$/.test(form.companyMobileNo.trim())) e.companyMobileNo = 'Enter a valid 10-digit mobile number'
+    if (form.companyEmail && !/^\S+@\S+\.\S+$/.test(form.companyEmail.trim())) e.companyEmail = 'Enter a valid email'
+    if (form.companyPincode && !/^\d{6}$/.test(form.companyPincode.trim())) e.companyPincode = 'Pincode must be 6 digits'
+    setErrors(e)
+    return Object.keys(e).length === 0
+  }
 
-
-  // check gst number with format
-  const PostCompanyData = async () => {
-    const token = localStorage.getItem("token");
-
-    // ✅ Validate GST ONLY if GST is enabled
-    if (isgst) {
-      if (!companyData.companyGST) {
-        toast.error("GST number is required");
-        return;
-      }
-
-      if (!validateGSTFormat(companyData.companyGST)) {
-        toast.error("Invalid GST number format");
-        return;
-      }
-    }
-
-    // ✅ Prepare final data (important)
-    const finalData = {
-      ...companyData,
-      companyGST: isgst ? companyData.companyGST : "", // remove GST if not registered
-      isGSTRegistered: isgst, // optional but recommended
-    };
-
+  const save = async () => {
+    if (!validate()) return
+    setBusy(true)
+    const values = { ...form, compnayName: form.compnayName.trim(), companyGST: form.companyGST.trim().toUpperCase() }
     try {
-      const response = await axios.post(
-        `${API_URL}/company/create`,
-        finalData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      toast.success(response?.data.message);
-      getcompany()
-
-
-      // ✅ Reset form
-      setCompnayData({
-        compnayName: "",
-        companyGST: "",
-        companyMobileNo: "",
-        companyEmail: "",
-        companyAddress: "",
-        companyPincode: "",
-        companyCity: "",
-      });
-
-      setIsGst(false); // reset toggle
-      setShowCreateCompany(false);
-
-    } catch (error) {
-      toast.error(error.response?.data?.message || error.message);
+      if (!company) {
+        await axios.post(`${API_URL}/company/create`, values, authHeaders())
+        toast.success('Company created')
+      } else {
+        const body = new FormData()
+        Object.entries(values).forEach(([k, v]) => body.append(k, v))
+        if (logo) body.append('companyProfile', logo)
+        await axios.put(`${API_URL}/company/update`, body, authHeaders())
+        toast.success('Company updated')
+      }
+      setLogo(null)
+      await loadAllData()
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not save company')
+    } finally {
+      setBusy(false)
     }
-  };
+  }
+
+  const field = (name, label, props = {}) => (
+    <div className="ac-field">
+      <label htmlFor={`co-${name}`}>{label}</label>
+      <input id={`co-${name}`} name={name} className="ac-input" value={form[name]} onChange={set} {...props} />
+      {errors[name] && <small className="ac-error">{errors[name]}</small>}
+    </div>
+  )
 
   return (
-    <div className='company'>
-      <div className="left-company-input">
-        <div className="inputs-heading">
-          <h3> Create your Company</h3>
-          <div className="unregistered-gst" onc>
-            <label className="switch">
-              <input type="checkbox" onChange={(e) => setIsGst(e.target.checked)} />
-              <span className="slider"></span>
-
-            </label>
-            <p>Is GST Registered</p>
-          </div>
+    <div className="company">
+      <div className="ac-page-head">
+        <div>
+          <h1>{company ? 'Company profile' : 'Set up your company'}</h1>
+          <p>These details appear on every invoice you issue.</p>
         </div>
-        <div className="inputs-fiels">
-          {isgst ? <div className="gst-input">
-            <label htmlFor="">GST Number</label>
-            <input type="text" name='companyGST' placeholder='Enter GST Number' value={companyData.companyGST} onChange={handleCompanyData} />
-          </div> : ""}
-
-        </div>
-        <div className="company-name">
-          <p>Company Name <sup>*</sup></p>
-          <input type="text" name='compnayName' placeholder='Enter Company Name' value={companyData.compnayName} onChange={handleCompanyData} />
-        </div>
-        <div className="company-contacts">
-          <div className="company-mobile-number">
-            <p>Company Mobile No.</p>
-            <input type="number" name="companyMobileNo" value={companyData.companyMobileNo} placeholder='Enter Mobile Number' onChange={handleCompanyData} />
-          </div>
-          <div className="company-email">
-            <p>Company Email</p>
-            <input type="email" name="companyEmail" value={companyData.companyEmail} placeholder='Enter E-mail ' onChange={handleCompanyData} />
-          </div>
-        </div>
-        <div className="company-address">
-          <p>Address</p>
-          <input type="text" name='companyAddress' value={companyData.companyAddress} placeholder='Enter Address' onChange={handleCompanyData} />
-        </div>
-        <div className="company-address-details">
-          <div className="pincode">
-            <p>Pincode <sup>*</sup></p>
-            <input type="number" name="companyPincode" value={companyData.companyPincode} placeholder='Enter Pin Code' onChange={handleCompanyData} />
-          </div>
-          <div className="city">
-            <p>City</p>
-            <input type="text" placeholder='Enter City' value={companyData.companyCity} name='companyCity' onChange={handleCompanyData} />
-          </div>
-        </div>
-        <div onClick={PostCompanyData} className="create-btn">
-          <button >Create</button>
-        </div>
-        <div onClick={() => setShowCreateCompany(false)} className="create-btn">
-          <button >Cancel</button>
+        <div className="ac-actions">
+          <button className="ac-btn ac-btn-primary" onClick={save} disabled={busy}>
+            {busy ? 'Saving…' : company ? 'Save changes' : 'Create company'}
+          </button>
         </div>
       </div>
-      <div className="right-company-images">
-        <div className="image-one">
-          <img src={assests.compnayImage_two} alt="" />
+
+      <div className="co-grid">
+        <div className="ac-card co-logo-card">
+          <h2>Logo</h2>
+          <div className="co-logo">
+            {preview ? <img src={preview} alt="Company logo" /> : <i className="fa-solid fa-building" />}
+          </div>
+          {company ? (
+            <>
+              <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={pickLogo} />
+              <button className="ac-btn ac-btn-ghost" onClick={() => fileRef.current?.click()}>
+                <i className="fa-solid fa-upload" /> {preview ? 'Change logo' : 'Upload logo'}
+              </button>
+              <small>PNG, JPG or WEBP · max 2 MB</small>
+            </>
+          ) : (
+            <small>Save your company first, then you can upload a logo.</small>
+          )}
         </div>
-        <div className="image-two">
-          <img src={assests.companyImage_one} alt="" />
+
+        <div className="ac-card">
+          <h2 className="co-h">Business details</h2>
+          <div className="ac-form-grid">
+            <div className="span-2">{field('compnayName', 'Business name *', { placeholder: 'Registered business name' })}</div>
+            <div className="span-2">{field('companyGST', 'GSTIN', { placeholder: '15-character GSTIN', maxLength: 15, style: { textTransform: 'uppercase' } })}</div>
+            {field('companyMobileNo', 'Mobile', { inputMode: 'numeric', maxLength: 10, placeholder: '10-digit mobile' })}
+            {field('companyEmail', 'Email', { type: 'email', placeholder: 'billing@company.com' })}
+            <div className="span-2">{field('companyAddress', 'Address', { placeholder: 'Street, area' })}</div>
+            {field('companyCity', 'City')}
+            {field('companyPincode', 'Pincode', { inputMode: 'numeric', maxLength: 6 })}
+          </div>
         </div>
       </div>
     </div>
   )
 }
 
-export default Company;
+export default Company

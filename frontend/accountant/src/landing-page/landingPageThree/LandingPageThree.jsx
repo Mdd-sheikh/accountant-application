@@ -1,26 +1,22 @@
-import React, { useEffect, useRef } from "react";
-import "./LandingPageThree.css";
-import { assests } from "../../assets/assests";
+import React from "react";
 
-const LandingPageThree = () => {
-  const items = [
-    "Create Invoice", "Get Paid Faster", "Auto Reminders", "Recurring Billing",
-    "50+ Integrations", "Bank-Level Security", "Real-Time Analytics", "Mobile Ready",
-    "Create Invoice", "Get Paid Faster", "Auto Reminders", "Recurring Billing",
-    "50+ Integrations", "Bank-Level Security", "Real-Time Analytics", "Mobile Ready",
-  ];
+const items = [
+  "Create GST Invoices", "Get Paid Faster", "Auto Calculated Taxes", "PDF in One Click",
+  "Customer Management", "Bank-Level Security", "Real-Time Analytics", "Mobile Ready",
+];
 
-  return (
-  <div className="ticker-wrap">
-      <div className="ticker-track">
-        {items.map((item, i) => (
-          <span key={i} className="ticker-item">
-            <span className="ticker-dot" />{item}
-          </span>
-        ))}
-      </div>
+/** Infinite marquee. The list is rendered twice so the loop is seamless. */
+const LandingPageThree = () => (
+  <div className="lp-ticker" aria-hidden="true">
+    <div className="lp-ticker-track">
+      {[...items, ...items].map((item, i) => (
+        <span key={i} className="lp-ticker-item">
+          <i className="fa-solid fa-circle lp-ticker-dot" />
+          {item}
+        </span>
+      ))}
     </div>
-  );
-};
+  </div>
+);
 
 export default LandingPageThree;

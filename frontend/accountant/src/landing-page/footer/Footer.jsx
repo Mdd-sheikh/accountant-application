@@ -1,5 +1,6 @@
 import React from "react";
 import "./Footer.css";
+import { Link } from "react-router-dom";
 import { assests } from "../../assets/assests";
 
 const Footer = () => {
@@ -29,11 +30,10 @@ const Footer = () => {
                         <div className="footer-col-title">Product</div>
 
                         <ul className="footer-links">
-                            <li><a href="#">Features</a></li>
-                            <li><a href="#">Pricing</a></li>
-                            <li><a href="#">Integrations</a></li>
-                            <li><a href="#">Changelog</a></li>
-                            <li><a href="#">Roadmap</a></li>
+                            <li><Link to="/gst_billing">Features</Link></li>
+                            <li><Link to="/accounting">How it Works</Link></li>
+                            <li><Link to="/billing">Pricing</Link></li>
+                            <li><Link to="/resources">Integrations</Link></li>
                         </ul>
                     </div>
 
@@ -42,11 +42,9 @@ const Footer = () => {
                         <div className="footer-col-title">Company</div>
 
                         <ul className="footer-links">
-                            <li><a href="#">About</a></li>
-                            <li><a href="#">Blog</a></li>
-                            <li><a href="#">Careers</a></li>
-                            <li><a href="#">Press</a></li>
-                            <li><a href="#">Contact</a></li>
+                            <li><Link to="/about">About</Link></li>
+                            <li><Link to="/guides">Guides</Link></li>
+                            <li><Link to="/contact">Contact</Link></li>
                         </ul>
                     </div>
 
@@ -55,10 +53,8 @@ const Footer = () => {
                         <div className="footer-col-title">Legal</div>
 
                         <ul className="footer-links">
-                            <li><a href="#">Privacy Policy</a></li>
-                            <li><a href="#">Terms of Service</a></li>
-                            <li><a href="#">Security</a></li>
-                            <li><a href="#">GDPR</a></li>
+                            <li><Link to="/privacy-policy">Privacy Policy</Link></li>
+                            <li><Link to="/terms-of-service">Terms of Service</Link></li>
                         </ul>
                     </div>
 
@@ -67,13 +63,7 @@ const Footer = () => {
                 {/* BOTTOM */}
                 <div className="footer-bottom">
 
-                    <span>© 2026 Bookwise. All rights reserved.</span>
-
-                    <div className="footer-bottom-links">
-                        <a href="#">Twitter</a>
-                        <a href="#">LinkedIn</a>
-                        <a href="#">GitHub</a>
-                    </div>
+                    <span>© 2026 Bookwise. All rights reserved. Made in India.</span>
 
                 </div>
 

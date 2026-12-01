@@ -76,7 +76,7 @@ export const DeleteSignature = async (req, res) => {
     try {
         const { id } = req.params;
 
-        const signature = await Signature.findById(id);
+        const signature = await Signature.findOne({ _id: id, user: req.user._id });
 
         if (!signature) {
             return res.status(404).json({
@@ -91,7 +91,7 @@ export const DeleteSignature = async (req, res) => {
         }
 
         // delete from DB
-        await Signature.findByIdAndDelete(id);
+        await Signature.findByIdAndDelete(signature._id);
 
         res.status(200).json({
             success: true,

@@ -1,233 +1,39 @@
-.sales {
-    margin-left: 300px;
-}
+/* ============ INVOICES LIST ============ */
+.sales { width: 100%; }
 
-/* Page Background */
+.inv-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+.inv-summary .ac-card { display: grid; gap: 4px; }
+.inv-summary span { font-size: 13px; font-weight: 600; color: var(--ac-muted); }
+.inv-summary b { font-size: clamp(18px, 2vw, 24px); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.inv-summary .green { color: var(--ac-green); }
+.inv-summary .amber { color: var(--ac-amber); }
 
-/* Main Wrapper */
-.purchase-wrapper {
-    background: #fff;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+.inv-panel { display: grid; gap: 16px; }
+.inv-filters { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.inv-filters .ac-search { flex: 1 1 260px; }
+.inv-dates { display: flex; align-items: center; gap: 8px; color: var(--ac-muted); font-size: 13px; }
+.inv-dates .ac-input { width: auto; }
+.inv-size { border: 0; background: none; font: inherit; color: var(--ac-text); font-weight: 600; cursor: pointer; }
 
-}
+.ac-table tr.is-cancelled td { opacity: .55; }
+.ac-table tr.is-cancelled td:last-child { opacity: 1; }
 
-/* ================= HEADER ================= */
+.inv-totals { margin-left: auto; width: 100%; max-width: 320px; display: grid; gap: 8px; font-size: 14px; }
+.inv-totals div { display: flex; justify-content: space-between; gap: 16px; color: #4b5675; }
+.inv-totals b { color: #111936; font-variant-numeric: tabular-nums; }
+.inv-totals .grand { padding-top: 10px; margin-top: 4px; border-top: 1px solid #e6eaf3; font-size: 16px; }
+.inv-totals .green { color: #0fa876; }
+.inv-totals .amber { color: #d98013; }
 
-.purchase-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 15px;
-}
+.inv-sub { font-size: 14px; margin-bottom: 8px; }
+.inv-payments { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.inv-payments li { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; padding: 10px 12px; background: #f4f6fb; border-radius: 10px; color: #4b5675; }
+.inv-hint { font-size: 14.5px; line-height: 1.65; color: #4b5675; }
+.inv-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
-.purchase-header h2 {
-    font-size: 20px;
-    font-weight: 600;
-    margin: 0;
-}
-
-.header-right {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
-
-/* Search Box */
-.search-box {
-    padding: 8px 14px;
-    border: 1px solid #ddd;
-    border-radius: 20px;
-    width: 260px;
-    outline: none;
-    transition: 0.2s;
-}
-
-.search-box:focus {
-    border-color: #3b7ea1;
-}
-
-/* ================= DATE ================= */
-
-.date-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    border: 1px solid #ddd;
-    padding: 6px 12px;
-    border-radius: 8px;
-    background: #fff;
-}
-
-.date-input {
-    border: none;
-    outline: none;
-    font-size: 14px;
-    background: transparent;
-    color: #333;
-}
-
-.date-input::-webkit-calendar-picker-indicator {
-    cursor: pointer;
-}
-
-.date-separator {
-    font-size: 14px;
-    color: #777;
-}
-
-.calendar-icon {
-    font-size: 14px;
-    color: #555;
-}
-
-/* ================= BUTTON ================= */
-
-.create-btn {
-    background: #3b7ea1;
-    color: white;
-    padding: 8px 16px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 500;
-    transition: 0.2s ease;
-}
-
-.create-btn:hover {
-    background: #2f6c8b;
-}
-
-/* ================= ACTION ICONS ================= */
-
-.top-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 18px;
-    font-size: 18px;
-    margin: 15px 0;
-    color: #444;
-    cursor: pointer;
-}
-
-.top-actions i:hover {
-    color: #3b7ea1;
-}
-
-/* ================= TABLE ================= */
-
-.table-container {
-    overflow-x: auto;
-}
-
-.purchase-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: #fff;
-}
-
-/* Table Header */
-.purchase-table thead {
-    background: #3b7ea1;
-    color: white;
-}
-
-.purchase-table th {
-    padding: 12px;
-    font-size: 14px;
-    font-weight: 500;
-    text-align: left;
-}
-
-/* Table Body */
-.purchase-table td {
-    padding: 12px;
-    border-bottom: 1px solid #eee;
-    font-size: 14px;
-}
-
-.purchase-table tbody tr:hover {
-    background: #f8fbfd;
-}
-
-.no-record {
-    text-align: center;
-    padding: 25px;
-    color: #777;
-}
-
-/* ================= FOOTER ================= */
-
-.table-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 15px;
-    font-size: 14px;
-}
-
-.table-footer select {
-    margin: 0 6px;
-    padding: 5px 8px;
-    border-radius: 6px;
-    border: 1px solid #ccc;
-}
-
-/* Pagination */
-.pagination button {
-    padding: 6px 12px;
-    margin-left: 6px;
-    border: 1px solid #3b7ea1;
-    background: white;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.pagination button:hover {
-    background: #eaf3f8;
-}
-
-.pagination .active {
-    background: #3b7ea1;
-    color: white;
-}
-
-
-/*-------------------actions buttons*/
-
-.actions-buttons button {
-    background: none;
-    border: none;
-    border-radius: 4px;
-    transition: 0.2s;
-}
-.actions-buttons i {
-    font-size: 16px;
-    color: #555;
-    margin-right: 10px;
-    cursor: pointer;
-
-}
-.actions-buttons i:hover {
-    color: #3b7ea1;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-@media (max-width:550px) {
-    .sales {
-        width: 100%;
-        margin-left: 0;
-    }
+@media (max-width: 720px) {
+  .inv-summary { grid-template-columns: 1fr; }
+  .inv-dates { width: 100%; }
+  .inv-dates .ac-input { flex: 1; min-width: 0; }
+  .inv-two { grid-template-columns: 1fr; }
 }
