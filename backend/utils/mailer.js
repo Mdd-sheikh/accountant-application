@@ -22,6 +22,13 @@ const getTransporter = () => {
   return transporter;
 };
 
+/** Logs in to the SMTP server without sending anything. */
+export const checkMail = async () => {
+  if (!mailConfigured()) return { ok: false, configured: false, reason: "SMTP_HOST, SMTP_USER and SMTP_PASS are not all set." };
+  try { await getTransporter().verify(); return { ok: true, configured: true }; }
+  catch (err) { return { ok: false, configured: true, reason: err.message }; }
+};
+
 export const sendMail = async ({ to, subject, text, html, attachments, replyTo, fromName }) => {
   if (!mailConfigured()) {
     const err = new Error("Email is not set up on the server yet");

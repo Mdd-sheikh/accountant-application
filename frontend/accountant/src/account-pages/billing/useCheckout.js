@@ -47,6 +47,9 @@ const useCheckout = ({ onPaid } = {}) => {
             try {
               const { data } = await axios.post(`${API_URL}/billing/verify`, resp, authHeaders());
               toast.success(data.message || "Plan upgraded");
+              const n = data.notice || {};
+              const sent = [n.email === "sent" && `email${n.emailTo ? ` (${n.emailTo})` : ""}`, n.whatsapp === "sent" && `WhatsApp${n.whatsappTo ? ` (${n.whatsappTo})` : ""}`].filter(Boolean);
+              if (sent.length) toast.info(`Payment receipt sent by ${sent.join(" and ")}.`, { autoClose: 8000 });
               await loadAllData();
               onPaid?.(data);
             } catch (err) {

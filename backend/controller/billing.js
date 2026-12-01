@@ -3,6 +3,9 @@
 import Subscription from "../models/subscription.js";
 import BillingOrder from "../models/billingOrder.js";
 import { PLANS, PLAN_ORDER, CYCLES, getPlanState, isEnforced, periodEnd } from "../utils/plans.js";
+import { checkMail } from "../utils/mailer.js";
+import { whatsappConfigured } from "../utils/whatsapp.js";
+import { notifySubscriptionPaid } from "../utils/subscriptionNotify.js";
 import { checkCredentials, createOrder, razorpayConfigured, razorpayKeyId, verifyPaymentSignature, verifyWebhookSignature } from "../utils/razorpay.js";
 
 const fail = (res, code, message) => res.status(code).json({ success: false, message });
@@ -123,7 +126,16 @@ export const activateOrder = async (order, paymentId) => {
   sub.currentPeriodEnd = periodEnd(start, order.cycle);
   sub.payments.push({ orderId: order.razorpayOrderId, paymentId, plan: order.plan, cycle: order.cycle, amount: order.amount });
   await sub.save();
-  return true;
+
+  // receipt by email / WhatsApp — best effort, and never allowed to hold up or undo the payment
+  let notice = { email: "failed", whatsapp: "failed" };
+  try {
+    notice = await Promise.race([
+      notifySubscriptionPaid({ order: claimed, paymentId, sub }),
+      new Promise((resolve) => setTimeout(() => resolve({ email: "pending", whatsapp: "pending" }), 9000)),
+    ]);
+  } catch (e) { console.error("SUBSCRIPTION NOTIFY ERROR 👉", e.message); }
+  return { notice };
 };
 
 // ============ POST /api/billing/verify  (called by the browser after paying) ============
@@ -139,9 +151,9 @@ export const verifyPayment = async (req, res) => {
     const order = await BillingOrder.findOne({ razorpayOrderId: orderId, userId: req.user._id });
     if (!order) return fail(res, 404, "Order not found");
 
-    await activateOrder(order, paymentId);
+    const done = await activateOrder(order, paymentId);
     const state = await getPlanState(req.user._id);
-    res.status(200).json({ success: true, message: `You are now on the ${PLANS[order.plan].name} plan.`, ...state });
+    res.status(200).json({ success: true, message: `You are now on the ${PLANS[order.plan].name} plan.`, notice: done?.notice, ...state });
   } catch (error) {
     console.error("BILLING VERIFY ERROR 👉", error.message);
     fail(res, 500, "Something went wrong while confirming the payment.");
@@ -176,7 +188,8 @@ export const webhook = async (req, res) => {
 export const checkPayments = async (req, res) => {
   try {
     const result = await checkCredentials();
-    res.status(200).json({ success: true, ...result });
+    const mail = await checkMail();
+    res.status(200).json({ success: true, ...result, mail, whatsappConfigured: whatsappConfigured() });
   } catch (error) {
     res.status(200).json({ success: true, ok: false, reason: error.message });
   }

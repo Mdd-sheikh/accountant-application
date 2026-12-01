@@ -42,6 +42,13 @@ export const createOrder = async ({ amount, receipt, notes }) => {
   }
 };
 
+/** Looks up one payment — used to read the mobile number the customer entered at checkout. */
+export const fetchPayment = async (paymentId) => {
+  if (!paymentId || !razorpayConfigured()) return null;
+  const { data } = await axios.get(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}`, { auth: basic(), timeout: 10000 });
+  return data;
+};
+
 /** Read-only call that proves the key id and secret work together. */
 export const checkCredentials = async () => {
   if (!razorpayConfigured()) return { ok: false, configured: false, reason: "RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are not set on the server." };

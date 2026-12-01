@@ -35,6 +35,11 @@ const SubscriptionPanel = () => {
     setChecking(true);
     try {
       const { data } = await axios.get(`${API_URL}/billing/check`, authHeaders());
+      if (data.mail) {
+        if (data.mail.ok) toast.success("Email is working — payment receipts will be emailed.", { autoClose: 7000 });
+        else toast.warn(data.mail.configured ? `Receipt emails will fail: ${data.mail.reason}` : "Receipt emails are off — set SMTP_HOST, SMTP_USER and SMTP_PASS on the server.", { autoClose: 15000 });
+        toast.info(data.whatsappConfigured ? "WhatsApp receipts are switched on." : "WhatsApp receipts are off (optional) — they need Meta WhatsApp Cloud API settings.", { autoClose: 7000 });
+      }
       if (data.ok) toast.success(`Razorpay is connected (${data.mode} mode).${data.webhookSecretSet ? "" : " Tip: add RAZORPAY_WEBHOOK_SECRET so payments are confirmed even if a customer closes the tab."}`, { autoClose: 9000 });
       else toast.error(data.configured ? `Razorpay rejected the server's keys (${data.reason}). Check RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in the server settings — they must be a matching pair.` : data.reason, { autoClose: 15000 });
     } catch (err) {
@@ -111,6 +116,10 @@ const SubscriptionPanel = () => {
                   <span>Last payment</span>
                   <b>{formatINR(planInfo.lastPayment.amount)}</b>
                   <small>{formatDate(planInfo.lastPayment.paidAt)}</small>
+                  <a className="up-link" target="_blank" rel="noopener noreferrer"
+                    href={`https://wa.me/?text=${encodeURIComponent(`Bookwise ${planInfo.planName} plan: payment of ${formatINR(planInfo.lastPayment.amount)} received on ${formatDate(planInfo.lastPayment.paidAt)}. Valid until ${formatDate(planInfo.periodEnd)}.`)}`}>
+                    <i className="fa-brands fa-whatsapp" /> Share receipt
+                  </a>
                 </div>
               )}
             </div>
