@@ -10,7 +10,7 @@ import { computeRisk, riskMessage, customerKey } from "../utils/smartRisk.js";
 import { buildForecast } from "../utils/smartForecast.js";
 import { parseQuery, buildFilter, sortFor } from "../utils/smartSearch.js";
 import { checkDraft, scanInvoices } from "../utils/invoiceChecks.js";
-import { aiConfigured, readInvoiceWithAI } from "../utils/ai.js";
+import { aiConfigured, aiProvider, readInvoiceWithAI } from "../utils/ai.js";
 import { heuristicParse, matchDraft, sanitizeDraft } from "../utils/invoiceParse.js";
 import { PlanError, assertFeature, sendPlanError } from "../utils/plans.js";
 import { round2 } from "../utils/invoiceStatus.js";
@@ -140,6 +140,8 @@ const useQuota = (userId) => {
 export const parseInvoice = async (req, res) => {
   try {
     await assertFeature(req.user._id, "ai");
+    const isAudio = /^audio\//i.test(req.file?.mimetype || "");
+    if (isAudio) await assertFeature(req.user._id, "voice");       // speaking an invoice is Premium only
 
     const text = String(req.body.text || "").trim().slice(0, 8000);
     const file = req.file;
@@ -147,13 +149,17 @@ export const parseInvoice = async (req, res) => {
     if (text && !file && text.length < 6) return res.status(400).json({ success: false, message: "That is too short to read. Paste the full message." });
     if (!useQuota(req.user._id)) return res.status(429).json({ success: false, message: "You've reached today's limit for reading invoices. Try again tomorrow." });
 
+    if (isAudio && aiProvider() !== "gemini") {
+      return res.status(501).json({ success: false, code: "AI_NOT_CONFIGURED", message: "Voice needs the Gemini AI key (GEMINI_API_KEY) on the server. You can still type or paste the message." });
+    }
+
     let raw, mode = "ai", note = "";
     if (aiConfigured()) {
       try {
         raw = await readInvoiceWithAI({ text, file });
       } catch (err) {
         console.error("SMART PARSE AI ERROR 👉", err.providerStatus || "", err.message);
-        if (file) return res.status(502).json({ success: false, code: "AI_FAILED", message: "We couldn't read that file right now. Try a clearer photo, or paste the text instead." });
+        if (file) return res.status(502).json({ success: false, code: "AI_FAILED", message: "We couldn't read that right now. Try a clearer photo or a shorter recording, or paste the text instead." });
         raw = heuristicParse(text); mode = "basic"; note = "The AI was unavailable, so the basic reader was used. Please check every line.";
       }
     } else if (file) {

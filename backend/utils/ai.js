@@ -135,8 +135,13 @@ const parseJsonLoose = (s) => {
 
 const readWithGemini = async ({ text, file }) => {
   const parts = [];
-  if (file) parts.push({ inlineData: { mimeType: file.mimetype, data: file.buffer.toString("base64") } });
-  parts.push({ text: text ? `Extract the invoice from this:\n\n${text}` : "Extract the invoice from the attached file." });
+  const isAudio = /^audio\//i.test(file?.mimetype || "");
+  if (file) parts.push({ inlineData: { mimeType: String(file.mimetype).split(";")[0].trim(), data: file.buffer.toString("base64") } });
+  parts.push({
+    text: text ? `Extract the invoice from this:\n\n${text}`
+      : isAudio ? "Listen to the attached voice recording (English, Hindi or a mix) and extract the invoice details that are spoken in it."
+      : "Extract the invoice from the attached file.",
+  });
 
   const body = {
     systemInstruction: { parts: [{ text: `${SYSTEM}\n\nReply with ONLY a JSON object that follows this JSON Schema:\n${JSON.stringify(SCHEMA)}` }] },

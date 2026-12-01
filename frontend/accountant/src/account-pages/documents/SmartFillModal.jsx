@@ -5,6 +5,7 @@ import { Context } from "../../context/Context";
 import { apiError, authHeaders } from "../../utils/format";
 import { isPlanError } from "../../utils/planBus";
 
+const MAX_SECS = 60;
 const SAMPLE = `Bill to Sharma Traders
 2 x Blue Widget @ 500
 Consulting - 5000
@@ -15,14 +16,57 @@ GST 18%, due in 15 days`;
  * customer, items, GST and payment terms. Nothing is saved — the result is loaded into the editor to review.
  */
 const SmartFillModal = ({ open, onClose, onApply }) => {
-  const { API_URL } = useContext(Context);
+  const { API_URL, planInfo, openUpgrade } = useContext(Context);
   const [text, setText] = useState("");
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const pick = useRef(null);
+  const [recording, setRecording] = useState(false);
+  const [secs, setSecs] = useState(0);
+  const rec = useRef({ recorder: null, stream: null, chunks: [], timer: null });
+  const locked = !!planInfo?.enforced && planInfo?.features?.voice === false;   // voice is a Premium feature
+  const canRecord = typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
 
-  useEffect(() => { if (open) { setError(""); setBusy(false); } }, [open]);
+  const stopStream = () => {
+    clearInterval(rec.current.timer);
+    rec.current.stream?.getTracks().forEach((t) => t.stop());
+    rec.current.stream = null;
+  };
+  useEffect(() => { if (open) { setError(""); setBusy(false); } else { discard(); } }, [open]);
+  useEffect(() => () => discard(), []);
+
+  const discard = () => {
+    const r = rec.current;
+    if (r.recorder && r.recorder.state !== "inactive") { r.recorder.onstop = null; try { r.recorder.stop(); } catch { /* already stopped */ } }
+    r.recorder = null; r.chunks = []; stopStream(); setRecording(false); setSecs(0);
+  };
+
+  const startRecording = async () => {
+    if (locked) return openUpgrade?.({ message: "Creating an invoice by speaking is available on the Premium plan.", upgradeTo: "premium" });
+    setError("");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      rec.current = { recorder, stream, chunks: [], timer: null };
+      recorder.ondataavailable = (e) => { if (e.data?.size) rec.current.chunks.push(e.data); };
+      recorder.onstop = () => {
+        const type = recorder.mimeType || "audio/webm";
+        const blob = new Blob(rec.current.chunks, { type });
+        stopStream(); setRecording(false);
+        if (blob.size < 1500) return setError("We didn't hear anything. Try again.");
+        const ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
+        setFile(new File([blob], `voice.${ext}`, { type }));
+      };
+      recorder.start();
+      setFile(null); setSecs(0); setRecording(true);
+      rec.current.timer = setInterval(() => setSecs((n) => { if (n + 1 >= MAX_SECS) recorder.state === "recording" && recorder.stop(); return n + 1; }), 1000);
+    } catch {
+      setError("We couldn't use the microphone. Allow microphone access in your browser and try again.");
+    }
+  };
+  const stopRecording = () => { const r = rec.current.recorder; if (r && r.state === "recording") r.stop(); };
+  const isAudio = !!file && file.type.startsWith("audio/");
 
   const choose = (e) => {
     const f = e.target.files?.[0];
@@ -34,7 +78,7 @@ const SmartFillModal = ({ open, onClose, onApply }) => {
   };
 
   const read = async () => {
-    if (!text.trim() && !file) return setError("Paste the message or add a photo first.");
+    if (!text.trim() && !file) return setError("Paste the message, add a photo or record your voice first.");
     setBusy(true); setError("");
     try {
       const body = new FormData();
@@ -58,7 +102,7 @@ const SmartFillModal = ({ open, onClose, onApply }) => {
       footer={
         <>
           <button className="ac-btn ac-btn-ghost" onClick={onClose} disabled={busy}>Cancel</button>
-          <button className="ac-btn ac-btn-primary" onClick={read} disabled={busy || (!text.trim() && !file)}>
+          <button className="ac-btn ac-btn-primary" onClick={read} disabled={busy || recording || (!text.trim() && !file)}>
             {busy ? <><i className="fa-solid fa-spinner fa-spin" /> Reading…</> : <><i className="fa-solid fa-wand-magic-sparkles" /> Fill the invoice</>}
           </button>
         </>
@@ -76,8 +120,8 @@ const SmartFillModal = ({ open, onClose, onApply }) => {
         <input ref={pick} type="file" accept="image/*,application/pdf" onChange={choose} hidden />
         {file ? (
           <div className="sf-chosen">
-            <i className={`fa-solid ${file.type === "application/pdf" ? "fa-file-pdf" : "fa-image"}`} />
-            <span>{file.name}</span>
+            <i className={`fa-solid ${isAudio ? "fa-microphone" : file.type === "application/pdf" ? "fa-file-pdf" : "fa-image"}`} />
+            <span>{isAudio ? "Voice recording ready" : file.name}</span>
             <button type="button" onClick={() => setFile(null)} aria-label="Remove file" disabled={busy}><i className="fa-solid fa-xmark" /></button>
           </div>
         ) : (
@@ -85,6 +129,19 @@ const SmartFillModal = ({ open, onClose, onApply }) => {
         )}
         <small>JPG, PNG, WebP or PDF · up to 5 MB · it is read and not stored</small>
       </div>
+
+      {canRecord && (
+        <div className="sf-voice">
+          {recording ? (
+            <button type="button" className="ac-btn sf-rec" onClick={stopRecording}><i className="fa-solid fa-stop" /> Stop · {secs}s</button>
+          ) : (
+            <button type="button" className="ac-btn ac-btn-ghost" onClick={startRecording} disabled={busy}>
+              <i className="fa-solid fa-microphone" /> {isAudio ? "Record again" : "Speak the invoice"} {locked && <em className="sf-pro">Premium</em>}
+            </button>
+          )}
+          <small>{recording ? "Listening… say the customer, items, prices and GST." : `Speak in English or Hindi · up to ${MAX_SECS} seconds · the recording is not stored`}</small>
+        </div>
+      )}
 
       {error && <p className="sf-error" role="alert"><i className="fa-solid fa-circle-exclamation" /> {error}</p>}
     </Modal>

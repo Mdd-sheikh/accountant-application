@@ -7,17 +7,19 @@ import { getRisk, getForecast, searchInvoices, checkInvoice, scanHealth, parseIn
 const smartRouter = express.Router();
 
 // the bill photo is read in memory and never stored
-const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"];
+const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf",
+  "audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg", "audio/wav", "audio/x-wav", "audio/aac", "audio/m4a", "audio/x-m4a"];
+const baseType = (m) => String(m || "").split(";")[0].trim().toLowerCase();
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 1 },
-  fileFilter: (_req, file, cb) => cb(ALLOWED.includes(file.mimetype) ? null : new multer.MulterError("LIMIT_UNEXPECTED_FILE", "file"), ALLOWED.includes(file.mimetype)),
+  fileFilter: (_req, file, cb) => cb(ALLOWED.includes(baseType(file.mimetype)) ? null : new multer.MulterError("LIMIT_UNEXPECTED_FILE", "file"), ALLOWED.includes(baseType(file.mimetype))),
 });
 const oneFile = (req, res, next) =>
   upload.single("file")(req, res, (err) => {
     if (!err) return next();
     const big = err.code === "LIMIT_FILE_SIZE";
-    res.status(400).json({ success: false, message: big ? "That file is too large (5 MB max)." : "Please upload a photo (JPG, PNG, WebP) or a PDF." });
+    res.status(400).json({ success: false, message: big ? "That file is too large (5 MB max)." : "Please upload a photo (JPG, PNG, WebP) a PDF or a voice recording." });
   });
 
 smartRouter.get("/risk", auth, getRisk);

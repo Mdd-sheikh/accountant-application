@@ -176,3 +176,10 @@
 .de-risk.red a { color: var(--ac-red); }
 .de-risk.amber { background: var(--ac-amber-soft); color: #7a4f0d; border: 1px solid #ffe1ad; }
 .de-risk.amber a { color: #b86a0a; }
+
+.sf-voice { display: grid; gap: 8px; justify-items: start; margin-top: 14px; }
+.sf-voice small { color: var(--ac-muted); font-size: 12.5px; }
+.sf-rec { background: #d93036; color: #fff; border: 0; animation: sf-pulse 1.2s ease-in-out infinite; }
+.sf-pro { font-style: normal; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--ac-blue-soft); color: var(--ac-blue); margin-left: 6px; }
+@keyframes sf-pulse { 50% { opacity: .7; } }
+@media (prefers-reduced-motion: reduce) { .sf-rec { animation: none; } }
