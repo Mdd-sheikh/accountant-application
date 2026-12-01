@@ -18,7 +18,7 @@ const auth = async (req, res, next) => {
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
             return res.status(401).json({
                 success: false,
-                message: "Authorization token missing"
+                code: "AUTH", message: "Authorization token missing"
             });
         }
 
@@ -27,7 +27,7 @@ const auth = async (req, res, next) => {
 
         const actor = await UserRegister.findById(decoded.userId).select("-password");
         if (!actor) {
-            return res.status(401).json({ success: false, message: "User not found" });
+            return res.status(401).json({ success: false, code: "AUTH", message: "User not found" });
         }
         if (actor.active === false) {
             return res.status(403).json({ success: false, message: "Your access has been switched off by the account owner" });
@@ -39,7 +39,7 @@ const auth = async (req, res, next) => {
         if (actor.ownerId) {
             account = await UserRegister.findById(actor.ownerId).select("-password");
             if (!account) {
-                return res.status(401).json({ success: false, message: "The account you belong to no longer exists" });
+                return res.status(401).json({ success: false, code: "AUTH", message: "The account you belong to no longer exists" });
             }
             role = actor.role || "viewer";
         }
@@ -62,7 +62,7 @@ const auth = async (req, res, next) => {
     } catch (error) {
         return res.status(401).json({
             success: false,
-            message: "Invalid or expired token"
+            code: "AUTH", message: "Invalid or expired token"
         });
     }
 };

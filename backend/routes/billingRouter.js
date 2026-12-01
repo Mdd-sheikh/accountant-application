@@ -1,7 +1,7 @@
 import express from 'express'
 import auth, { requireRole } from '../middleware/auth.js'
 import rateLimit from '../middleware/rateLimit.js'
-import { listPlans, getStatus, getHistory, createCheckout, verifyPayment, webhook } from '../controller/billing.js'
+import { listPlans, getStatus, getHistory, createCheckout, verifyPayment, webhook, checkPayments } from '../controller/billing.js'
 
 const billingRouter = express.Router()
 
@@ -10,6 +10,7 @@ billingRouter.post("/webhook", webhook);                                  // Raz
 
 billingRouter.get("/status", auth, getStatus);
 billingRouter.get("/history", auth, requireRole("owner", "admin"), getHistory);
+billingRouter.get("/check", auth, requireRole("owner"), rateLimit({ windowMs: 60_000, max: 10 }), checkPayments);
 
 // only the account owner can buy a plan
 billingRouter.post("/order", auth, requireRole("owner"), rateLimit({ windowMs: 60_000, max: 10 }), createCheckout);

@@ -60,7 +60,8 @@ const useCheckout = ({ onPaid } = {}) => {
         rzp.open();
       });
     } catch (err) {
-      toast.error(apiError(err, err.message));
+      // show the server's own reason (e.g. "payment keys rejected") rather than a generic line
+      toast.error(err.response?.data?.message || apiError(err, err.message), { autoClose: 14000 });
     } finally {
       setBusy("");
     }

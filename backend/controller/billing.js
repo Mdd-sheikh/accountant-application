@@ -3,7 +3,7 @@
 import Subscription from "../models/subscription.js";
 import BillingOrder from "../models/billingOrder.js";
 import { PLANS, PLAN_ORDER, CYCLES, getPlanState, isEnforced, periodEnd } from "../utils/plans.js";
-import { createOrder, razorpayConfigured, razorpayKeyId, verifyPaymentSignature, verifyWebhookSignature } from "../utils/razorpay.js";
+import { checkCredentials, createOrder, razorpayConfigured, razorpayKeyId, verifyPaymentSignature, verifyWebhookSignature } from "../utils/razorpay.js";
 
 const fail = (res, code, message) => res.status(code).json({ success: false, message });
 
@@ -79,8 +79,21 @@ export const createCheckout = async (req, res) => {
       prefill: { name: req.actor?.name, email: req.actor?.email },
     });
   } catch (error) {
-    console.error("BILLING ORDER ERROR 👉", error.message);
-    fail(res, error.status && error.status < 600 ? error.status : 502, "Could not start the payment. Please try again.");
+    console.error("BILLING ORDER ERROR 👉", error.providerStatus ?? "", error.reason || error.message);
+
+    // Razorpay's own status code must never become ours: a 401 from Razorpay (bad API keys)
+    // would look like "your login expired" to the app.
+    if (error.providerStatus === 401) {
+      return res.status(502).json({
+        success: false,
+        code: "PAYMENT_PROVIDER_KEYS",
+        message: "Razorpay rejected this server's API keys, so payments can't start. The site owner needs to check RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in the server settings — they must be a matching pair from the same Razorpay account and mode (test or live).",
+      });
+    }
+    if (error.providerStatus === 400) {
+      return res.status(502).json({ success: false, code: "PAYMENT_PROVIDER", message: `Razorpay could not create the order: ${error.reason || "invalid request"}` });
+    }
+    res.status(502).json({ success: false, code: "PAYMENT_PROVIDER", message: "We couldn't reach the payment provider. Please try again in a moment." });
   }
 };
 
@@ -155,5 +168,16 @@ export const webhook = async (req, res) => {
   } catch (error) {
     console.error("BILLING WEBHOOK ERROR 👉", error.message);
     res.status(500).json({ success: false });
+  }
+};
+
+// ============ GET /api/billing/check  (owner only) ============
+// Tells the owner, in plain words, whether Razorpay accepts the server's keys.
+export const checkPayments = async (req, res) => {
+  try {
+    const result = await checkCredentials();
+    res.status(200).json({ success: true, ...result });
+  } catch (error) {
+    res.status(200).json({ success: true, ok: false, reason: error.message });
   }
 };

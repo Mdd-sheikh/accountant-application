@@ -80,7 +80,12 @@ export const apiError = (err, fallback = "Something went wrong. Please try again
   if (status === 404 && !data?.message) {
     return "This feature needs the latest backend. Redeploy your server and try again.";
   }
-  if (status === 401) return "Your session expired. Please log in again.";
+  if (status === 401) {
+    // only a real login problem should say "session expired"; anything else shows what the server said
+    const m = String(data?.message || "");
+    const isLogin = data?.code === "AUTH" || /token|log in|user not found|account you belong/i.test(m);
+    return isLogin || !m ? "Your session expired. Please log in again." : m;
+  }
   return data?.message || fallback;
 };
 

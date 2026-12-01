@@ -4,6 +4,7 @@ import "./Billing.css";
 import { Context } from "../../context/Context";
 import useCheckout from "./useCheckout";
 import { PLAN_ORDER, planFeatures } from "../../utils/planBus";
+import { toast } from "react-toastify";
 import { authHeaders, formatDate, formatINR } from "../../utils/format";
 import useRole from "../../utils/useRole";
 
@@ -27,6 +28,19 @@ const SubscriptionPanel = () => {
   useEffect(() => { loadAllData(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { start, busy } = useCheckout({ onPaid: () => loadHistory() });
+
+  // owner-only: asks the server whether Razorpay accepts its keys
+  const [checking, setChecking] = useState(false);
+  const checkSetup = async () => {
+    setChecking(true);
+    try {
+      const { data } = await axios.get(`${API_URL}/billing/check`, authHeaders());
+      if (data.ok) toast.success(`Razorpay is connected (${data.mode} mode).${data.webhookSecretSet ? "" : " Tip: add RAZORPAY_WEBHOOK_SECRET so payments are confirmed even if a customer closes the tab."}`, { autoClose: 9000 });
+      else toast.error(data.configured ? `Razorpay rejected the server's keys (${data.reason}). Check RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in the server settings — they must be a matching pair.` : data.reason, { autoClose: 15000 });
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not run the check. Is the server up to date?");
+    } finally { setChecking(false); }
+  };
 
   const retry = async () => { setRetrying(true); await loadAllData(); setRetrying(false); };
 
@@ -173,6 +187,11 @@ const SubscriptionPanel = () => {
 
       {planInfo && !canPay && <p className="bl-note"><i className="fa-solid fa-circle-info" /> Only the account owner can buy or change the plan.</p>}
       {planInfo && canPay && !paymentsOn && <p className="bl-note"><i className="fa-solid fa-circle-info" /> Online payments aren't switched on yet. Plans can be bought once the payment gateway is connected.</p>}
+      {planInfo && canPay && (
+        <p className="bl-note">
+          <button className="up-link" onClick={checkSetup} disabled={checking}><i className="fa-solid fa-stethoscope" /> {checking ? "Checking…" : "Check payment setup"}</button>
+        </p>
+      )}
       {planInfo && paymentsOn && <p className="bl-note"><i className="fa-solid fa-lock" /> Payments are processed securely by Razorpay — UPI, cards, net banking and wallets. Your card details never touch our servers. Buying takes effect immediately and your expiry date is shown above.</p>}
 
       {/* ================= history ================= */}
