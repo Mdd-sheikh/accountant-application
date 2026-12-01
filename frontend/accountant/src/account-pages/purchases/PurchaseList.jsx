@@ -7,7 +7,7 @@ import { Context } from "../../context/Context";
 import Modal from "../components/Modal";
 import StatusBadge from "../components/StatusBadge";
 import { PAY_METHODS } from "../documents/docConfig";
-import { apiError, authHeaders, downloadCSV, formatDate, formatINR, todayISO } from "../../utils/format";
+import { apiError, authHeaders, downloadCSV, formatDate, formatINR, todayISO, formatINRWhole } from "../../utils/format";
 
 const TABS = ["all", "unpaid", "partial", "overdue", "paid", "cancelled"];
 const LABEL = { all: "All", unpaid: "Unpaid", partial: "Partial", overdue: "Overdue", paid: "Paid", cancelled: "Cancelled" };
@@ -100,9 +100,9 @@ const PurchaseList = () => {
       </div>
 
       <div className="dl-stats">
-        <div className="ac-card"><span>Billed by suppliers</span><b>{formatINR(totals.billed)}</b></div>
-        <div className="ac-card"><span>Paid</span><b style={{ color: "var(--ac-green)" }}>{formatINR(totals.paid)}</b></div>
-        <div className="ac-card"><span>You still owe</span><b style={{ color: "var(--ac-amber)" }}>{formatINR(totals.due)}</b></div>
+        <div className="ac-card"><span>Billed by suppliers</span><b>{formatINRWhole(totals.billed)}</b></div>
+        <div className="ac-card"><span>Paid</span><b style={{ color: "var(--ac-green)" }}>{formatINRWhole(totals.paid)}</b></div>
+        <div className="ac-card"><span>You still owe</span><b style={{ color: "var(--ac-amber)" }}>{formatINRWhole(totals.due)}</b></div>
       </div>
 
       <div className="ac-card dl-panel">

@@ -324,7 +324,7 @@ export const getDocumentPDF = async (req, res) => {
     if (!isValidId(req.params.id)) return fail(res, 400, "Invalid id");
     const doc = await documentModel.findOne({ _id: req.params.id, userId: req.user._id });
     if (!doc) return fail(res, 404, "Document not found");
-    await generatePDF(doc, res, doc.type);
+    await generatePDF(doc, res, doc.type, { template: req.query.template, accent: req.query.accent });
   } catch (error) {
     fail(res, 500, error.message);
   }

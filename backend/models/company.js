@@ -32,7 +32,10 @@ const companySchema = mongoose.Schema({
     },
     cloudinary_id: {
         type: String
-    }
+    },
+    // how this company's invoices look when printed
+    pdfTemplate: { type: String, enum: ["modern", "classic", "minimal"], default: "modern" },
+    pdfAccent: { type: String, default: "#2a6ef5" }
 }, { timestamps: true })
 
 const companymodel = mongoose.model("company", companySchema)

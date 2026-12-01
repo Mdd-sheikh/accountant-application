@@ -94,7 +94,7 @@ export const updateCompanydata = async (req, res) => {
         // only these fields may be changed by the client (never userId etc.)
         const allowed = [
             "compnayName", "companyGST", "companyMobileNo", "companyEmail",
-            "companyAddress", "companyPincode", "companyCity"
+            "companyAddress", "companyPincode", "companyCity", "pdfTemplate", "pdfAccent"
         ];
         const updates = {};
         allowed.forEach((key) => {

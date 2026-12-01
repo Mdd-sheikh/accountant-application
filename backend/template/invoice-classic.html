@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{docTitle}} {{docNumber}}</title>
+<style>
+  {{fontCss}}
+  :root { --accent: {{accent}}; --accent-dark: {{accentDark}}; --accent-soft: {{accentSoft}}; --ink: #111; --text: #222; --muted: #555; --line: #222; --green: #0b7a55; --red: #c4282d; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @page { size: A4; margin: 0; }
+  html, body { background: #fff; }
+  body { font-family: 'Noto Sans', 'DejaVu Sans', Arial, sans-serif; font-size: 11px; line-height: 1.45; color: var(--text); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .sheet { border: 1.5px solid var(--line); }
+  .title-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: var(--accent-soft); border-bottom: 1.5px solid var(--line); }
+  .title-bar .t { font-size: 17px; font-weight: 700; letter-spacing: 2px; color: var(--ink); text-transform: uppercase; }
+  .title-bar .c { font-size: 9.5px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600; color: var(--muted); }
+
+  .company { display: flex; align-items: center; gap: 16px; padding: 12px 14px; border-bottom: 1.5px solid var(--line); position: relative; }
+  .logo { width: 72px; height: 72px; object-fit: contain; flex: none; }
+  .monogram { width: 72px; height: 72px; flex: none; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: var(--ink); }
+  .company h1 { font-size: 19px; font-weight: 700; color: var(--ink); line-height: 1.2; margin-bottom: 3px; }
+  .company p { font-size: 10.5px; } .company p.gstin { font-weight: 700; color: var(--ink); }
+  .stamp { position: absolute; right: 18px; top: 14px; transform: rotate(-9deg); font-size: 16px; font-weight: 700; letter-spacing: 3px; padding: 1px 12px; border: 3px solid currentColor; border-radius: 4px; }
+  .stamp.paid { color: var(--green); } .stamp.cancelled { color: var(--red); }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1.5px solid var(--line); }
+  .two > div { padding: 9px 12px; }
+  .two > div + div { border-left: 1.5px solid var(--line); }
+  .two h4 { font-size: 9.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+  .party-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .two p { font-size: 10.5px; } .two .strong { font-weight: 700; color: var(--ink); }
+  .docno { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+  .meta small { display: block; font-size: 9px; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .meta b { display: block; font-size: 11px; color: var(--ink); font-weight: 600; }
+
+  table.items { width: 100%; border-collapse: collapse; }
+  table.items thead { display: table-header-group; }
+  table.items th { background: var(--accent-soft); font-size: 9.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; padding: 7px 7px; text-align: left; border: 1px solid var(--line); border-left: 0; color: var(--ink); white-space: nowrap; }
+  table.items th:last-child, table.items td:last-child { border-right: 0; }
+  table.items td { padding: 8px 7px; border-right: 1px solid #999; border-bottom: 1px solid #999; vertical-align: top; font-size: 10.5px; }
+  table.items tr { page-break-inside: avoid; }
+  table.items .r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .item-name { color: var(--ink); font-weight: 700; }
+  .item-sub { display: block; color: var(--muted); font-size: 9px; }
+
+  .summary { display: grid; grid-template-columns: 1fr 255px; border-top: 1.5px solid var(--line); page-break-inside: avoid; }
+  .words { padding: 10px 12px; border-right: 1.5px solid var(--line); }
+  .label { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .amount-words { font-size: 11.5px; color: var(--ink); font-weight: 700; margin-top: 3px; }
+  .qty { margin-top: 8px; font-size: 10px; color: var(--muted); }
+  .totals { padding: 6px 12px; }
+  .t-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; font-size: 11px; }
+  .t-row span:last-child { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+  .t-grand { display: flex; justify-content: space-between; margin: 6px -12px 0; padding: 8px 12px; background: var(--accent-soft); border-top: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line); font-size: 13px; font-weight: 700; color: var(--ink); }
+  .t-row.received span:last-child { color: var(--green); }
+  .t-row.due { font-weight: 700; padding-top: 6px; }
+
+  .bottom { display: grid; grid-template-columns: 1fr 230px; border-top: 1.5px solid var(--line); page-break-inside: avoid; }
+  .notes { padding: 10px 12px; border-right: 1.5px solid var(--line); }
+  .notes h4 { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; font-weight: 700; }
+  .notes p { font-size: 10px; margin-bottom: 7px; white-space: pre-line; }
+  .sign { padding: 8px 12px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; min-height: 110px; }
+  .sign .for { font-size: 10px; font-weight: 700; color: var(--ink); }
+  .sig-box { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .sign img { max-height: 52px; max-width: 170px; object-fit: contain; }
+  .sign .line { border-top: 1px solid var(--ink); padding-top: 4px; font-size: 10px; font-weight: 600; color: var(--ink); }
+  .foot { margin-top: 8px; display: flex; justify-content: space-between; font-size: 9px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="title-bar"><span class="t">{{docTitle}}</span><span class="c">Original for recipient</span></div>
+
+  <div class="company">
+    {{logoBlock}}
+    <div>
+      <h1>{{companyName}}</h1>
+      {{companyLines}}
+    </div>
+    {{stamp}}
+  </div>
+
+  <div class="two">
+    <div>
+      <h4>Billed to</h4>
+      <p class="party-name">{{customerName}}</p>
+      {{customerLines}}
+    </div>
+    <div>
+      <div class="docno">{{docNumber}}</div>
+      <div class="meta">{{metaBlock}}</div>
+    </div>
+  </div>
+
+  <table class="items">
+    <thead><tr>
+      <th style="width:26px">Sr</th><th>Description of goods / services</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Taxable</th><th class="r">GST</th><th class="r">Amount</th>
+    </tr></thead>
+    <tbody>{{items}}</tbody>
+  </table>
+
+  <div class="summary">
+    <div class="words">
+      <div class="label">Total amount in words</div>
+      <div class="amount-words">{{amountInWords}}</div>
+      <div class="qty">Items / Qty: {{totalItemsQty}}</div>
+    </div>
+    <div class="totals">
+      <div class="t-row"><span>Taxable amount</span><span>₹{{subTotal}}</span></div>
+      {{taxRows}}
+      <div class="t-grand"><span>Total</span><span>₹{{billAmount}}</span></div>
+      {{payableBlock}}
+    </div>
+  </div>
+
+  <div class="bottom">
+    {{notesBlock}}
+    <div class="sign">
+      <div class="for">For {{companyName}}</div>
+      <div class="sig-box">{{signatureImg}}</div>
+      <div class="line">Authorized Signatory</div>
+    </div>
+  </div>
+</div>
+<div class="foot"><span>This is a computer-generated document.</span><span>Created with Bookwise</span></div>
+</body>
+</html>

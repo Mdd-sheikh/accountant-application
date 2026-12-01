@@ -5,7 +5,7 @@ import { toast } from "react-toastify";
 import "./Customer.css";
 import { Context } from "../../context/Context";
 import Modal from "../components/Modal";
-import { authHeaders, formatINR } from "../../utils/format";
+import { authHeaders, formatINR, formatINRWhole } from "../../utils/format";
 
 const GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
@@ -158,7 +158,7 @@ const Customer = () => {
 
       <div className="cu-stats">
         <div className="ac-card"><span>Customers</span><b>{UserCustomerData.length}</b></div>
-        <div className="ac-card"><span>Total to collect</span><b className="warn">{formatINR(totalOutstanding)}</b></div>
+        <div className="ac-card"><span>Total to collect</span><b className="warn">{formatINRWhole(totalOutstanding)}</b></div>
       </div>
 
       <div className="ac-card cu-panel">

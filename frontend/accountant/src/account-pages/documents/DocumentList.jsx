@@ -8,7 +8,7 @@ import Modal from "../components/Modal";
 import StatusBadge from "../components/StatusBadge";
 import ShareModal from "./ShareModal";
 import { DOCS } from "./docConfig";
-import { STATUS_META, apiError, authHeaders, downloadCSV, downloadPDF, formatDate, formatINR } from "../../utils/format";
+import { STATUS_META, apiError, authHeaders, downloadCSV, downloadPDF, formatDate, formatINR, formatINRWhole } from "../../utils/format";
 
 /** List page for quotations, proforma invoices, challans, credit notes and returns. */
 const DocumentList = ({ type }) => {
@@ -86,7 +86,7 @@ const DocumentList = ({ type }) => {
   const pdf = async (d) => {
     try {
       await downloadPDF(axios, `${API_URL}/documents/pdf/${d._id}`, `${cfg.label}-${d.docNumber.replace(/\//g, "-")}.pdf`);
-    } catch { toast.error("Could not generate the PDF. Please try again."); }
+    } catch (e) { toast.error(e.message); }
   };
 
   const setStatus = async (d, status) => {
@@ -154,7 +154,7 @@ const DocumentList = ({ type }) => {
 
       <div className="dl-stats">
         <div className="ac-card"><span>{cfg.plural}</span><b>{filtered.length}</b></div>
-        <div className="ac-card"><span>Total value</span><b>{formatINR(total)}</b></div>
+        <div className="ac-card"><span>Total value</span><b>{formatINRWhole(total)}</b></div>
         <div className="ac-card"><span>{type === "quotation" ? "Awaiting reply" : type === "challan" ? "Not yet invoiced" : "Open"}</span><b>{docs.filter((d) => ["draft", "sent", "dispatched", "delivered"].includes(d.status)).length}</b></div>
       </div>
 

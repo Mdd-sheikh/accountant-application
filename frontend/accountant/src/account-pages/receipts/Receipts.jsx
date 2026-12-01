@@ -2,7 +2,7 @@ import React, { useContext, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import "./Receipts.css";
 import { Context } from "../../context/Context";
-import { downloadCSV, formatDate, formatINR, todayISO } from "../../utils/format";
+import { downloadCSV, formatDate, formatINR, todayISO, formatINRWhole } from "../../utils/format";
 
 /** Every payment received against invoices, newest first. Built from the loaded invoices. */
 const Receipts = () => {
@@ -63,8 +63,8 @@ const Receipts = () => {
       </div>
 
       <div className="rc-stats">
-        <div className="ac-card"><span>Money received</span><b className="rc-green">{formatINR(totalCash)}</b></div>
-        <div className="ac-card"><span>Credit note adjustments</span><b>{formatINR(totalCredit)}</b></div>
+        <div className="ac-card"><span>Money received</span><b className="rc-green">{formatINRWhole(totalCash)}</b></div>
+        <div className="ac-card"><span>Credit note adjustments</span><b>{formatINRWhole(totalCredit)}</b></div>
         <div className="ac-card"><span>Entries</span><b>{shown.length}</b></div>
       </div>
 

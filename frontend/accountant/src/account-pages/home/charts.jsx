@@ -71,7 +71,7 @@ export const RevenueChart = ({ data }) => {
         {ticks.map((t) => (
           <g key={t}>
             <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#e6eaf3" strokeDasharray={t === 0 ? "0" : "4 4"} />
-            <text x={pad.l - 8} y={y(t) + 4} textAnchor="end" className="hm-axis">{compactINR(t)}</text>
+            <text x={pad.l - 8} y={y(t) + 4} textAnchor="end" className="hm-axis hm-yl">{compactINR(t)}</text>
           </g>
         ))}
 
@@ -90,7 +90,7 @@ export const RevenueChart = ({ data }) => {
                 animate={{ y: pad.t + ih - h, height: h }}
                 transition={{ duration: 0.7, delay: i * 0.04, ease: "easeOut" }}
               />
-              <text x={x(i)} y={H - 10} textAnchor="middle" className="hm-axis">{d.label}</text>
+              <text x={x(i)} y={H - 10} textAnchor="middle" className={`hm-axis hm-xl hm-xl-${i % 2}`}>{d.label}</text>
             </g>
           );
         })}

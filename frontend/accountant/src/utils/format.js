@@ -1,4 +1,5 @@
 // Shared number / date formatting for the logged-in app (Indian conventions).
+import { toast } from "react-toastify";
 
 const inr = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -95,15 +96,51 @@ export const downloadCSV = (filename, rows) => {
   URL.revokeObjectURL(url);
 };
 
-/** Download an authenticated PDF from the API. */
-export const downloadPDF = async (axios, url, filename) => {
-  const res = await axios.get(url, { ...authHeaders(), responseType: "blob" });
-  const href = window.URL.createObjectURL(new Blob([res.data], { type: "application/pdf" }));
+/**
+ * Fetch a PDF from the API. On failure the thrown Error carries the server's real
+ * reason (the body of a failed blob request is a Blob, so it has to be read first).
+ * Returns { blob, logo, template } where `logo` is "embedded" | "none" | "failed".
+ */
+export const fetchPDFBlob = async (axios, url) => {
+  try {
+    const res = await axios.get(url, { ...authHeaders(), responseType: "blob" });
+    return { blob: res.data, logo: res.headers?.["x-pdf-logo"], template: res.headers?.["x-pdf-template"] };
+  } catch (err) {
+    let message = apiError(err, "The PDF could not be created. Please try again.");
+    try {
+      const text = await err.response?.data?.text?.();
+      const json = JSON.parse(text);
+      if (json?.message) message = json.message;
+    } catch { /* body was not JSON */ }
+    const e = new Error(message);
+    e.status = err.response?.status;
+    throw e;
+  }
+};
+
+/** A sentence for the user when the logo did not make it onto the PDF. */
+export const logoHint = (status) =>
+  status === "none"
+    ? "This PDF has no company logo. Upload one under Company → Logo, then download again."
+    : status === "failed"
+      ? "Your company logo could not be loaded for the PDF. Please upload it again under Company."
+      : "";
+
+export const saveBlob = (blob, filename) => {
+  const href = window.URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = href;
   a.download = filename;
   document.body.appendChild(a);
   a.click();
   a.remove();
-  window.URL.revokeObjectURL(href);
+  setTimeout(() => window.URL.revokeObjectURL(href), 1500);
+};
+
+/** Download an authenticated PDF from the API (throws an Error with a readable message). */
+export const downloadPDF = async (axios, url, filename) => {
+  const { blob, logo } = await fetchPDFBlob(axios, url);
+  saveBlob(blob, filename);
+  const hint = logoHint(logo);
+  if (hint) toast.info(hint, { autoClose: 8000 });
 };

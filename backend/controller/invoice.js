@@ -176,7 +176,7 @@ export const getInvoicePDF = async (req, res) => {
       return res.status(404).json({ message: "Invoice not found" });
     }
 
-    await generatePDF(data, res);
+    await generatePDF(data, res, "invoice", { template: req.query.template, accent: req.query.accent });
 
   } catch (error) {
     console.error("PDF ERROR 👉", error);

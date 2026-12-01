@@ -248,16 +248,16 @@ const Home = () => {
             </div>
           ) : (
             <div className="ac-table-wrap">
-              <table className="ac-table">
+              <table className="ac-table stack">
                 <thead><tr><th>Invoice</th><th>Customer</th><th>Date</th><th className="num">Amount</th><th>Status</th></tr></thead>
                 <tbody>
                   {recentInvoices.map((i) => (
                     <tr key={i._id}>
-                      <td className="strong">{i.invoiceNumber}</td>
-                      <td>{i.customer}</td>
-                      <td>{formatDate(i.date)}</td>
-                      <td className="num strong">{formatINR(i.totalAmount)}</td>
-                      <td><StatusBadge status={i.status} /></td>
+                      <td data-label="Invoice" className="strong">{i.invoiceNumber}</td>
+                      <td data-label="Customer">{i.customer}</td>
+                      <td data-label="Date">{formatDate(i.date)}</td>
+                      <td data-label="Amount" className="num strong">{formatINR(i.totalAmount)}</td>
+                      <td data-label="Status"><StatusBadge status={i.status} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -311,11 +311,11 @@ const Home = () => {
         <div className="ac-card" style={{ marginTop: 20 }}>
           <div className="ac-card-head"><h2>Best-selling items</h2></div>
           <div className="ac-table-wrap">
-            <table className="ac-table">
+            <table className="ac-table stack">
               <thead><tr><th>Item</th><th className="num">Qty sold</th><th className="num">Revenue</th></tr></thead>
               <tbody>
                 {topItems.map((i) => (
-                  <tr key={i.name}><td className="strong">{i.name}</td><td className="num">{i.quantity}</td><td className="num strong">{formatINR(i.revenue)}</td></tr>
+                  <tr key={i.name}><td data-label="Item" className="strong">{i.name}</td><td data-label="Qty sold" className="num">{i.quantity}</td><td data-label="Revenue" className="num strong">{formatINR(i.revenue)}</td></tr>
                 ))}
               </tbody>
             </table>

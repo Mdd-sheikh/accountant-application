@@ -130,3 +130,6 @@
 .cm-warn ul { margin: 6px 0 0 18px; padding: 0; display: grid; gap: 4px; }
 .cm-ok { padding: 12px 14px; border-radius: 12px; background: #e3f8ef; color: #0b7a55; font-size: 14px; font-weight: 600; }
 .cm-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.sh-err { font-size: 13px; line-height: 1.5; color: #c4282d; background: #fdecec; padding: 10px 12px; border-radius: 10px; margin: 0; }
+.sh-native .ac-btn { flex: 1 1 140px; }

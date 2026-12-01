@@ -262,3 +262,77 @@
   .profile-page table { display: block; overflow-x: auto; max-width: 100%; }
   .profile-page { overflow-x: hidden; }
 }
+
+/* ---------- grids must be allowed to shrink (stops phone overflow) ---------- */
+.inv-panel, .dl-panel, .it-panel, .cu-panel, .ex-panel, .rc-panel, .rp-panel, .hm-grid, .hm-stack { grid-template-columns: minmax(0, 1fr); }
+.hm-grid-main { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.account-content, .home, .sales, .dl, .de, .rec, .ex, .rc, .rp, .st { min-width: 0; }
+input[type="date"] { min-width: 0; }
+
+@media (max-width: 1000px) {
+  .hm-grid-main { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- phones: compact stat strips, denser dashboard ---------- */
+@media (max-width: 720px) {
+  .inv-summary, .dl-stats, .it-stats, .ex-stats, .rc-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; margin-bottom: 14px !important;
+  }
+  .inv-summary .ac-card, .dl-stats .ac-card, .it-stats .ac-card, .ex-stats .ac-card, .rc-stats .ac-card { padding: 12px 10px; }
+  .inv-summary span, .dl-stats span, .it-stats span, .ex-stats span, .rc-stats span { font-size: 11px; line-height: 1.3; }
+  .inv-summary b, .dl-stats b, .it-stats b, .ex-stats b, .rc-stats b { font-size: 15px !important; overflow-wrap: anywhere; }
+
+  .cu-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .cu-stats .ac-card { padding: 12px 10px; }
+  .cu-stats b { font-size: 16px !important; }
+
+  .inv-dates { flex-wrap: wrap; }
+  .inv-dates .ac-input { flex: 1 1 130px; min-width: 0; }
+  .ac-page-head { margin-bottom: 16px; }
+  .ac-page-head .ac-actions { width: 100%; }
+  .ac-page-head .ac-actions > .ac-btn { flex: 1 1 auto; }
+  .ac-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; padding: 0 4px 2px; }
+  .ac-tabs::-webkit-scrollbar { display: none; }
+  .ac-tab { flex: none; }
+}
+
+@media (max-width: 640px) {
+  /* dashboard */
+  .hm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .hm-kpi { flex-direction: column; gap: 10px; padding: 14px 12px; }
+  .hm-kpi-icon { width: 38px; height: 38px; font-size: 15px; border-radius: 11px; }
+  .hm-kpi-body h3 { font-size: 19px !important; margin: 2px 0 4px; }
+  .hm-kpi-body p { font-size: 12px; }
+  .hm-kpi-sub { font-size: 11.5px; }
+  .hm-mini { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; margin: 10px 0 16px !important; }
+  .hm-mini .ac-card { flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; }
+  .hm-mini b { font-size: 16px; }
+  .hm-yl { font-size: 22px; }
+  .hm-xl { font-size: 22px; }
+  .hm-xl-1 { display: none; }
+  .hm-chart svg { min-height: 170px; }
+  .hm-donut-ring { width: 150px; }
+}
+@media (max-width: 360px) {
+  .hm-kpis { grid-template-columns: 1fr !important; }
+}
+
+@media (max-width: 640px) {
+  .hm-range { flex: 1 1 0 !important; width: auto; min-width: 0 !important; }
+  .ac-page-head .ac-actions > .ac-btn:not(.ac-btn-primary):has(.fa-rotate) { flex: none; }
+}
+
+@media (max-width: 720px) {
+  /* cells with a second line (e.g. "per PCS", GSTIN) keep it under the value */
+  .ac-table.stack td:has(> .sub) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; }
+  .ac-table.stack td:has(> .sub) > .sub { grid-column: 2; }
+  .ac-table.stack td:has(> .sub)::before { grid-row: 1; }
+}
+
+/* dashboard fixes */
+.hm-range.ac-select { width: auto; min-width: 190px; }
+.hm-grid-main { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+.hm-grid .ac-table { min-width: 0; }
+.hm-grid .ac-table td, .hm-grid .ac-table th { padding-left: 12px; padding-right: 12px; }
+@media (max-width: 1000px) { .hm-grid-main { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .hm-range.ac-select { flex: 1 1 0; min-width: 0; } }

@@ -8,7 +8,7 @@ import Modal from '../components/Modal'
 import ShareModal from '../documents/ShareModal'
 import ComplianceModal from '../documents/ComplianceModal'
 import StatusBadge from '../components/StatusBadge'
-import { authHeaders, formatDate, formatINR } from '../../utils/format'
+import { authHeaders, downloadPDF, formatDate, formatINR, formatINRWhole } from '../../utils/format'
 
 const TABS = [
   { key: 'all', label: 'All' },
@@ -87,17 +87,9 @@ const Sale = () => {
   // ---------- actions ----------
   const downloadInvoicePDF = async (inv) => {
     try {
-      const res = await axios.get(`${API_URL}/invoice/get/invoicepdf/${inv._id}`, { ...authHeaders(), responseType: 'blob' })
-      const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }))
-      const link = document.createElement('a')
-      link.href = url
-      link.download = `invoice-${(inv.invoiceNumber || inv._id).replace(/\//g, '-')}.pdf`
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      window.URL.revokeObjectURL(url)
-    } catch {
-      toast.error('Could not generate the PDF. Please try again.')
+      await downloadPDF(axios, `${API_URL}/invoice/get/invoicepdf/${inv._id}`, `invoice-${(inv.invoiceNumber || inv._id).replace(/\//g, '-')}.pdf`)
+    } catch (e) {
+      toast.error(e.message)
     }
   }
 
@@ -172,9 +164,9 @@ const Sale = () => {
 
       {/* summary strip */}
       <div className="inv-summary">
-        <div className="ac-card"><span>Billed</span><b>{formatINR(totals.billed)}</b></div>
-        <div className="ac-card"><span>Received</span><b className="green">{formatINR(totals.received)}</b></div>
-        <div className="ac-card"><span>Outstanding</span><b className="amber">{formatINR(totals.balance)}</b></div>
+        <div className="ac-card"><span>Billed</span><b>{formatINRWhole(totals.billed)}</b></div>
+        <div className="ac-card"><span>Received</span><b className="green">{formatINRWhole(totals.received)}</b></div>
+        <div className="ac-card"><span>Outstanding</span><b className="amber">{formatINRWhole(totals.balance)}</b></div>
       </div>
 
       <div className="ac-card inv-panel">

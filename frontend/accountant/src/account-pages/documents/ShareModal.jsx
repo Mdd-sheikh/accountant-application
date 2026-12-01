@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import Modal from "../components/Modal";
 import { Context } from "../../context/Context";
-import { apiError, authHeaders, formatINR } from "../../utils/format";
+import { apiError, authHeaders, fetchPDFBlob, formatINR, logoHint, saveBlob } from "../../utils/format";
 
 // "98765 43210" / "+91 98765-43210" / "9876543210"  ->  "919876543210"
 const toWhatsAppNumber = (raw) => {
@@ -27,7 +27,10 @@ const ShareModal = ({ open, onClose, kind, item, label }) => {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [sharingFile, setSharingFile] = useState(false);
+  const [pdfFile, setPdfFile] = useState(null);
+  const [pdfState, setPdfState] = useState("idle");      // idle | loading | ready | error
+  const [pdfMsg, setPdfMsg] = useState("");
+  const [logoNote, setLogoNote] = useState("");
   const [mailReady, setMailReady] = useState(null);       // null = unknown
   const [mailing, setMailing] = useState("");
   const [noLink, setNoLink] = useState(false);          // server could not create a link
@@ -104,25 +107,52 @@ const ShareModal = ({ open, onClose, kind, item, label }) => {
     }
   };
 
-  // phones: attach the actual PDF to WhatsApp / Gmail / Drive …
-  const shareFile = async () => {
-    setSharingFile(true);
+  const pdfUrl = item
+    ? (kind === "invoice" ? `${API_URL}/invoice/get/invoicepdf/${item._id}` : `${API_URL}/documents/pdf/${item._id}`)
+    : "";
+  const pdfName = `${label}-${String(number).replace(/\//g, "-")}.pdf`;
+
+  // Build the PDF up front. Phones only allow the share sheet right after a tap, so the
+  // file has to be ready before the tap — waiting for the server first made it fail.
+  const loadPdf = useCallback(async () => {
+    setPdfState("loading");
+    setPdfMsg("");
     try {
-      const pdfUrl = kind === "invoice"
-        ? `${API_URL}/invoice/get/invoicepdf/${item._id}`
-        : `${API_URL}/documents/pdf/${item._id}`;
-      const res = await axios.get(pdfUrl, { ...authHeaders(), responseType: "blob" });
-      const file = new File([res.data], `${label}-${String(number).replace(/\//g, "-")}.pdf`, { type: "application/pdf" });
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: `${label} ${number}`, text: message });
+      const { blob, logo } = await fetchPDFBlob(axios, pdfUrl);
+      const file = new File([blob], pdfName, { type: "application/pdf" });
+      setPdfFile(file);
+      setPdfState("ready");
+      setLogoNote(logoHint(logo));
+      return file;
+    } catch (e) {
+      setPdfState("error");
+      setPdfMsg(e.message);
+      return null;
+    }
+  }, [pdfUrl, pdfName]);
+
+  const saveFile = (file) => saveBlob(file, file.name);
+
+  const shareFile = async () => {
+    if (pdfState === "error") return loadPdf();
+    if (pdfState !== "ready" || !pdfFile) return;
+    try {
+      if (navigator.canShare?.({ files: [pdfFile] })) {
+        await navigator.share({ files: [pdfFile], title: `${label} ${number}`, text: message });
       } else {
-        toast.info("Your browser can't attach files. Share the link instead.");
+        saveFile(pdfFile);
+        toast.info("Your browser can't attach files, so the PDF was saved. Attach it from your downloads.");
       }
     } catch (e) {
-      if (e?.name !== "AbortError") toast.error("Could not share the PDF");
-    } finally {
-      setSharingFile(false);
+      if (e?.name === "AbortError") return;           // the person closed the share sheet
+      saveFile(pdfFile);
+      toast.info("Sharing was blocked by the browser, so the PDF was saved to your device. Attach it from there.");
     }
+  };
+
+  const downloadNow = async () => {
+    const file = pdfFile || (await loadPdf());
+    if (file) saveFile(file);
   };
 
   const disableLink = async () => {
@@ -153,6 +183,15 @@ const ShareModal = ({ open, onClose, kind, item, label }) => {
 
   const canNative = typeof navigator !== "undefined" && !!navigator.share;
   const canFiles = typeof navigator !== "undefined" && !!navigator.canShare;
+
+  // start building the PDF as soon as the dialog opens (only where files can be shared)
+  useEffect(() => {
+    setPdfFile(null);
+    setPdfState("idle");
+    setPdfMsg("");
+    setLogoNote("");
+    if (open && item && canFiles) loadPdf();
+  }, [open, item?._id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <Modal open={open} onClose={onClose} title={`Share ${label} ${number || ""}`} width={560}>
@@ -217,20 +256,24 @@ const ShareModal = ({ open, onClose, kind, item, label }) => {
             </div>
           </div>
 
-          {(canNative || canFiles) && (
-            <div className="sh-native">
-              {canFiles && (
-                <button className="ac-btn ac-btn-primary" onClick={shareFile} disabled={sharingFile}>
-                  <i className="fa-solid fa-paperclip" /> {sharingFile ? "Preparing PDF…" : "Share PDF file"}
-                </button>
-              )}
-              {canNative && (
-                <button className="ac-btn ac-btn-ghost" onClick={nativeShare}>
-                  <i className="fa-solid fa-share-nodes" /> More apps…
-                </button>
-              )}
-            </div>
-          )}
+          <div className="sh-native">
+            {canFiles && (
+              <button className="ac-btn ac-btn-primary" onClick={shareFile} disabled={pdfState === "loading"}>
+                <i className={`fa-solid ${pdfState === "error" ? "fa-rotate" : "fa-paperclip"}`} />
+                {pdfState === "loading" ? " Preparing PDF…" : pdfState === "error" ? " Try again" : " Share PDF file"}
+              </button>
+            )}
+            <button className="ac-btn ac-btn-ghost" onClick={downloadNow} disabled={pdfState === "loading"}>
+              <i className="fa-solid fa-download" /> Download PDF
+            </button>
+            {canNative && (
+              <button className="ac-btn ac-btn-ghost" onClick={nativeShare}>
+                <i className="fa-solid fa-share-nodes" /> More apps…
+              </button>
+            )}
+          </div>
+          {pdfState === "error" && <p className="sh-err"><i className="fa-solid fa-circle-exclamation" /> {pdfMsg}</p>}
+          {logoNote && <p className="sh-note" style={{ color: "#8a5a10" }}><i className="fa-solid fa-image" /> {logoNote}</p>}
 
           <p className="sh-note">
             {link && (

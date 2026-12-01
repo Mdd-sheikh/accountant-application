@@ -5,7 +5,7 @@ import "./Expenses.css";
 import { Context } from "../../context/Context";
 import Modal from "../components/Modal";
 import { GST_SLABS, PAY_METHODS } from "../documents/docConfig";
-import { apiError, authHeaders, compactINR, downloadCSV, formatDate, formatINR, todayISO } from "../../utils/format";
+import { apiError, authHeaders, compactINR, downloadCSV, formatDate, formatINR, todayISO, formatINRWhole } from "../../utils/format";
 
 const CATEGORIES = [
   "Rent", "Salary", "Utilities", "Travel", "Office supplies", "Marketing",
@@ -126,8 +126,8 @@ const Expenses = () => {
       </div>
 
       <div className="ex-stats">
-        <div className="ac-card"><span>Total spent</span><b>{formatINR(totals.total)}</b></div>
-        <div className="ac-card"><span>Input GST paid</span><b>{formatINR(totals.gst)}</b></div>
+        <div className="ac-card"><span>Total spent</span><b>{formatINRWhole(totals.total)}</b></div>
+        <div className="ac-card"><span>Input GST paid</span><b>{formatINRWhole(totals.gst)}</b></div>
         <div className="ac-card"><span>Entries</span><b>{shown.length}</b></div>
       </div>
 

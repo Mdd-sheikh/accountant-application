@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 import "./Item.css";
 import { Context } from "../../context/Context";
 import Modal from "../components/Modal";
-import { authHeaders, formatINR } from "../../utils/format";
+import { authHeaders, formatINR, formatINRWhole } from "../../utils/format";
 
 const GST_SLABS = [0, 0.1, 0.25, 1.5, 3, 5, 6, 7.5, 12, 18, 28];
 const UNITS = ["PCS", "KG", "GM", "LTR", "MTR", "BOX", "BAG", "BAL", "SET", "HRS", "NOS", "OTH"];
@@ -135,7 +135,7 @@ const Item = () => {
 
             <div className="it-stats">
                 <div className="ac-card"><span>Total items</span><b>{stats.total}</b></div>
-                <div className="ac-card"><span>Stock value</span><b>{formatINR(stats.value)}</b></div>
+                <div className="ac-card"><span>Stock value</span><b>{formatINRWhole(stats.value)}</b></div>
                 <div className="ac-card"><span>Low stock (≤ 5)</span><b className={stats.low ? "warn" : ""}>{stats.low}</b></div>
             </div>
 
