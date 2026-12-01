@@ -3,7 +3,8 @@
 
 import { UserRegister } from "../models/User.js";
 import { mailConfigured, sendMail } from "./mailer.js";
-import { sendTemplate, toWhatsAppNumber, whatsappConfigured, maskPhone } from "./whatsapp.js";
+import { sendTemplate, toWhatsAppNumber, whatsappConfigured, whatsappExpiryConfigured, maskPhone } from "./whatsapp.js";
+import Subscription from "../models/subscription.js";
 import { fetchPayment } from "./razorpay.js";
 import { siteOrigin } from "./origin.js";
 import { PLANS } from "./plans.js";
@@ -64,6 +65,10 @@ export const notifySubscriptionPaid = async ({ order, paymentId, sub }) => {
   let contact = "";
   try { contact = (await fetchPayment(paymentId))?.contact || ""; } catch { /* optional */ }
 
+  // remember the number for later notices (e.g. expiry reminders)
+  const saved = toWhatsAppNumber(contact);
+  if (saved) Subscription.updateOne({ userId: order.userId }, { $set: { contact: saved } }).catch(() => {});
+
   // ---- email ----
   if (mailConfigured() && user.email) {
     try {
@@ -101,6 +106,53 @@ export const notifySubscriptionPaid = async ({ order, paymentId, sub }) => {
       result.whatsapp = r.ok ? "sent" : "failed";
       if (r.ok) result.whatsappTo = maskPhone(to);
     }
+  }
+  return result;
+};
+
+// ---------- expiry reminders ----------
+const expiryCopy = (plan, date, stage) =>
+  stage.name === "expired"
+    ? { subject: `Your Bookwise ${plan} plan has expired`, head: "Your plan has expired", body: `Your ${plan} plan ended on ${date}, so the Free limits apply again. Renew any time to get your limits back.` }
+    : {
+        subject: stage.name === "tomorrow" ? `Your Bookwise ${plan} plan ends tomorrow` : `Your Bookwise ${plan} plan ends in ${stage.daysLeft} days`,
+        head: stage.name === "tomorrow" ? "Your plan ends tomorrow" : `Your plan ends in ${stage.daysLeft} days`,
+        body: `Your ${plan} plan is valid until ${date}. Renew before then and the extra time is added after your current end date, so you lose nothing.`,
+      };
+
+/** Same result shape as notifySubscriptionPaid. */
+export const notifySubscriptionExpiry = async ({ user, sub, stage }) => {
+  const result = { email: "not_configured", whatsapp: "not_configured" };
+  const plan = PLANS[sub.plan]?.name || sub.plan;
+  const date = day(sub.currentPeriodEnd);
+  const c = expiryCopy(plan, date, stage);
+
+  if (mailConfigured() && user.email) {
+    try {
+      const origin = siteOrigin("");
+      const link = origin ? `${origin}/503/billing` : "";
+      await sendMail({
+        to: user.email,
+        subject: c.subject,
+        text: [`Hello ${user.name},`, "", c.body, ...(link ? ["", `Renew here: ${link}`] : []), "", "Thank you!"].join("\n"),
+        html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;color:#111936;line-height:1.6">
+          <div style="background:${stage.name === "expired" ? "#c0392b" : "#d98013"};color:#fff;border-radius:16px 16px 0 0;padding:22px 28px"><div style="font-size:22px;font-weight:700">${esc(c.head)}</div></div>
+          <div style="border:1px solid #e6eaf3;border-top:0;border-radius:0 0 16px 16px;padding:22px 28px">
+            <p>Hello ${esc(user.name)},</p><p>${esc(c.body)}</p>
+            ${link ? `<p style="text-align:center;margin:22px 0 6px"><a href="${esc(link)}" style="background:#2a6ef5;color:#fff;padding:12px 26px;border-radius:10px;text-decoration:none;display:inline-block;font-weight:700">Renew my plan</a></p>` : ""}
+          </div></div>`,
+        fromName: "Bookwise",
+      });
+      result.email = "sent";
+    } catch (err) {
+      console.error("EXPIRY EMAIL ERROR 👉", err.message);
+      result.email = "failed";
+    }
+  }
+
+  if (whatsappExpiryConfigured() && sub.contact) {
+    const r = await sendTemplate({ to: sub.contact, template: process.env.WHATSAPP_EXPIRY_TEMPLATE, params: [user.name, plan, date] });
+    result.whatsapp = r.ok ? "sent" : "failed";
   }
   return result;
 };

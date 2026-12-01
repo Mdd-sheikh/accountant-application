@@ -30,6 +30,7 @@ const PAGES = [
   { label: "Expenses", to: "/503/expenses", icon: "fa-receipt", kw: "costs" },
   { label: "Receipts", to: "/503/receipts", icon: "fa-indian-rupee-sign", kw: "payments received" },
   { label: "Reports", to: "/503/reports", icon: "fa-chart-pie", kw: "gst hsn profit loss ageing" },
+  { label: "Insights — forecast, late payers, checks", to: "/503/insights", icon: "fa-wand-magic-sparkles", kw: "forecast cash flow score late payers health check search ask" },
   { label: "Company profile & invoice design", to: "/503/company", icon: "fa-building", kw: "logo upi bank reminders template" },
   { label: "Settings", to: "/503/account", icon: "fa-gear", kw: "profile team password signature activity" },
 ];
@@ -52,6 +53,11 @@ const CommandPalette = ({ open, onClose }) => {
     const query = q.trim().toLowerCase();
     const match = (...vals) => !query || vals.some((v) => String(v || "").toLowerCase().includes(query));
     const out = [];
+
+    // a sentence like "unpaid invoices over 10k" goes to smart search
+    if (/\b(unpaid|paid|overdue|pending|outstanding|partial|partially|cancelled|over|above|under|below|between|last|this|next|due|biggest|largest|smallest|oldest)\b|₹/i.test(query) && query.length >= 4) {
+      out.push({ group: "Smart search", label: `Search invoices: “${q.trim()}”`, sub: "Understands unpaid, overdue, amounts, dates and names", icon: "fa-wand-magic-sparkles", to: `/503/insights?ask=${encodeURIComponent(q.trim())}` });
+    }
 
     if (canWrite) ACTIONS.filter((a) => match(a.label, a.kw)).slice(0, query ? 6 : 7).forEach((a) => out.push({ group: "Create", ...a }));
     if (query) {

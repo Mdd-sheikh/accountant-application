@@ -9,6 +9,13 @@ const subscriptionSchema = new mongoose.Schema({
     currentPeriodStart: Date,
     currentPeriodEnd: Date,
 
+    // mobile number from the last payment (used for WhatsApp notices)
+    contact: String,
+    // which expiry reminder was already sent for which period end
+    remind7For: Date,
+    remind1For: Date,
+    remindExpiredFor: Date,
+
     // every successful payment, newest last
     payments: [{
         orderId: String,

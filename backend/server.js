@@ -21,6 +21,7 @@ import teamRouter from './routes/teamRouter.js'
 import { startScheduler } from './utils/scheduler.js'
 import billingRouter from './routes/billingRouter.js'
 import activityRouter from './routes/activityRouter.js'
+import smartRouter from './routes/smartRouter.js'
 import activityLogger from './middleware/activity.js'
 
 dotenv.config()
@@ -57,6 +58,7 @@ app.use("/api/compliance", complianceRouter)
 app.use("/api/team", teamRouter)
 app.use("/api/billing", billingRouter)
 app.use("/api/activity", activityRouter)
+app.use("/api/smart", smartRouter)
 
 
 // mongo db cnnection

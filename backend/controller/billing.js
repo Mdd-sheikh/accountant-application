@@ -4,6 +4,7 @@ import Subscription from "../models/subscription.js";
 import BillingOrder from "../models/billingOrder.js";
 import { PLANS, PLAN_ORDER, CYCLES, getPlanState, isEnforced, periodEnd } from "../utils/plans.js";
 import { checkMail } from "../utils/mailer.js";
+import { checkAI } from "../utils/ai.js";
 import { whatsappConfigured } from "../utils/whatsapp.js";
 import { notifySubscriptionPaid } from "../utils/subscriptionNotify.js";
 import { checkCredentials, createOrder, razorpayConfigured, razorpayKeyId, verifyPaymentSignature, verifyWebhookSignature } from "../utils/razorpay.js";
@@ -13,7 +14,7 @@ const fail = (res, code, message) => res.status(code).json({ success: false, mes
 const publicPlan = (p) => ({
   key: p.key, name: p.name, price: p.price,
   invoiceLimit: p.invoiceLimit, invoicePeriod: p.invoicePeriod,
-  teamMembers: p.teamMembers, recurring: p.recurring,
+  teamMembers: p.teamMembers, recurring: p.recurring, ai: p.ai,
 });
 
 // ============ GET /api/billing/plans  (no login: the pricing page uses it too) ============
@@ -188,8 +189,8 @@ export const webhook = async (req, res) => {
 export const checkPayments = async (req, res) => {
   try {
     const result = await checkCredentials();
-    const mail = await checkMail();
-    res.status(200).json({ success: true, ...result, mail, whatsappConfigured: whatsappConfigured() });
+    const [mail, ai] = await Promise.all([checkMail(), checkAI()]);
+    res.status(200).json({ success: true, ...result, mail, ai, whatsappConfigured: whatsappConfigured() });
   } catch (error) {
     res.status(200).json({ success: true, ok: false, reason: error.message });
   }

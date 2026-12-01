@@ -1,0 +1,30 @@
+import express from "express";
+import multer from "multer";
+import auth from "../middleware/auth.js";
+import rateLimit from "../middleware/rateLimit.js";
+import { getRisk, getForecast, searchInvoices, checkInvoice, scanHealth, parseInvoice } from "../controller/smart.js";
+
+const smartRouter = express.Router();
+
+// the bill photo is read in memory and never stored
+const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"];
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, cb) => cb(ALLOWED.includes(file.mimetype) ? null : new multer.MulterError("LIMIT_UNEXPECTED_FILE", "file"), ALLOWED.includes(file.mimetype)),
+});
+const oneFile = (req, res, next) =>
+  upload.single("file")(req, res, (err) => {
+    if (!err) return next();
+    const big = err.code === "LIMIT_FILE_SIZE";
+    res.status(400).json({ success: false, message: big ? "That file is too large (5 MB max)." : "Please upload a photo (JPG, PNG, WebP) or a PDF." });
+  });
+
+smartRouter.get("/risk", auth, getRisk);
+smartRouter.get("/forecast", auth, getForecast);
+smartRouter.get("/health", auth, rateLimit({ windowMs: 60_000, max: 10 }), scanHealth);
+smartRouter.get("/search", auth, rateLimit({ windowMs: 60_000, max: 60 }), searchInvoices);
+smartRouter.post("/check", auth, rateLimit({ windowMs: 60_000, max: 120 }), checkInvoice);
+smartRouter.post("/parse-invoice", auth, rateLimit({ windowMs: 60_000, max: 12 }), oneFile, parseInvoice);
+
+export default smartRouter;

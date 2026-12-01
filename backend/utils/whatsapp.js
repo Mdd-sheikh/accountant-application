@@ -19,6 +19,12 @@ const clean = (v) => String(v || "").trim().replace(/^["']+|["']+$/g, "").trim()
 export const whatsappConfigured = () =>
   !!(clean(process.env.WHATSAPP_TOKEN) && clean(process.env.WHATSAPP_PHONE_NUMBER_ID) && clean(process.env.WHATSAPP_TEMPLATE));
 
+// Expiry reminder template (optional): WHATSAPP_EXPIRY_TEMPLATE with three variables:
+//   {{1}} customer name   {{2}} plan name   {{3}} expiry date
+//   "Hi {{1}}, your Bookwise {{2}} plan ends on {{3}}. Renew in Plan & billing to keep your limits. Thank you!"
+export const whatsappExpiryConfigured = () =>
+  !!(clean(process.env.WHATSAPP_TOKEN) && clean(process.env.WHATSAPP_PHONE_NUMBER_ID) && clean(process.env.WHATSAPP_EXPIRY_TEMPLATE));
+
 /** "98765 43210", "+91 98765-43210", "09876543210" -> "919876543210" (or "" if it is not a valid Indian mobile) */
 export const toWhatsAppNumber = (raw) => {
   let d = String(raw || "").replace(/\D/g, "");
@@ -30,8 +36,9 @@ export const toWhatsAppNumber = (raw) => {
 export const maskPhone = (n) => (n ? `+${n.slice(0, 2)} ••••• ${n.slice(-4)}` : "");
 
 /** Sends the template. Returns { ok, reason } — never throws. */
-export const sendTemplate = async ({ to, params }) => {
-  if (!whatsappConfigured()) return { ok: false, reason: "not_configured" };
+export const sendTemplate = async ({ to, params, template }) => {
+  const name = clean(template || process.env.WHATSAPP_TEMPLATE);
+  if (!(clean(process.env.WHATSAPP_TOKEN) && clean(process.env.WHATSAPP_PHONE_NUMBER_ID) && name)) return { ok: false, reason: "not_configured" };
   try {
     await axios.post(
       `https://graph.facebook.com/v20.0/${clean(process.env.WHATSAPP_PHONE_NUMBER_ID)}/messages`,
@@ -40,7 +47,7 @@ export const sendTemplate = async ({ to, params }) => {
         to,
         type: "template",
         template: {
-          name: clean(process.env.WHATSAPP_TEMPLATE),
+          name,
           language: { code: clean(process.env.WHATSAPP_TEMPLATE_LANG) || "en" },
           components: [{ type: "body", parameters: params.map((text) => ({ type: "text", text: String(text).slice(0, 120) })) }],
         },

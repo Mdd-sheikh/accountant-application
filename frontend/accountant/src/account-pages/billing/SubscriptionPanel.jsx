@@ -38,6 +38,10 @@ const SubscriptionPanel = () => {
       if (data.mail) {
         if (data.mail.ok) toast.success("Email is working — payment receipts will be emailed.", { autoClose: 7000 });
         else toast.warn(data.mail.configured ? `Receipt emails will fail: ${data.mail.reason}` : "Receipt emails are off — set SMTP_HOST, SMTP_USER and SMTP_PASS on the server.", { autoClose: 15000 });
+        if (data.ai) {
+          if (data.ai.ok) toast.success(`AI is working (${data.ai.provider === "gemini" ? "Google Gemini" : "Claude"}, ${data.ai.model}) — Smart fill can read photos and PDFs.`, { autoClose: 8000 });
+          else toast.warn(data.ai.configured ? `AI key problem (${data.ai.provider}): ${data.ai.reason}` : "Smart fill reads typed text only — add GEMINI_API_KEY (or ANTHROPIC_API_KEY) on the server to read photos and PDFs.", { autoClose: 15000 });
+        }
         toast.info(data.whatsappConfigured ? "WhatsApp receipts are switched on." : "WhatsApp receipts are off (optional) — they need Meta WhatsApp Cloud API settings.", { autoClose: 7000 });
       }
       if (data.ok) toast.success(`Razorpay is connected (${data.mode} mode).${data.webhookSecretSet ? "" : " Tip: add RAZORPAY_WEBHOOK_SECRET so payments are confirmed even if a customer closes the tab."}`, { autoClose: 9000 });

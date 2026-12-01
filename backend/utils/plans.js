@@ -14,19 +14,19 @@ export const PLANS = {
     key: "free", name: "Free",
     price: { monthly: 0, yearly: 0 },
     invoiceLimit: 10, invoicePeriod: "lifetime",
-    teamMembers: 0, recurring: false,
+    teamMembers: 0, recurring: false, ai: false,
   },
   standard: {
     key: "standard", name: "Standard",
     price: { monthly: 5, yearly: 50 },
     invoiceLimit: 100, invoicePeriod: "month",
-    teamMembers: 2, recurring: true,
+    teamMembers: 2, recurring: true, ai: true,
   },
   premium: {
     key: "premium", name: "Premium",
     price: { monthly: 10, yearly: 100 },
     invoiceLimit: null, invoicePeriod: "month",
-    teamMembers: 10, recurring: true,
+    teamMembers: 10, recurring: true, ai: true,
   },
 };
 
@@ -128,7 +128,7 @@ export const getPlanState = async (userId, now = new Date()) => {
       nearLimit: limit !== null && used >= Math.ceil(limit * 0.8),
     },
     team: { used: members, limit: plan.teamMembers },
-    features: { recurring: plan.recurring },
+    features: { recurring: plan.recurring, ai: plan.ai },
     suggested: next,
   };
 };
@@ -153,7 +153,9 @@ export const assertFeature = async (userId, feature) => {
     "PLAN_FEATURE",
     feature === "recurring"
       ? "Recurring invoices are available on the Standard and Premium plans."
-      : "This feature is not included in your plan.",
+      : feature === "ai"
+        ? "Creating an invoice from a message or a photo is available on the Standard and Premium plans."
+        : "This feature is not included in your plan.",
     { plan: s.plan, feature, upgradeTo: s.suggested },
   );
 };

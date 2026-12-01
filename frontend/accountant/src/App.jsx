@@ -35,6 +35,7 @@ import Recurring from './account-pages/recurring/Recurring';
 import Ledger from './account-pages/ledger/Ledger';
 import BillingPage from './account-pages/billing/Billing';
 import UpgradeModal from './account-pages/billing/UpgradeModal';
+import Insights from './account-pages/insights/Insights';
 import './account-pages/account-ui.css';
 import Privacy from './pages/legal/Privacy';
 import Terms from './pages/legal/Terms';
@@ -114,6 +115,7 @@ const App = () => {
                   <Route path='recurring' element={<Recurring/>}/>
                   <Route path='ledger/:id' element={<Ledger/>}/>
                   <Route path='billing' element={<BillingPage/>}/>
+                  <Route path='insights' element={<Insights/>}/>
                   <Route path='expenses' element={<Expenses/>}/>
                   <Route path='receipts' element={<Receipts/>}/>
                   <Route path='reports' element={<Reports/>}/>

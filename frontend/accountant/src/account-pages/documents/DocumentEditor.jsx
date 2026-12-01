@@ -6,6 +6,8 @@ import "./documents.css";
 import { Context } from "../../context/Context";
 import Modal from "../components/Modal";
 import ShareModal from "./ShareModal";
+import SmartFillModal from "./SmartFillModal";
+import { SmartChecks, RiskBanner } from "./SmartChecks";
 import { DOCS, GST_SLABS, PAY_METHODS } from "./docConfig";
 import { INDIAN_STATES, isInterState } from "../../utils/states";
 import { addDaysISO, apiError, authHeaders, formatINR, todayISO } from "../../utils/format";
@@ -57,6 +59,9 @@ const DocumentEditor = ({ type }) => {
   const [errors, setErrors] = useState({});
   const [sharing, setSharing] = useState(null);
   const [quickCustomer, setQuickCustomer] = useState(null);
+  const [smartOpen, setSmartOpen] = useState(false);
+  const [issues, setIssues] = useState([]);
+  const [risk, setRisk] = useState(null);
 
   const company = companyList.find((c) => c._id === companyId);
   const customer = UserCustomerData.find((c) => c._id === customerId);
@@ -172,6 +177,57 @@ const DocumentEditor = ({ type }) => {
     [invoices, customerId]
   );
 
+  // ---------- smart fill: load what was read from a message / photo ----------
+  const applyDraft = (draft, meta = {}) => {
+    const c = draft.customer || {};
+    if (c.matchedId && UserCustomerData.some((x) => x._id === c.matchedId)) setCustomerId(c.matchedId);
+    else if (c.name) setQuickCustomer({ name: c.name, phone: c.phone || "", email: c.email || "", gstNumber: c.gstin || "" });
+
+    const fresh = (draft.items || []).map((i) => ({
+      key: Math.random().toString(36).slice(2), name: i.name, hsnCode: i.hsn || "", unit: i.unit || "",
+      quantity: String(i.quantity ?? 1), price: i.price == null ? "" : String(i.price), discount: i.discount ? String(i.discount) : "",
+      gstRate: String(GST_SLABS.includes(Number(i.gstRate)) ? i.gstRate : 18),
+    }));
+    if (fresh.length) setLines(fresh);
+    if (draft.dueInDays != null && cfg.dueLabel) setDueDate(addDaysISO(draft.dueInDays));
+    if (draft.invoiceDate) setDate(draft.invoiceDate);
+    if (draft.placeOfSupplyCode) setPlaceOfSupply(INDIAN_STATES.find((s) => s.startsWith(draft.placeOfSupplyCode)) || "");
+    if (draft.notes) setNotes((n) => n || draft.notes);
+
+    setSmartOpen(false);
+    toast.success("Filled in from your message — please check every line before saving.", { autoClose: 7000 });
+    if (meta.note) toast.info(meta.note, { autoClose: 9000 });
+    if (c.gstinNote) toast.warn(`The GSTIN “${c.gstinNote}” looks invalid, so it was not used.`, { autoClose: 9000 });
+    const unpriced = fresh.filter((l) => !l.price).length;
+    if (unpriced) toast.warn(`${unpriced} item${unpriced === 1 ? " has" : "s have"} no price yet — fill ${unpriced === 1 ? "it" : "them"} in.`, { autoClose: 9000 });
+  };
+
+  // ---------- live checks (duplicates, GSTIN, tax split…) — advisory only ----------
+  const checkPayload = useMemo(() => JSON.stringify({
+    type, editingId: id, number: isInvoice ? number : "", date, dueDate, placeOfSupply, additionalCharges: calc.extra, customerId, companyId,
+    items: lines.filter((l) => l.name.trim()).map((l) => ({ name: l.name, hsnCode: l.hsnCode, quantity: num(l.quantity), price: num(l.price), discount: num(l.discount), gstRate: num(l.gstRate) })),
+  }), [type, id, isInvoice, number, date, dueDate, placeOfSupply, calc.extra, customerId, companyId, lines]);
+  useEffect(() => {
+    if (loading || !(customerId || lines.some((l) => l.name.trim()))) { setIssues([]); return undefined; }
+    const timer = setTimeout(() => {
+      axios.post(`${API_URL}/smart/check`, JSON.parse(checkPayload), authHeaders())
+        .then((r) => setIssues(r.data.issues || []))
+        .catch(() => setIssues([]));                       // older server / offline: no warnings, nothing breaks
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [checkPayload, loading, customerId, API_URL]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ---------- warn before extending credit to a late payer ----------
+  useEffect(() => {
+    setRisk(null);
+    if (!customerId || isCredit) return;
+    let live = true;
+    axios.get(`${API_URL}/smart/risk`, { ...authHeaders(), params: { customerId } })
+      .then((r) => { if (live) setRisk(r.data); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [customerId, isCredit, API_URL]);
+
   // ---------- validation + save ----------
   const validate = () => {
     const e = {};
@@ -276,6 +332,12 @@ const DocumentEditor = ({ type }) => {
           <p>{number ? `${cfg.label} no. ${number}` : cfg.blurb}</p>
         </div>
         <div className="ac-actions">
+          {!id && (
+            <button type="button" className="ac-btn ac-btn-ghost de-smart" onClick={() => setSmartOpen(true)} title="Fill this in from a pasted message or a photo of a bill">
+              <i className="fa-solid fa-wand-magic-sparkles" /> Smart fill
+              {planInfo?.enforced && planInfo?.features && planInfo.features.ai === false && <em>Standard</em>}
+            </button>
+          )}
           <Link to={cfg.listPath} className="ac-btn ac-btn-ghost">Cancel</Link>
         </div>
       </div>
@@ -293,6 +355,8 @@ const DocumentEditor = ({ type }) => {
           )}
         </div>
       )}
+
+      <SmartChecks issues={issues} />
 
       <div className="de-layout">
         <div className="de-main">
@@ -322,6 +386,7 @@ const DocumentEditor = ({ type }) => {
                 {err("company")}
                 {!companyList.length && <small className="ac-error"><Link to="/503/company">Set up your company →</Link></small>}
               </div>
+              {risk?.message && <div className="span-2"><RiskBanner risk={risk.risk} message={risk.message} customerId={customerId} /></div>}
               {customer && (
                 <div className="de-party span-2">
                   <b>{customer.name}</b>
@@ -532,6 +597,8 @@ const DocumentEditor = ({ type }) => {
         <div><small>Total</small><b>{formatINR(calc.total)}</b></div>
         <button className="ac-btn ac-btn-primary" onClick={() => save(false)} disabled={saving}>{saving ? "Saving…" : "Save"}</button>
       </div>
+
+      <SmartFillModal open={smartOpen} onClose={() => setSmartOpen(false)} onApply={applyDraft} />
 
       <Modal
         open={!!quickCustomer}

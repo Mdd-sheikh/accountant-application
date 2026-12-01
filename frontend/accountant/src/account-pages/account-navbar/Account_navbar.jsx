@@ -8,6 +8,7 @@ import Notifications from '../components/Notifications'
 
 const titles = [
     ['/503/billing', 'Plan & billing'],
+    ['/503/insights', 'Insights'],
     ['/503/ledger', 'Customer ledger'],
     ['/503/purchases/create', 'New Purchase'],
     ['/503/purchases', 'Purchases'],
