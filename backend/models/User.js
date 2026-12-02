@@ -26,6 +26,9 @@ const User_Register_Schema = new Schema({
     type: String           // empty for accounts that sign in with a mobile OTP or Google
   },
 
+  avatar: { type: String, default: "" },           // profile picture URL (Cloudinary)
+  avatarId: { type: String, select: false },       // Cloudinary id, so the old picture can be removed
+
   googleId: {
     type: String           // Google's stable id for the person ("sub"); set by "Continue with Google"
   },

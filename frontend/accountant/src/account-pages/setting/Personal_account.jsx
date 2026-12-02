@@ -88,20 +88,63 @@ const ProfileTab = ({ API_URL, user, setUser, role, company, onSubscription }) =
   const [name, setName] = useState(user?.name || "");
   const [busy, setBusy] = useState(false);
   useEffect(() => setName(user?.name || ""), [user?.name]);
+  const picRef = useRef(null);
+  const [picBusy, setPicBusy] = useState(false);
+
+  const pickPhoto = async (e) => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    if (!/^image\/(png|jpe?g|webp)$/.test(f.type)) return toast.error("Use a PNG, JPG or WEBP image");
+    if (f.size > 2 * 1024 * 1024) return toast.error("Image must be under 2 MB");
+    setPicBusy(true);
+    try {
+      const body = new FormData();
+      body.append("avatar", f);
+      const { data } = await axios.put(`${API_URL}/user/avatar`, body, authHeaders());
+      setUser({ ...user, avatar: data.data.avatar });
+      toast.success("Profile picture updated");
+    } catch (err) { toast.error(apiError(err, "Could not upload the picture")); } finally { setPicBusy(false); }
+  };
+
+  const removePhoto = async () => {
+    setPicBusy(true);
+    try {
+      await axios.delete(`${API_URL}/user/avatar`, authHeaders());
+      setUser({ ...user, avatar: "" });
+      toast.success("Profile picture removed");
+    } catch (err) { toast.error(apiError(err)); } finally { setPicBusy(false); }
+  };
+
+  const [editing, setEditing] = useState(false);
+  const canSave = !busy && name.trim().length > 0 && name.trim() !== user?.name;
+  const cancel = () => { setName(user?.name || ""); setEditing(false); };
 
   const save = async () => {
     setBusy(true);
     try {
-      const { data } = await axios.put(`${API_URL}/user/profile`, { name }, authHeaders());
+      const { data } = await axios.put(`${API_URL}/user/profile`, { name: name.trim() }, authHeaders());
       setUser({ ...user, name: data.data.name });
       toast.success("Profile updated");
+      setEditing(false);
     } catch (err) { toast.error(apiError(err)); } finally { setBusy(false); }
   };
 
   return (
     <section className="ac-card st-card">
       <div className="st-profile-head">
-        <span className="ac-avatar st-avatar">{(user?.name || "?").charAt(0).toUpperCase()}</span>
+        <div className="st-avatar-wrap">
+          <span className="ac-avatar st-avatar">
+            {user?.avatar ? <img src={user.avatar} alt="" /> : (user?.name || "?").charAt(0).toUpperCase()}
+          </span>
+          <input ref={picRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={pickPhoto} />
+          <div className="st-avatar-actions">
+            <button type="button" className="ac-btn ac-btn-ghost ac-btn-sm" onClick={() => picRef.current?.click()} disabled={picBusy}>
+              <i className="fa-solid fa-camera" /> {picBusy ? "Uploading…" : user?.avatar ? "Change photo" : "Upload photo"}
+            </button>
+            {user?.avatar && !picBusy && <button type="button" className="st-link-btn" onClick={removePhoto}>Remove</button>}
+          </div>
+        </div>
         <div>
           <h2>{user?.name}</h2>
           <p>{user?.email}</p>
@@ -126,13 +169,34 @@ const ProfileTab = ({ API_URL, user, setUser, role, company, onSubscription }) =
         </button>
       )}
 
-      <div className="ac-form-grid">
-        <div className="ac-field"><label htmlFor="st-name">Your name</label><input id="st-name" className="ac-input" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></div>
-        <div className="ac-field"><label htmlFor="st-email">Email</label><input id="st-email" className="ac-input" value={user?.email || ""} readOnly /></div>
-        <div className="ac-field"><label>Member since</label><input className="ac-input" value={formatDate(user?.createdAt)} readOnly /></div>
-        <div className="ac-field"><label>Company</label><input className="ac-input" value={company?.compnayName || "Not set up yet"} readOnly /></div>
+      <div className="st-details-head">
+        <h3>Profile details</h3>
+        {!editing && <button type="button" className="ac-btn ac-btn-ghost ac-btn-sm" onClick={() => setEditing(true)}><i className="fa-solid fa-pen" /> Edit profile</button>}
       </div>
-      <div className="st-actions"><button className="ac-btn ac-btn-primary" onClick={save} disabled={busy || !name.trim() || name === user?.name}>{busy ? "Saving…" : "Save changes"}</button></div>
+
+      {editing ? (
+        <>
+          <div className="ac-form-grid">
+            <div className="ac-field span-2">
+              <label htmlFor="st-name">Your name</label>
+              <input id="st-name" className="ac-input" value={name} maxLength={80} autoFocus
+                onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && canSave) save(); if (e.key === "Escape") cancel(); }} />
+            </div>
+            <div className="ac-field"><label htmlFor="st-email">Email</label><input id="st-email" className="ac-input" value={user?.email || ""} readOnly /><small className="de-hint">Email is your login and can't be changed here.</small></div>
+          </div>
+          <div className="st-actions st-actions-split">
+            <button type="button" className="ac-btn ac-btn-ghost" onClick={cancel} disabled={busy}>Cancel</button>
+            <button type="button" className="ac-btn ac-btn-primary" onClick={save} disabled={!canSave}>{busy ? "Saving…" : "Save changes"}</button>
+          </div>
+        </>
+      ) : (
+        <dl className="st-details">
+          <div><dt><i className="fa-regular fa-user" /> Name</dt><dd>{user?.name || "—"}</dd></div>
+          <div><dt><i className="fa-regular fa-envelope" /> Email</dt><dd>{user?.email || "—"}</dd></div>
+          <div><dt><i className="fa-regular fa-calendar" /> Member since</dt><dd>{user?.createdAt ? formatDate(user.createdAt) : "—"}</dd></div>
+          <div><dt><i className="fa-regular fa-building" /> Company</dt><dd>{company?.compnayName || "Not set up yet"}</dd></div>
+        </dl>
+      )}
     </section>
   );
 };

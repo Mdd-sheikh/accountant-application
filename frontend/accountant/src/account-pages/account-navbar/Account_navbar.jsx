@@ -94,7 +94,7 @@ const Account_navbar = () => {
 
             <div className="ac-user" ref={box}>
                 <button className="ac-user-btn" onClick={() => setOpen(!open)} aria-expanded={open}>
-                    <span className="ac-avatar">{initial}</span>
+                    <span className="ac-avatar">{userinformation?.avatar ? <img src={userinformation.avatar} alt="" /> : initial}</span>
                     <span className="ac-user-name">{name}</span>
                 </button>
                 {open && (

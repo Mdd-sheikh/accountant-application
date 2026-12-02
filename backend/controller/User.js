@@ -1,3 +1,4 @@
+import cloudinary from "../config/cloudary.js";
 import mongoose from "mongoose";
 import bcrypt from 'bcrypt'
 import { UserRegister } from "../models/User.js";
@@ -189,6 +190,37 @@ export const UpdateProfile = async (req, res) => {
 
         const user = await UserRegister.findByIdAndUpdate(req.actor._id, { name }, { new: true }).select("-password");
         res.status(200).json({ success: true, message: "Profile updated", data: user });
+    } catch (error) {
+        res.status(500).json({ success: false, message: "Something went wrong" });
+    }
+};
+
+// set own profile picture (the file is already uploaded by multer-storage-cloudinary)
+export const UpdateAvatar = async (req, res) => {
+    try {
+        if (!req.file) return res.status(400).json({ success: false, message: "Choose an image first" });
+        const user = await UserRegister.findById(req.actor._id).select("+avatarId");
+        const oldId = user.avatarId;
+        user.avatar = req.file.path || req.file.location || "";
+        user.avatarId = req.file.filename || req.file.public_id || "";
+        await user.save();
+        if (oldId) cloudinary.uploader.destroy(oldId).catch(() => {});
+        res.status(200).json({ success: true, message: "Profile picture updated", data: { avatar: user.avatar } });
+    } catch (error) {
+        console.error("AVATAR ERROR 👉", error.message);
+        res.status(500).json({ success: false, message: "Could not save the picture" });
+    }
+};
+
+export const RemoveAvatar = async (req, res) => {
+    try {
+        const user = await UserRegister.findById(req.actor._id).select("+avatarId");
+        const oldId = user.avatarId;
+        user.avatar = "";
+        user.avatarId = undefined;
+        await user.save();
+        if (oldId) cloudinary.uploader.destroy(oldId).catch(() => {});
+        res.status(200).json({ success: true, message: "Profile picture removed", data: { avatar: "" } });
     } catch (error) {
         res.status(500).json({ success: false, message: "Something went wrong" });
     }

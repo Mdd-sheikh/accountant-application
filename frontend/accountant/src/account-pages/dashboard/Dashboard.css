@@ -11,7 +11,8 @@
 }
 
 .sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 66px; padding: 0 16px 0 20px; border-bottom: 1px solid #e6eaf3; flex: none; }
-.sidebar-brand img { width: 84px; display: block; }
+.sidebar-brand { display: flex; align-items: center; min-width: 0; flex: 1 1 auto; overflow: hidden; }
+.sidebar-brand img { width: auto; max-width: 100%; height: auto; max-height: 40px; object-fit: contain; display: block; }
 .collapse-btn { width: 34px; height: 34px; border: 1px solid #e6eaf3; background: #fff; border-radius: 10px; cursor: pointer; color: #4b5675; font-size: 12px; transition: all .2s; flex: none; }
 .collapse-btn:hover { background: #eaf1ff; color: #2a6ef5; border-color: transparent; }
 .collapse-btn i { transition: transform .3s; }

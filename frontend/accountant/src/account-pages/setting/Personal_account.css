@@ -80,3 +80,20 @@
 .st-sub-line small { color: var(--ac-muted); font-size: 13px; line-height: 1.4; }
 .st-sub-line > i { color: var(--ac-muted); }
 .st-sub-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #fff3df; color: #d98013; flex: none; }
+
+.st-avatar-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: none; }
+.st .st-avatar-wrap .st-avatar { width: 84px; height: 84px; font-size: 32px; }
+.st-avatar-actions { display: flex; align-items: center; gap: 10px; }
+.st-link-btn { border: 0; background: none; padding: 0; font: inherit; font-size: 13px; color: #e5484d; cursor: pointer; }
+.st-link-btn:hover { text-decoration: underline; }
+
+.st-details-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 0 10px; }
+.st-details-head h3 { font-size: 15px; letter-spacing: -0.01em; }
+.st-details { margin: 0; border: 1px solid var(--ac-line); border-radius: 14px; overflow: hidden; }
+.st-details > div { display: grid; grid-template-columns: 170px 1fr; gap: 12px; align-items: center; padding: 13px 16px; }
+.st-details > div + div { border-top: 1px solid var(--ac-line); }
+.st-details dt { display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--ac-muted); }
+.st-details dt i { width: 16px; text-align: center; }
+.st-details dd { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--ac-ink); word-break: break-word; }
+.st-actions-split { justify-content: flex-end; gap: 10px; }
+@media (max-width: 520px) { .st-details > div { grid-template-columns: 1fr; gap: 2px; } }

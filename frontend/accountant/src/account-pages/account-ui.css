@@ -399,3 +399,7 @@ input[type="date"] { min-width: 0; }
 .imp-result .fa-triangle-exclamation { color: #d98013; }
 .imp-result h4 { font-size: 18px; margin: 10px 0; }
 .imp-result ul { text-align: left; font-size: 13px; color: #c4282d; display: grid; gap: 4px; padding-left: 20px; }
+
+/* profile picture */
+.ac-avatar { overflow: hidden; }
+.ac-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }

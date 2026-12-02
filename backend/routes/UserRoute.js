@@ -1,10 +1,21 @@
 import express from 'express'
-import { GetUser, Login, Registration, UpdateProfile, ChangePassword, ForgotPassword, ResetPassword } from '../controller/User.js'
+import { GetUser, Login, Registration, UpdateProfile, ChangePassword, UpdateAvatar, RemoveAvatar, ForgotPassword, ResetPassword } from '../controller/User.js'
 import { GoogleLogin, GoogleConfig } from '../controller/googleAuth.js'
 import auth from '../middleware/auth.js';
+import multer from 'multer';
+import { CloudinaryStorage } from "multer-storage-cloudinary";
+import cloudinary from '../config/cloudary.js';
 import rateLimit from '../middleware/rateLimit.js';
 
 
+
+const avatarUpload = multer({
+    storage: new CloudinaryStorage({
+        cloudinary,
+        params: { folder: "avatars", allowed_formats: ["jpg", "jpeg", "png", "webp"], transformation: [{ width: 400, height: 400, crop: "fill", gravity: "face" }] },
+    }),
+    limits: { fileSize: 2 * 1024 * 1024 },
+});
 
 const router = express.Router()
 
@@ -15,10 +26,14 @@ router.post("/login", Login)
 router.get("/google/config", GoogleConfig)
 router.post("/google", rateLimit({ windowMs: 60 * 60 * 1000, max: 60 }), GoogleLogin)
 
-// sign in / register with a mobile number and a one-time code (limited so it cannot be used to spam phones)
 router.get("/profile", auth, GetUser)
 router.put("/profile", auth, UpdateProfile)
 router.put("/password", auth, ChangePassword)
+router.put("/avatar", auth, (req, res, next) => avatarUpload.single("avatar")(req, res, (err) => {
+    if (err) return res.status(400).json({ success: false, message: err.code === "LIMIT_FILE_SIZE" ? "Image must be under 2 MB" : "Use a PNG, JPG or WEBP image" });
+    next();
+}), UpdateAvatar)
+router.delete("/avatar", auth, RemoveAvatar)
 
 // password reset by email (limited so it cannot be used to spam inboxes)
 router.post("/forgot", rateLimit({ windowMs: 60 * 60 * 1000, max: 8 }), ForgotPassword)
