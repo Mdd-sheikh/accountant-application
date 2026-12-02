@@ -29,6 +29,14 @@ const User_Register_Schema = new Schema({
   avatar: { type: String, default: "" },           // profile picture URL (Cloudinary)
   avatarId: { type: String, select: false },       // Cloudinary id, so the old picture can be removed
 
+  digestEmail: { type: Boolean, default: false },   // email the daily summary each morning
+  lastDigestAt: Date,
+
+  // read-only link for the accountant (only a hash of it is kept)
+  caTokenHash: { type: String, select: false },
+  caExpiresAt: Date,
+  caCreatedAt: Date,
+
   googleId: {
     type: String           // Google's stable id for the person ("sub"); set by "Continue with Google"
   },

@@ -10,7 +10,8 @@ import { computeRisk, riskMessage, customerKey } from "../utils/smartRisk.js";
 import { buildForecast } from "../utils/smartForecast.js";
 import { parseQuery, buildFilter, sortFor } from "../utils/smartSearch.js";
 import { checkDraft, scanInvoices } from "../utils/invoiceChecks.js";
-import { aiConfigured, aiProvider, readInvoiceWithAI } from "../utils/ai.js";
+import { EXPENSE_CATEGORIES } from "../models/expense.js";
+import { aiConfigured, aiProvider, readInvoiceWithAI, readExpenseWithAI } from "../utils/ai.js";
 import { heuristicParse, matchDraft, sanitizeDraft } from "../utils/invoiceParse.js";
 import { PlanError, assertFeature, sendPlanError } from "../utils/plans.js";
 import { round2 } from "../utils/invoiceStatus.js";
@@ -129,7 +130,7 @@ export const scanHealth = async (req, res) => {
 // A small per-account daily cap keeps AI spend bounded.
 const usage = new Map();
 const dailyCap = () => Number(process.env.AI_DAILY_LIMIT) || 50;
-const useQuota = (userId) => {
+export const useQuota = (userId) => {
   const key = `${userId}:${new Date().toISOString().slice(0, 10)}`;
   const n = (usage.get(key) || 0) + 1;
   if (usage.size > 5000) usage.clear();
@@ -184,3 +185,64 @@ export const parseInvoice = async (req, res) => {
 };
 
 export { customerKey };
+
+// ================= photo of a bill → expense =================
+// Reads a bill or receipt you PAID and returns the fields for the expense form. Nothing is saved:
+// the person looks it over and taps Save.
+const money = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
+
+export const scanExpense = async (req, res) => {
+  try {
+    await assertFeature(req.user._id, "ai");
+    const file = req.file;
+    if (!file) return res.status(400).json({ success: false, message: "Add a photo of the bill" });
+    if (/^audio\//i.test(file.mimetype)) return res.status(400).json({ success: false, message: "Please upload a photo or PDF of the bill" });
+    if (!aiConfigured()) return res.status(501).json({ success: false, code: "AI_NOT_CONFIGURED", message: "Reading bills needs an AI key (GEMINI_API_KEY or ANTHROPIC_API_KEY) on the server. You can still type the expense in." });
+    if (!useQuota(req.user._id)) return res.status(429).json({ success: false, message: "You've reached today's limit for reading bills. Try again tomorrow." });
+
+    let raw;
+    try {
+      raw = await readExpenseWithAI({ file });
+    } catch (err) {
+      console.error("SCAN EXPENSE AI ERROR 👉", err.providerStatus || "", err.message);
+      return res.status(502).json({ success: false, code: "AI_FAILED", message: "We couldn't read that bill. Try a clearer, well-lit photo, or type the expense in." });
+    }
+
+    // work out the pre-GST amount and the rate from whatever was printed
+    const total = money(raw.totalAmount);
+    let rate = money(raw.gstRate);
+    let amount = money(raw.amount);
+    const gstAmt = money(raw.gstAmount);
+    if (amount == null && total != null) {
+      if (rate == null && gstAmt != null && total - gstAmt > 0) rate = Math.round((gstAmt / (total - gstAmt)) * 1000) / 10;
+      amount = rate ? Math.round((total / (1 + rate / 100)) * 100) / 100 : total;
+    }
+    if (amount == null || !(amount > 0)) return res.status(422).json({ success: false, message: "We couldn't find the amount on that bill. Please type it in." });
+    if (rate == null) rate = gstAmt != null && amount > 0 ? Math.round((gstAmt / amount) * 1000) / 10 : 0;
+    const SLABS = [0, 0.25, 3, 5, 12, 18, 28];
+    const snapped = SLABS.reduce((a, b) => (Math.abs(b - rate) < Math.abs(a - rate) ? b : a), 0);
+    if (Math.abs(snapped - rate) <= 1) rate = snapped;
+
+    const d = raw.date && /^\d{4}-\d{2}-\d{2}$/.test(raw.date) && !Number.isNaN(new Date(raw.date).getTime()) ? raw.date : "";
+    const modes = ["Cash", "UPI", "Card", "Bank Transfer", "Cheque", "Other"];
+    const mode = modes.find((m) => m.toLowerCase() === String(raw.paymentMode || "").toLowerCase());
+
+    res.status(200).json({
+      success: true,
+      expense: {
+        vendor: String(raw.vendor || "").slice(0, 120),
+        billNumber: String(raw.billNumber || "").slice(0, 60),
+        description: String(raw.description || "").slice(0, 300),
+        date: d,
+        amount, gstRate: rate,
+        category: EXPENSE_CATEGORIES.includes(raw.category) ? raw.category : "Other",
+        paymentMode: mode || "",
+      },
+    });
+  } catch (error) {
+    if (error instanceof PlanError) return sendPlanError(res, error);
+    console.error("SCAN EXPENSE ERROR 👉", error.message);
+    res.status(500).json({ success: false, message: "Something went wrong while reading the bill" });
+  }
+};
+

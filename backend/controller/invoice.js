@@ -9,6 +9,7 @@ import {
   buildLines, computeTotals, snapshotCompany, snapshotCustomer, snapshotSignature, newShareToken
 } from "../utils/documentBuilder.js";
 import { moveStock, reverseMoves } from "../utils/stock.js";
+import { daysUntilDue } from "../utils/reminders.js";
 import { nextRunAfter } from "../utils/recurrence.js";
 import { PlanError, assertCanCreateInvoice, assertFeature, sendPlanError } from "../utils/plans.js";
 
@@ -16,7 +17,7 @@ const isValidId = (id) => mongoose.isValidObjectId(id);
 
 // ================= INVOICE NUMBER HELPER =================
 export const nextInvoiceNumber = async (userId) => {
-  const lastInvoice = await invoice.findOne({ userId }).sort({ createdAt: -1 });
+  const lastInvoice = await invoice.findOne({ userId, isDemo: { $ne: true } }).sort({ createdAt: -1 });
 
   let nextNumber = 1;
 
@@ -24,7 +25,7 @@ export const nextInvoiceNumber = async (userId) => {
     const lastNumber = parseInt(lastInvoice.invoiceNumber.split("/").pop(), 10);
     nextNumber = Number.isFinite(lastNumber)
       ? lastNumber + 1
-      : (await invoice.countDocuments({ userId })) + 1;
+      : (await invoice.countDocuments({ userId, isDemo: { $ne: true } })) + 1;
   }
 
   const year = new Date().getFullYear();
@@ -350,6 +351,50 @@ export const revokeShareLink = async (req, res) => {
     found.shareToken = undefined;
     await found.save();
     res.status(200).json({ success: true, message: "Link disabled" });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ================= FOLLOW-UPS =================
+// Who should be chased today: overdue, due today, or due within the next few days.
+// The app shows them as a list with a one-tap WhatsApp button, so the owner never has to remember.
+export const getFollowups = async (req, res) => {
+  try {
+    const now = new Date();
+    const within = Math.max(0, Math.min(14, Number(req.query.days) || 3));
+    const open = await invoice.find({
+      userId: req.user._id,
+      status: { $ne: "cancelled" },
+      isDemo: { $ne: true },
+      dueDate: { $lte: new Date(now.getTime() + (within + 1) * 86400000) },
+      $expr: { $lt: ["$paidAmount", "$totalAmount"] },
+    }).sort({ dueDate: 1 }).limit(60);
+
+    const items = [];
+    for (const inv of open) {
+      const balance = balanceOf(inv);
+      if (balance <= 0) continue;
+      if (!inv.shareToken) { inv.shareToken = newShareToken(); await inv.save(); }
+      items.push({
+        _id: inv._id,
+        invoiceNumber: inv.invoiceNumber,
+        customerName: inv.customer?.name || "",
+        phone: inv.customer?.phone || "",
+        email: inv.customer?.customerEmail || "",
+        dueDate: inv.dueDate,
+        daysLeft: daysUntilDue(inv.dueDate, now),        // negative = days overdue
+        balance,
+        totalAmount: inv.totalAmount,
+        remindersSent: inv.remindersSent || 0,
+        companyName: inv.company?.name || "",
+        shareToken: inv.shareToken,
+      });
+    }
+    // most late first
+    items.sort((a, b) => a.daysLeft - b.daysLeft);
+    const overdueTotal = items.filter((i) => i.daysLeft < 0).reduce((s, i) => s + i.balance, 0);
+    res.status(200).json({ success: true, items, overdueTotal: round2(overdueTotal) });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

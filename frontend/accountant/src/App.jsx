@@ -27,6 +27,10 @@ import { DOCS, DOC_ORDER } from './account-pages/documents/docConfig';
 import Expenses from './account-pages/expenses/Expenses';
 import Receipts from './account-pages/receipts/Receipts';
 import Reports from './account-pages/reports/Reports';
+import GstFiling from './account-pages/gst/GstFiling';
+import AccountantView from './pages/share/AccountantView';
+import SetupGuide from './account-pages/components/SetupGuide';
+import DemoDialog from './account-pages/components/DemoDialog';
 import SharedDocument from './pages/share/SharedDocument';
 import ResetPassword from './pages/auth/ResetPassword';
 import PurchaseList from './account-pages/purchases/PurchaseList';
@@ -73,6 +77,7 @@ const App = () => {
 
         {/* Customer-facing share link (no login) */}
         <Route path="/d/:token" element={<SharedDocument />} />
+        <Route path="/ca/:token" element={<AccountantView />} />
         <Route path="/reset-password/:token" element={<ResetPassword />} />
 
         {/* Informational pages: always reachable, also when logged in */}
@@ -90,6 +95,8 @@ const App = () => {
               <div className={`main-account ${collapse ? "is-collapsed" : ""}`}>
                 <Dashboard />
                 <UpgradeModal />
+                <SetupGuide />
+                <DemoDialog />
                 <div className="account-main">
                 <Account_navbar/>
                 <div className="account-content">
@@ -119,6 +126,7 @@ const App = () => {
                   <Route path='expenses' element={<Expenses/>}/>
                   <Route path='receipts' element={<Receipts/>}/>
                   <Route path='reports' element={<Reports/>}/>
+                  <Route path='gst' element={<GstFiling/>}/>
                   <Route path='*' element={<Navigate to="/503/home" replace />} />
 
 

@@ -66,8 +66,12 @@ const ShareModal = ({ open, onClose, kind, item, label }) => {
     if (!item || (!link && !noLink)) return;
     const who = item.customer?.name ? `Hello ${item.customer.name},\n` : "Hello,\n";
     const from = item.company?.name ? ` from ${item.company.name}` : "";
-    setMessage(`${who}Here is your ${label} ${number}${from} for ${formatINR(item.totalAmount)}.${link ? `\n\nView or download: ${link}` : ""}`);
-  }, [item, link, noLink, label, number]);
+    const due = kind === "invoice" && item.balance > 0;
+    const owed = due
+      ? ` Amount due: ${formatINR(item.balance)}${item.dueDate ? ` by ${new Date(item.dueDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}` : ""}.`
+      : "";
+    setMessage(`${who}Here is your ${label} ${number}${from} for ${formatINR(item.totalAmount)}.${owed}${link ? `\n\nView or download: ${link}${due ? "\n(UPI / bank details to pay are on this page)" : ""}` : ""}`);
+  }, [item, link, noLink, label, number, kind]);
 
   const wa = toWhatsAppNumber(phone);
   const text = encodeURIComponent(message);
@@ -81,7 +85,7 @@ const ShareModal = ({ open, onClose, kind, item, label }) => {
     ...(link ? [{ key: "linkedin", name: "LinkedIn", icon: "fa-brands fa-linkedin-in", color: "#0a66c2", href: `https://www.linkedin.com/sharing/share-offsite/?url=${url}` }] : []),
     { key: "email", name: "Email", icon: "fa-solid fa-envelope", color: "#ea4335", href: `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`${label} ${number}`)}&body=${text}` },
     { key: "sms", name: "SMS", icon: "fa-solid fa-comment-sms", color: "#12c98e", href: `sms:${String(phone).replace(/\D/g, "")}?&body=${text}` },
-  ], [wa, text, url, email, phone, label, number]);
+  ], [wa, text, url, link, email, phone, label, number]);
 
   const open_ = (t) => {
     if (!link && !noLink) return;
@@ -195,6 +199,11 @@ const ShareModal = ({ open, onClose, kind, item, label }) => {
 
   return (
     <Modal open={open} onClose={onClose} title={`Share ${label} ${number || ""}`} width={560}>
+      {item?.isDemo && (
+        <p className="sh-note" style={{ background: "#fff8e8", color: "#7a5410", padding: "10px 12px", borderRadius: 10, marginBottom: 12 }}>
+          <i className="fa-solid fa-flask-vial" /> This is a <b>demo invoice</b>. Try sending it to your own number or email first to see what your customer gets.
+        </p>
+      )}
       {loading && <div className="ac-skel" style={{ height: 120 }} />}
 
       {!loading && (link || noLink) && (
@@ -204,6 +213,10 @@ const ShareModal = ({ open, onClose, kind, item, label }) => {
               The online link isn't available because the server needs updating. WhatsApp, SMS and email below still send the details as a text message.
             </p>
           )}
+          <button type="button" className="sh-cta" onClick={() => open_(targets[0])} disabled={!wa}
+            title={wa ? "Open WhatsApp with the message ready" : "Enter the customer's mobile number below"}>
+            <i className="fa-brands fa-whatsapp" /> {wa ? "Send on WhatsApp" : "Add a mobile number below to send on WhatsApp"}
+          </button>
           {link && (
             <div className="sh-link">
               <input className="ac-input" readOnly value={link} onFocus={(e) => e.target.select()} aria-label="Share link" />

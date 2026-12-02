@@ -2,7 +2,8 @@ import express from "express";
 import multer from "multer";
 import auth from "../middleware/auth.js";
 import rateLimit from "../middleware/rateLimit.js";
-import { getRisk, getForecast, searchInvoices, checkInvoice, scanHealth, parseInvoice } from "../controller/smart.js";
+import { askBooks, askSuggestions } from "../controller/ask.js";
+import { getRisk, getForecast, searchInvoices, checkInvoice, scanHealth, parseInvoice, scanExpense } from "../controller/smart.js";
 
 const smartRouter = express.Router();
 
@@ -27,6 +28,9 @@ smartRouter.get("/forecast", auth, getForecast);
 smartRouter.get("/health", auth, rateLimit({ windowMs: 60_000, max: 10 }), scanHealth);
 smartRouter.get("/search", auth, rateLimit({ windowMs: 60_000, max: 60 }), searchInvoices);
 smartRouter.post("/check", auth, rateLimit({ windowMs: 60_000, max: 120 }), checkInvoice);
+smartRouter.get("/ask/suggestions", auth, askSuggestions);
+smartRouter.post("/ask", auth, rateLimit({ windowMs: 60_000, max: 20 }), askBooks);
+smartRouter.post("/scan-expense", auth, rateLimit({ windowMs: 60_000, max: 12 }), oneFile, scanExpense);
 smartRouter.post("/parse-invoice", auth, rateLimit({ windowMs: 60_000, max: 12 }), oneFile, parseInvoice);
 
 export default smartRouter;

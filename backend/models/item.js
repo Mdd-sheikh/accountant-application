@@ -7,6 +7,8 @@ const ItemSchema = new Schema({
     required: true
   },
 
+  isDemo: { type: Boolean, default: false },
+
   // BASIC
   name: {
     type: String,

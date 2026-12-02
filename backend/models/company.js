@@ -6,6 +6,7 @@ const companySchema = mongoose.Schema({
         ref: "User_Registration",
         required: true
     },
+    isDemo: { type: Boolean, default: false },
     compnayName: {
         type: String
     },
@@ -49,7 +50,9 @@ const companySchema = mongoose.Schema({
     remindersEnabled: { type: Boolean, default: false },
     reminderAfterDays: { type: Number, default: 1, min: 0, max: 60 },
     reminderEveryDays: { type: Number, default: 7, min: 1, max: 60 },
-    reminderMax: { type: Number, default: 3, min: 1, max: 10 }
+    reminderMax: { type: Number, default: 3, min: 1, max: 10 },
+    reminderBeforeDays: { type: Number, default: 2, min: 0, max: 30 },     // heads-up this many days before the due date (0 = off)
+    reminderOnDue: { type: Boolean, default: true }                         // a nudge on the due date
 }, { timestamps: true })
 
 const companymodel = mongoose.model("company", companySchema)

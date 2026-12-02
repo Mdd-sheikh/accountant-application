@@ -8,7 +8,7 @@ import { authHeaders, fetchPDFBlob, logoHint } from '../../utils/format'
 const UPI_RE = /^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63}$/
 const IFSC_RE = /^[A-Z]{4}0[A-Z0-9]{6}$/
 const PAY_EMPTY = { upiId: '', bankAccountName: '', bankName: '', bankAccountNumber: '', bankIfsc: '', bankBranch: '' }
-const REM_EMPTY = { remindersEnabled: false, reminderAfterDays: 1, reminderEveryDays: 7, reminderMax: 3 }
+const REM_EMPTY = { remindersEnabled: false, reminderBeforeDays: 2, reminderOnDue: true, reminderAfterDays: 1, reminderEveryDays: 7, reminderMax: 3 }
 const GST_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/
 
 const DESIGNS = [
@@ -58,7 +58,7 @@ const Company = () => {
       bankAccountNumber: company.bankAccountNumber || '', bankIfsc: company.bankIfsc || '', bankBranch: company.bankBranch || '',
     })
     setRem({
-      remindersEnabled: !!company.remindersEnabled, reminderAfterDays: company.reminderAfterDays ?? 1,
+      remindersEnabled: !!company.remindersEnabled, reminderBeforeDays: company.reminderBeforeDays ?? 2, reminderOnDue: company.reminderOnDue ?? true, reminderAfterDays: company.reminderAfterDays ?? 1,
       reminderEveryDays: company.reminderEveryDays ?? 7, reminderMax: company.reminderMax ?? 3,
     })
   }, [company])
@@ -150,7 +150,7 @@ const Company = () => {
           <p>These details appear on every invoice you issue.</p>
         </div>
         <div className="ac-actions">
-          <button className="ac-btn ac-btn-primary" onClick={save} disabled={busy}>
+          <button className="ac-btn ac-btn-primary" data-guide="company-save" onClick={save} disabled={busy}>
             {busy ? 'Saving…' : company ? 'Save changes' : 'Create company'}
           </button>
         </div>
@@ -265,7 +265,7 @@ const Company = () => {
         <div className="co-rem-head">
           <div>
             <h2>Automatic payment reminders</h2>
-            <p className="co-sub">Politely email customers whose invoices are overdue. Needs email set up on the server and the customer's email address.</p>
+            <p className="co-sub">Set it once and forget it: customers get a polite email before the due date, on the day, and when they are late. Needs email set up on the server and the customer's email address.</p>
           </div>
           <label className="co-switch">
             <input type="checkbox" checked={rem.remindersEnabled} onChange={(e) => setRem({ ...rem, remindersEnabled: e.target.checked })} />
@@ -275,6 +275,10 @@ const Company = () => {
         </div>
         {rem.remindersEnabled && (
           <div className="ac-form-grid co-rem">
+            <div className="ac-field"><label htmlFor="rem-b">Heads-up before due date (days, 0 = off)</label><input id="rem-b" type="number" min="0" max="30" className="ac-input" value={rem.reminderBeforeDays} onChange={(e) => setRem({ ...rem, reminderBeforeDays: e.target.value })} /></div>
+            <div className="ac-field"><label>On the due date</label>
+              <label className="de-check"><input type="checkbox" checked={!!rem.reminderOnDue} onChange={(e) => setRem({ ...rem, reminderOnDue: e.target.checked })} /> Send a reminder that day</label>
+            </div>
             <div className="ac-field"><label htmlFor="rem-a">First reminder (days after due date)</label><input id="rem-a" type="number" min="0" max="60" className="ac-input" value={rem.reminderAfterDays} onChange={(e) => setRem({ ...rem, reminderAfterDays: e.target.value })} /></div>
             <div className="ac-field"><label htmlFor="rem-e">Then repeat every (days)</label><input id="rem-e" type="number" min="1" max="60" className="ac-input" value={rem.reminderEveryDays} onChange={(e) => setRem({ ...rem, reminderEveryDays: e.target.value })} /></div>
             <div className="ac-field"><label htmlFor="rem-m">Stop after (reminders)</label><input id="rem-m" type="number" min="1" max="10" className="ac-input" value={rem.reminderMax} onChange={(e) => setRem({ ...rem, reminderMax: e.target.value })} /></div>

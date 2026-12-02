@@ -5,6 +5,8 @@ import { motion } from 'framer-motion'
 import './Home.css'
 import { Context } from '../../context/Context'
 import StatusBadge from '../components/StatusBadge'
+import GettingStarted from './GettingStarted'
+import DemoBanner from '../components/DemoBanner'
 import { AnimatedNumber, RevenueChart, StatusDonut } from './charts'
 import { authHeaders, compactINR, formatDate, formatINR, formatINRWhole, greeting } from '../../utils/format'
 import { buildLocalSummary } from '../../utils/localSummary'
@@ -146,6 +148,8 @@ const Home = () => {
   return (
     <div className="home">
       {header}
+      {canWrite && <DemoBanner />}
+      {canWrite && <GettingStarted />}
 
       {data.local && (
         <div className="hm-notice" role="status">

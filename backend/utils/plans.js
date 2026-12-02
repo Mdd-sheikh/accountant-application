@@ -91,7 +91,7 @@ export const getPlanState = async (userId, now = new Date()) => {
     resetsOn = addMonths(since, 1);
   }
 
-  const filter = { userId, status: { $ne: "cancelled" } };
+  const filter = { userId, status: { $ne: "cancelled" }, isDemo: { $ne: true } };
   if (since) filter.createdAt = { $gte: since };
   const [used, members] = await Promise.all([
     invoice.countDocuments(filter),

@@ -97,7 +97,7 @@ export const updateCompanydata = async (req, res) => {
             "compnayName", "companyGST", "companyMobileNo", "companyEmail",
             "companyAddress", "companyPincode", "companyCity", "pdfTemplate", "pdfAccent",
             "upiId", "bankAccountName", "bankName", "bankAccountNumber", "bankIfsc", "bankBranch",
-            "remindersEnabled", "reminderAfterDays", "reminderEveryDays", "reminderMax"
+            "remindersEnabled", "reminderAfterDays", "reminderEveryDays", "reminderMax", "reminderBeforeDays", "reminderOnDue"
         ];
         const updates = {};
         allowed.forEach((key) => {
@@ -110,7 +110,8 @@ export const updateCompanydata = async (req, res) => {
         if (updates.bankIfsc && !IFSC_RE.test(String(updates.bankIfsc).trim().toUpperCase())) return bad("That IFSC code looks wrong (for example HDFC0001234).");
         if (updates.bankAccountNumber && !ACCOUNT_RE.test(String(updates.bankAccountNumber).trim())) return bad("The bank account number should be 6–18 digits.");
         if (updates.remindersEnabled !== undefined) updates.remindersEnabled = updates.remindersEnabled === true || updates.remindersEnabled === "true";
-        for (const k of ["reminderAfterDays", "reminderEveryDays", "reminderMax"]) {
+        if (updates.reminderOnDue !== undefined) updates.reminderOnDue = updates.reminderOnDue === true || updates.reminderOnDue === "true";
+        for (const k of ["reminderAfterDays", "reminderEveryDays", "reminderMax", "reminderBeforeDays"]) {
             if (updates[k] !== undefined) updates[k] = Math.max(0, Math.min(60, Number(updates[k]) || 0));
         }
 

@@ -183,3 +183,21 @@
 .sf-pro { font-style: normal; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--ac-blue-soft); color: var(--ac-blue); margin-left: 6px; }
 @keyframes sf-pulse { 50% { opacity: .7; } }
 @media (prefers-reduced-motion: reduce) { .sf-rec { animation: none; } }
+
+/* one-tap WhatsApp button on the share dialog */
+.sh-cta { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px; margin-bottom: 14px; border: 0; border-radius: 12px; background: #25d366; color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .15s, transform .1s; }
+.sh-cta i { font-size: 22px; }
+.sh-cta:hover:not(:disabled) { background: #1fb858; }
+.sh-cta:active:not(:disabled) { transform: scale(.99); }
+.sh-cta:disabled { background: #e6eaf3; color: #8b94ad; cursor: not-allowed; font-size: 14px; }
+
+/* one-tap WhatsApp button on the share dialog */
+.sh-cta { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px; margin-bottom: 14px; border: 0; border-radius: 12px; background: #25d366; color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .15s, transform .1s; }
+.sh-cta i { font-size: 22px; }
+.sh-cta:hover:not(:disabled) { background: #1fb858; }
+.sh-cta:active:not(:disabled) { transform: scale(.99); }
+.sh-cta:disabled { background: #e6eaf3; color: #8b94ad; cursor: not-allowed; font-size: 14px; }
+
+/* "repeat last invoice" suggestion */
+.de-repeat { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; background: #eef4ff; border: 1px dashed #b9cff9; font-size: 14px; color: var(--ac-ink); }
+.de-repeat i { color: #2a6ef5; margin-right: 6px; }

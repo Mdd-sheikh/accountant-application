@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Context } from "../../context/Context";
@@ -85,7 +86,7 @@ const CommandPalette = ({ open, onClose }) => {
   };
 
   let lastGroup = "";
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div className="cp-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -116,7 +117,8 @@ const CommandPalette = ({ open, onClose }) => {
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };
 

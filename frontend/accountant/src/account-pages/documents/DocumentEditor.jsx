@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-toastify";
 import "./documents.css";
@@ -27,6 +27,7 @@ const DocumentEditor = ({ type }) => {
   const isCredit = type === "creditnote" || type === "salesreturn";
   const { id } = useParams();                 // present when editing
   const navigate = useNavigate();
+  const [search, setSearch] = useSearchParams();
 
   const { API_URL, UserCustomerData, items: catalogue, companyList, GetSignature, invoices, loadAllData, planInfo, openUpgrade } = useContext(Context);
 
@@ -176,6 +177,44 @@ const DocumentEditor = ({ type }) => {
     () => invoices.filter((i) => i.displayStatus !== "cancelled" && (!customerId || String(i.customer?.customerId) === String(customerId))),
     [invoices, customerId]
   );
+
+  // ---------- repeat a previous invoice (so regular customers take two taps) ----------
+  const lineBlank = lines.length === 1 && !lines[0].name.trim() && !lines[0].price;
+  const lastInvoice = useMemo(() => {
+    if (!isInvoice || id || !customerId) return null;
+    const mine = invoices.filter((i) => i.displayStatus !== "cancelled" && String(i.customer?.customerId) === String(customerId));
+    return mine.sort((a, b) => new Date(b.date || b.createdAt) - new Date(a.date || a.createdAt))[0] || null;
+  }, [invoices, customerId, isInvoice, id]);
+
+  const copyFrom = (inv) => {
+    if (inv.customer?.customerId) setCustomerId(String(inv.customer.customerId));
+    if (inv.company?.companyId) setCompanyId(String(inv.company.companyId));
+    if (inv.placeOfSupply) setPlaceOfSupply(inv.placeOfSupply);
+    if (inv.signature?.signatureId) setSignatureId(String(inv.signature.signatureId));
+    if (inv.Remark) setNotes(inv.Remark);
+    if (inv.terms) setTerms(inv.terms);
+    if (inv.additionalCharges) setAdditional(String(inv.additionalCharges));
+    // keep the same payment terms (days between the invoice date and the due date)
+    if (inv.dueDate && inv.date) {
+      const days = Math.round((new Date(inv.dueDate) - new Date(inv.date)) / 86400000);
+      if (days >= 0 && days <= 365) setDueDate(addDaysISO(days));
+    }
+    setLines((inv.items || []).map((i) => ({
+      key: Math.random().toString(36).slice(2), name: i.name, hsnCode: i.hsnCode || "", unit: i.unit || "",
+      quantity: String(i.quantity), price: String(i.price), discount: i.discount ? String(i.discount) : "", gstRate: String(i.gstRate ?? 18),
+    })));
+  };
+
+  // "Duplicate" on the invoice list opens this page with ?from=<invoice id>
+  const fromId = search.get("from");
+  useEffect(() => {
+    if (!fromId || !isInvoice || id) return;
+    const inv = invoices.find((i) => i._id === fromId);
+    if (!inv) return;
+    copyFrom(inv);
+    toast.info(`Copied from invoice ${inv.invoiceNumber}. Check the amounts and save.`);
+    setSearch({}, { replace: true });
+  }, [fromId, invoices]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- smart fill: load what was read from a message / photo ----------
   const applyDraft = (draft, meta = {}) => {
@@ -386,6 +425,12 @@ const DocumentEditor = ({ type }) => {
                 {err("company")}
                 {!companyList.length && <small className="ac-error"><Link to="/503/company">Set up your company →</Link></small>}
               </div>
+              {lastInvoice && lineBlank && (
+                <div className="de-repeat span-2">
+                  <span><i className="fa-solid fa-rotate-right" /> Last invoice for {customer?.name || "this customer"}: <b>{lastInvoice.invoiceNumber}</b> · {(lastInvoice.items || []).length} item{(lastInvoice.items || []).length === 1 ? "" : "s"} · {formatINR(lastInvoice.totalAmount)}</span>
+                  <button type="button" className="ac-btn ac-btn-primary ac-btn-sm" onClick={() => { copyFrom(lastInvoice); toast.success("Items copied. Change the quantity or rate if needed."); }}>Repeat it</button>
+                </div>
+              )}
               {risk?.message && <div className="span-2"><RiskBanner risk={risk.risk} message={risk.message} customerId={customerId} /></div>}
               {customer && (
                 <div className="de-party span-2">
@@ -581,11 +626,12 @@ const DocumentEditor = ({ type }) => {
             </div>
 
             <div className="de-actions">
-              <button className="ac-btn ac-btn-primary" onClick={() => save(false)} disabled={saving}>
-                {saving ? "Saving…" : id ? "Save changes" : `Save ${cfg.label.toLowerCase()}`}
+              {/* most people want to send it right away, so that is the main button */}
+              <button className="ac-btn ac-btn-primary" data-guide="save-invoice" onClick={() => save(true)} disabled={saving}>
+                <i className="fa-brands fa-whatsapp" /> {saving ? "Saving…" : "Save & send"}
               </button>
-              <button className="ac-btn ac-btn-ghost" onClick={() => save(true)} disabled={saving}>
-                <i className="fa-solid fa-share-nodes" /> Save &amp; share
+              <button className="ac-btn ac-btn-ghost" onClick={() => save(false)} disabled={saving}>
+                {id ? "Save changes" : `Save ${cfg.label.toLowerCase()} only`}
               </button>
             </div>
           </div>
@@ -595,7 +641,7 @@ const DocumentEditor = ({ type }) => {
       {/* mobile bottom bar */}
       <div className="de-bar">
         <div><small>Total</small><b>{formatINR(calc.total)}</b></div>
-        <button className="ac-btn ac-btn-primary" onClick={() => save(false)} disabled={saving}>{saving ? "Saving…" : "Save"}</button>
+        <button className="ac-btn ac-btn-primary" onClick={() => save(true)} disabled={saving}>{saving ? "Saving…" : "Save & send"}</button>
       </div>
 
       <SmartFillModal open={smartOpen} onClose={() => setSmartOpen(false)} onApply={applyDraft} />

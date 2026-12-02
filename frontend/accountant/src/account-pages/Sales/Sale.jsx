@@ -7,6 +7,10 @@ import { Context } from '../../context/Context'
 import Modal from '../components/Modal'
 import ShareModal from '../documents/ShareModal'
 import ComplianceModal from '../documents/ComplianceModal'
+import FollowUps from '../documents/FollowUps'
+import BankImportModal from './BankImportModal'
+import DemoBanner from '../components/DemoBanner'
+import { DEMO_HINT_KEY } from '../../utils/guideEvents'
 import StatusBadge from '../components/StatusBadge'
 import { authHeaders, downloadPDF, formatDate, formatINR, formatINRWhole } from '../../utils/format'
 
@@ -37,6 +41,12 @@ const Sale = () => {
   const [paying, setPaying] = useState(null)
   const [cancelling, setCancelling] = useState(null)
   const [sharing, setSharing] = useState(null)
+  const [followOpen, setFollowOpen] = useState(false)
+  const [bankOpen, setBankOpen] = useState(false)
+  // after the demo: tell the person which button sends the invoice
+  const [demoHint, setDemoHint] = useState(() => { try { return sessionStorage.getItem(DEMO_HINT_KEY) } catch { return null } })
+  const clearHint = () => { try { sessionStorage.removeItem(DEMO_HINT_KEY) } catch { /* ignore */ } setDemoHint(null) }
+  const [followCount, setFollowCount] = useState(null)
   const [compliance, setCompliance] = useState(null)
   const [busy, setBusy] = useState(false)
   const [payForm, setPayForm] = useState({ amount: '', method: 'Cash', date: today(), note: '' })
@@ -153,6 +163,13 @@ const Sale = () => {
   const clearFilters = () => { setSearch(''); setTab('all'); setFrom(''); setTo(''); setPage(1) }
   const filtering = search || tab !== 'all' || from || to
 
+  // how many invoices need chasing (shown on the Follow-ups button)
+  useEffect(() => {
+    axios.get(`${API_URL}/invoice/followups`, authHeaders())
+      .then(({ data }) => setFollowCount(data.items.length))
+      .catch(() => setFollowCount(null))
+  }, [API_URL, invoices])
+
   return (
     <div className="sales">
       <div className="ac-page-head">
@@ -161,10 +178,27 @@ const Sale = () => {
           <p>Track what you've billed, collected and are still owed.</p>
         </div>
         <div className="ac-actions">
+          <button className="ac-btn ac-btn-ghost fu-btn" onClick={() => setFollowOpen(true)}>
+            <i className="fa-solid fa-bell" /> Follow-ups{followCount > 0 && <span className="fu-count">{followCount}</span>}
+          </button>
+          <button className="ac-btn ac-btn-ghost" onClick={() => setBankOpen(true)}><i className="fa-solid fa-building-columns" /> Import bank statement</button>
           <button className="ac-btn ac-btn-ghost" onClick={exportCSV}><i className="fa-solid fa-file-csv" /> Export CSV</button>
           <Link to="/503/invoice/create" className="ac-btn ac-btn-primary"><i className="fa-solid fa-plus" /> Create invoice</Link>
         </div>
       </div>
+
+      <DemoBanner />
+      {demoHint && rows.some((r) => r.isDemo) && (
+        <div className="dm-hint" role="status">
+          <i className="fa-solid fa-hand-pointer" />
+          <span>
+            {demoHint === 'look'
+              ? <>Your demo invoice is below. Press the glowing <b>Share</b> button whenever you want to see how sending works.</>
+              : <>Press the glowing <b>Share</b> button on your demo invoice, then choose <b>{demoHint === 'email' ? 'Email' : 'WhatsApp'}</b> to send it. Try sending it to yourself first.</>}
+          </span>
+          <button type="button" onClick={clearHint}>Got it</button>
+        </div>
+      )}
 
       {/* summary strip */}
       <div className="inv-summary">
@@ -229,7 +263,8 @@ const Sale = () => {
                     <td className="act">
                       <div className="ac-row-actions">
                         <button className="ac-icon-btn" title="View" onClick={() => setViewing(inv)}><i className="fa-regular fa-eye" /></button>
-                        <button className="ac-icon-btn" title="Share" onClick={() => setSharing(inv)}><i className="fa-solid fa-share-nodes" /></button>
+                        <Link className="ac-icon-btn" title="Duplicate this invoice" to={`/503/invoice/create?from=${inv._id}`}><i className="fa-regular fa-copy" /></Link>
+                        <button className={`ac-icon-btn${inv.isDemo && demoHint ? ' guide-pulse' : ''}`} title="Share" data-guide={inv.isDemo ? 'share-demo' : undefined} onClick={() => { if (inv.isDemo) clearHint(); setSharing(inv) }}><i className="fa-solid fa-share-nodes" /></button>
                         {!cancelled && <button className="ac-icon-btn" title="E-invoice / e-way bill file" onClick={() => setCompliance(inv)}><i className="fa-solid fa-file-code" /></button>}
                         <button className="ac-icon-btn" title="Download PDF" onClick={() => downloadInvoicePDF(inv)}><i className="fa-solid fa-download" /></button>
                         {!cancelled && status !== 'paid' && (
@@ -397,6 +432,8 @@ const Sale = () => {
         )}
       </Modal>
       <ComplianceModal open={!!compliance} onClose={() => setCompliance(null)} invoice={compliance} />
+      <BankImportModal open={bankOpen} onClose={() => setBankOpen(false)} onDone={loadAllData} />
+      <FollowUps open={followOpen} onClose={() => setFollowOpen(false)} onChanged={setFollowCount} />
       <ShareModal open={!!sharing} onClose={() => setSharing(null)} kind="invoice" item={sharing} label="Invoice" />
     </div>
   )

@@ -22,6 +22,7 @@ const accountingLinks = [
     { to: "/503/expenses", label: "Expenses", icon: "fa-receipt" },
     { to: "/503/receipts", label: "Receipts", icon: "fa-indian-rupee-sign" },
     { to: "/503/reports", label: "Reports", icon: "fa-chart-pie" },
+    { to: "/503/gst", label: "GST filing", icon: "fa-file-shield" },
     { to: "/503/insights", label: "Insights", icon: "fa-wand-magic-sparkles" },
 ];
 

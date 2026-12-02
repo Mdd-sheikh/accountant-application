@@ -9,6 +9,8 @@ import useRole from "../../utils/useRole";
 import { apiError, authHeaders, formatDate } from "../../utils/format";
 import { isPlanError } from "../../utils/planBus";
 import SubscriptionPanel from "../billing/SubscriptionPanel";
+import DigestTab from "./DigestTab";
+import AccountantTab from "./AccountantTab";
 
 const SIGN_FONTS = ["Clicker Script", "Bree Serif", "Jost", "Quicksand"];
 const ROLE_INFO = {
@@ -37,8 +39,10 @@ const renderSignature = async (text, font) => {
 const TABS = [
   { key: "profile", label: "Profile", icon: "fa-user" },
   { key: "subscription", label: "Subscription", icon: "fa-crown" },
+  { key: "digest", label: "Daily summary", icon: "fa-sun" },
   { key: "signature", label: "Signatures", icon: "fa-signature" },
   { key: "team", label: "Team", icon: "fa-users", managerOnly: true },
+  { key: "accountant", label: "Accountant", icon: "fa-user-tie", ownerOnly: true },
   { key: "activity", label: "Activity", icon: "fa-clock-rotate-left", managerOnly: true },
   { key: "security", label: "Security", icon: "fa-shield-halved" },
 ];
@@ -48,7 +52,7 @@ const Personal_account = () => {
   const { role, isManager, canWrite } = useRole();
   const [tab, setTab] = useState("profile");
 
-  const visibleTabs = TABS.filter((t) => !t.managerOnly || isManager);
+  const visibleTabs = TABS.filter((t) => (!t.managerOnly || isManager) && (!t.ownerOnly || role === "owner"));
 
   return (
     <div className="profile-page st">
@@ -72,7 +76,9 @@ const Personal_account = () => {
         <div className="st-body">
           {tab === "profile" && <ProfileTab API_URL={API_URL} user={userinformation} setUser={setUserinformation} role={role} company={companyList?.[0]} canWrite={canWrite} onSubscription={() => setTab("subscription")} />}
           {tab === "subscription" && <SubscriptionPanel />}
+          {tab === "digest" && <DigestTab API_URL={API_URL} isOwner={role === "owner"} />}
           {tab === "signature" && <SignatureTab API_URL={API_URL} list={GetSignature} reload={loadAllData} canWrite={canWrite} />}
+          {tab === "accountant" && role === "owner" && <AccountantTab API_URL={API_URL} />}
           {tab === "team" && isManager && <TeamTab API_URL={API_URL} myRole={role} />}
           {tab === "activity" && isManager && <ActivityTab API_URL={API_URL} />}
           {tab === "security" && <SecurityTab API_URL={API_URL} />}

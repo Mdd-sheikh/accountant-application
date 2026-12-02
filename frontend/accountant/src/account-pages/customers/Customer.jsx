@@ -30,6 +30,31 @@ const Customer = () => {
   const [fetchingGst, setFetchingGst] = useState(false);
   const [importing, setImporting] = useState(false);
 
+  // phones (Chrome on Android) can hand over chosen contacts, so nobody has to type names and numbers
+  const canPickContacts = typeof navigator !== "undefined" && "contacts" in navigator && "ContactsManager" in window;
+  const [pickingContacts, setPickingContacts] = useState(false);
+  const pickContacts = async () => {
+    try {
+      const picked = await navigator.contacts.select(["name", "tel", "email"], { multiple: true });
+      if (!picked.length) return;
+      setPickingContacts(true);
+      let added = 0, skipped = 0;
+      for (const c of picked) {
+        const name = String(c.name?.[0] || "").trim();
+        const phone = String(c.tel?.[0] || "").replace(/\D/g, "").slice(-10);
+        if (!name) { skipped += 1; continue; }
+        try {
+          await axios.post(`${API_URL}/customer/create`, { name, phone: /^[6-9]\d{9}$/.test(phone) ? phone : "", email: String(c.email?.[0] || "").trim() }, authHeaders());
+          added += 1;
+        } catch { skipped += 1; }
+      }
+      toast.success(`${added} customer${added === 1 ? "" : "s"} added${skipped ? `, ${skipped} skipped` : ""}`);
+      await loadAllData();
+    } catch (err) {
+      if (err?.name !== "AbortError") toast.error("Could not read your contacts");
+    } finally { setPickingContacts(false); }
+  };
+
   // billed / outstanding per customer, computed from the invoices already loaded
   const ledger = useMemo(() => {
     const map = {};
@@ -155,8 +180,13 @@ const Customer = () => {
           <p>Your customers, with what you've billed them and what they still owe.</p>
         </div>
         <div className="ac-actions">
+          {canPickContacts && (
+            <button className="ac-btn ac-btn-ghost" onClick={pickContacts} disabled={pickingContacts}>
+              <i className="fa-solid fa-address-book" /> {pickingContacts ? "Adding…" : "From contacts"}
+            </button>
+          )}
           <button className="ac-btn ac-btn-ghost" onClick={() => setImporting(true)}><i className="fa-solid fa-file-import" /> Import CSV</button>
-          <button className="ac-btn ac-btn-primary" onClick={openNew}><i className="fa-solid fa-user-plus" /> Add customer</button>
+          <button className="ac-btn ac-btn-primary" data-guide="add-customer" onClick={openNew}><i className="fa-solid fa-user-plus" /> Add customer</button>
         </div>
       </div>
 

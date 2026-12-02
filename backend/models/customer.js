@@ -7,6 +7,7 @@ const CustomerSchema = new Schema({
         required: true
     },
 
+    isDemo: { type: Boolean, default: false },
     name: { type: String, required: true},
     email: String,
     phone: String,

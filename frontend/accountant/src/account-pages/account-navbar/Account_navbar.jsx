@@ -5,6 +5,8 @@ import { Context } from '../../context/Context'
 import useRole from '../../utils/useRole'
 import CommandPalette from '../components/CommandPalette'
 import Notifications from '../components/Notifications'
+import AskBooks from '../components/AskBooks'
+import { OPEN_DEMO_EVENT, OPEN_GUIDE_EVENT } from '../../utils/guideEvents'
 
 const titles = [
     ['/503/billing', 'Plan & billing'],
@@ -22,6 +24,7 @@ const titles = [
     ['/503/expenses', 'Expenses'],
     ['/503/receipts', 'Receipts'],
     ['/503/reports', 'Reports'],
+    ['/503/gst', 'GST filing'],
     ['/503/invoice', 'Invoices'],
     ['/503/home', 'Dashboard'],
     ['/503/customer', 'Parties'],
@@ -42,6 +45,7 @@ const Account_navbar = () => {
     const navigate = useNavigate()
     const [open, setOpen] = useState(false)
     const [searching, setSearching] = useState(false)
+    const [asking, setAsking] = useState(false)
     const box = useRef(null)
 
     const title = pathname.includes('/edit/') ? 'Edit document' : (titles.find(([p]) => pathname.startsWith(p)) || [null, 'Bookwise'])[1]
@@ -84,6 +88,10 @@ const Account_navbar = () => {
                 <i className="fa-solid fa-magnifying-glass" /> <span>Search</span> <kbd>Ctrl K</kbd>
             </button>
 
+            <button className="ac-ask-btn" onClick={() => setAsking(true)} aria-label="Ask your books" title="Ask your books a question">
+                <i className="fa-solid fa-wand-magic-sparkles" /> <span>Ask</span>
+            </button>
+
             <Notifications />
 
             {canWrite && (
@@ -100,12 +108,15 @@ const Account_navbar = () => {
                 {open && (
                     <div className="ac-user-menu">
                         <div className="ac-user-email">{userinformation?.email || 'Signed in'}{role !== 'owner' && <><br />Role: {role}</>}</div>
+                        {role === 'owner' && <button onClick={() => { setOpen(false); window.dispatchEvent(new Event(OPEN_GUIDE_EVENT)) }}><i className="fa-solid fa-rocket" /> Setup guide</button>}
+                        {role === 'owner' && <button onClick={() => { setOpen(false); window.dispatchEvent(new Event(OPEN_DEMO_EVENT)) }}><i className="fa-solid fa-flask-vial" /> Try demo data</button>}
                         <NavLink to="/503/account"><i className="fa-solid fa-gear" /> Settings</NavLink>
                         <NavLink to="/503/company"><i className="fa-solid fa-building" /> Company</NavLink>
                         <button className="danger" onClick={logout}><i className="fa-solid fa-right-from-bracket" /> Logout</button>
                     </div>
                 )}
             </div>
+            <AskBooks open={asking} onClose={() => setAsking(false)} />
             <CommandPalette open={searching} onClose={() => setSearching(false)} />
         </header>
     )

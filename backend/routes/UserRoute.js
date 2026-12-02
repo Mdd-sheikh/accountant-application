@@ -1,5 +1,7 @@
 import express from 'express'
 import { GetUser, Login, Registration, UpdateProfile, ChangePassword, UpdateAvatar, RemoveAvatar, ForgotPassword, ResetPassword } from '../controller/User.js'
+import { linkStatus, createLink, revokeLink } from '../controller/accountant.js'
+import { createDemo, removeDemo } from '../controller/demo.js'
 import { GoogleLogin, GoogleConfig } from '../controller/googleAuth.js'
 import auth from '../middleware/auth.js';
 import multer from 'multer';
@@ -29,6 +31,11 @@ router.post("/google", rateLimit({ windowMs: 60 * 60 * 1000, max: 60 }), GoogleL
 router.get("/profile", auth, GetUser)
 router.put("/profile", auth, UpdateProfile)
 router.put("/password", auth, ChangePassword)
+router.post("/demo", auth, rateLimit({ windowMs: 60 * 60 * 1000, max: 10 }), createDemo)
+router.delete("/demo", auth, removeDemo)
+router.get("/accountant-link", auth, linkStatus)
+router.post("/accountant-link", auth, rateLimit({ windowMs: 60 * 60 * 1000, max: 10 }), createLink)
+router.delete("/accountant-link", auth, revokeLink)
 router.put("/avatar", auth, (req, res, next) => avatarUpload.single("avatar")(req, res, (err) => {
     if (err) {
         console.error("AVATAR UPLOAD ERROR 👉", err.code || err.http_code || "", err.message || err);

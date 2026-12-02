@@ -135,7 +135,7 @@ const Item = () => {
                 </div>
                 <div className="ac-actions">
                     <button className="ac-btn ac-btn-ghost" onClick={() => setImporting(true)}><i className="fa-solid fa-file-import" /> Import CSV</button>
-                    <button className="ac-btn ac-btn-primary" onClick={openNew}><i className="fa-solid fa-plus" /> Add item</button>
+                    <button className="ac-btn ac-btn-primary" data-guide="add-item" onClick={openNew}><i className="fa-solid fa-plus" /> Add item</button>
                 </div>
             </div>
 

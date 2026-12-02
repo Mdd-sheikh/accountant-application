@@ -9,8 +9,10 @@ import {
     recordPayment,
     cancelInvoice,
     createShareLink,
-    revokeShareLink
+    revokeShareLink,
+    getFollowups
 } from '../controller/invoice.js';
+import { matchStatement, applyStatement } from '../controller/reconcile.js';
 
 
 const Invoicerouter = express.Router()
@@ -20,6 +22,9 @@ Invoicerouter.get("/get/invoicepdf/:id", auth, getInvoicePDF)
 Invoicerouter.get("/getinvoice", auth, Findinvoice);
 
 // payment tracking
+Invoicerouter.get("/followups", auth, getFollowups);
+Invoicerouter.post("/reconcile/match", auth, matchStatement);
+Invoicerouter.post("/reconcile/apply", auth, applyStatement);
 Invoicerouter.get("/details/:id", auth, getInvoiceById);
 Invoicerouter.post("/payment/:id", auth, recordPayment);
 Invoicerouter.patch("/cancel/:id", auth, cancelInvoice);

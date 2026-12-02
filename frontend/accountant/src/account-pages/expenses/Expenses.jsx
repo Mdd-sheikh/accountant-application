@@ -1,9 +1,10 @@
-import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import "./Expenses.css";
 import { Context } from "../../context/Context";
 import Modal from "../components/Modal";
+import { isPlanError } from "../../utils/planBus";
 import { GST_SLABS, PAY_METHODS } from "../documents/docConfig";
 import { apiError, authHeaders, compactINR, downloadCSV, formatDate, formatINR, todayISO, formatINRWhole } from "../../utils/format";
 
@@ -11,6 +12,20 @@ const CATEGORIES = [
   "Rent", "Salary", "Utilities", "Travel", "Office supplies", "Marketing",
   "Raw material", "Professional fees", "Repairs", "Insurance", "Taxes & fees", "Other",
 ];
+
+// phone photos are huge; shrink them first so the upload is fast and under the server's size limit
+const shrinkImage = async (file) => {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale); canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.85));
+    return blob ? new File([blob], "bill.jpg", { type: "image/jpeg" }) : file;
+  } catch { return file; }
+};
 
 const EMPTY = { date: todayISO(), category: "Other", vendor: "", description: "", billNumber: "", amount: "", gstRate: "0", paymentMode: "Cash" };
 
@@ -67,6 +82,31 @@ const Expenses = () => {
     return { gst: g, total: a + g };
   }, [form.amount, form.gstRate]);
 
+  // ---- photo of a bill -> filled-in form ----
+  const scanRef = useRef(null);
+  const [scanning, setScanning] = useState(false);
+  const scanBill = async (picked) => {
+    if (!picked) return;
+    if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(picked.type)) return toast.error("Choose a photo (JPG, PNG, WebP) or a PDF of the bill");
+    setScanning(true);
+    try {
+      const file = await shrinkImage(picked);
+      if (file.size > 5 * 1024 * 1024) return toast.error("That file is over 5 MB. Try a photo instead of a PDF scan.");
+      const body = new FormData();
+      body.append("file", file);
+      const { data } = await axios.post(`${API_URL}/smart/scan-expense`, body, authHeaders());
+      const x = data.expense;
+      setForm({
+        ...EMPTY, date: x.date || todayISO(), category: x.category || "Other", vendor: x.vendor || "", description: x.description || "",
+        billNumber: x.billNumber || "", amount: String(x.amount), gstRate: String(x.gstRate ?? 0), paymentMode: x.paymentMode || "Cash",
+      });
+      setErrors({}); setEditingId("new");
+      toast.success("Bill read. Check the details and save.");
+    } catch (err) {
+      if (!isPlanError(err)) toast.error(apiError(err, "Could not read that bill"));
+    } finally { setScanning(false); }
+  };
+
   const set = (e) => setForm({ ...form, [e.target.name]: e.target.value });
   const openNew = () => { setForm({ ...EMPTY, date: todayISO() }); setErrors({}); setEditingId("new"); };
   const openEdit = (e) => {
@@ -120,6 +160,11 @@ const Expenses = () => {
           <p>Record what you spend so profit and GST input credit are always up to date.</p>
         </div>
         <div className="ac-actions">
+          <input ref={scanRef} type="file" accept="image/*,application/pdf" capture="environment" hidden
+            onChange={(e) => { scanBill(e.target.files?.[0]); e.target.value = ""; }} />
+          <button className="ac-btn ac-btn-ghost" onClick={() => scanRef.current?.click()} disabled={scanning} title="Take a photo of a bill and the form fills itself">
+            <i className={`fa-solid ${scanning ? "fa-spinner fa-spin" : "fa-camera"}`} /> {scanning ? "Reading bill…" : "Scan a bill"}
+          </button>
           <button className="ac-btn ac-btn-ghost" onClick={exportCSV}><i className="fa-solid fa-file-csv" /> Export</button>
           <button className="ac-btn ac-btn-primary" onClick={openNew}><i className="fa-solid fa-plus" /> Add expense</button>
         </div>

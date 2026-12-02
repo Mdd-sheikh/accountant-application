@@ -1,0 +1,28 @@
+.gf-month { width: 180px; }
+.gf-due { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 8px; }
+.gf-due-card { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--ac-line); background: #fff; }
+.gf-due-card i { font-size: 20px; color: #2a6ef5; }
+.gf-due-card b { display: block; font-size: 14.5px; }
+.gf-due-card span { font-size: 13px; color: var(--ac-muted); }
+.gf-due-card.soon { background: #fff8ea; border-color: #f3d08a; } .gf-due-card.soon i { color: #d98013; }
+.gf-due-card.late { background: #fff1f1; border-color: #f2b8b8; } .gf-due-card.late i { color: #e5484d; }
+.gf-fine { font-size: 12.5px; color: var(--ac-muted); margin: 6px 2px 18px; }
+.gf-check { margin-bottom: 16px; }
+.gf-check h2 { font-size: 17px; display: flex; align-items: center; gap: 8px; }
+.gf-green { color: #12935f; } .gf-amber { color: #d98013; } .gf-red { color: #e5484d; font-style: normal; }
+.gf-issue { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid var(--ac-line); margin-top: 12px; }
+.gf-issue p { margin: 2px 0 0; font-size: 13px; color: var(--ac-muted); }
+.gf-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: 46%; }
+.gf-chips a, .gf-chips span { font-size: 12.5px; padding: 3px 9px; border-radius: 999px; background: #f0f4fb; color: var(--ac-ink); text-decoration: none; }
+.gf-chips a:hover { background: #dfe9ff; }
+.gf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 8px; }
+.gf-stats .ac-card span { display: block; font-size: 13px; color: var(--ac-muted); }
+.gf-stats .ac-card b { font-size: 22px; letter-spacing: -0.01em; }
+.gf-pay { background: linear-gradient(135deg, #eef4ff, #f6f0ff); }
+.gf-h { margin: 24px 0 10px; font-size: 16px; }
+.gf-sec { margin-bottom: 14px; }
+.gf-sec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+.gf-sec-head h2 { font-size: 16px; } .gf-sec-head p { margin: 2px 0 0; font-size: 13px; color: var(--ac-muted); }
+.gf-none { margin: 6px 0 0; color: var(--ac-muted); font-size: 14px; }
+.gf tr.strong td { font-weight: 700; background: #f6f8fd; }
+@media (max-width: 640px) { .gf-month { width: 100%; } .gf-issue { flex-direction: column; } .gf-chips { max-width: none; justify-content: flex-start; } }
