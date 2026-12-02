@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../auth";
 import { initials } from "../format";
+import { SITE_URL } from "../config";
 
 const GROUPS = [
   { label: "Dashboard", items: [
@@ -57,7 +58,7 @@ const Layout = () => {
           ))}
         </nav>
         <div className="side-foot">
-          <a className="btn" style={{ width: "100%" }} href="https://accountune.netlify.app" target="_blank" rel="noopener noreferrer"><i className="fa-solid fa-up-right-from-square" /> View website</a>
+          <a className="btn" style={{ width: "100%" }} href={SITE_URL} target="_blank" rel="noopener noreferrer"><i className="fa-solid fa-up-right-from-square" /> View website</a>
         </div>
       </aside>
       <div className={`scrim ${open ? "on" : ""}`} onClick={() => setOpen(false)} />

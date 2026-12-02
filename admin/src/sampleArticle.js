@@ -61,6 +61,6 @@ Making the invoice is half the job. The other half is the money arriving. Add a 
 - Send it where your customer already is, usually WhatsApp.
 - Track payments as they arrive.
 
-Ready to try it? [Create your first invoice free](https://accountune.netlify.app) and see how fast it can be.
+Ready to try it? [Create your first invoice free](https://bookwisely.netlify.app) and see how fast it can be.
 `,
 };

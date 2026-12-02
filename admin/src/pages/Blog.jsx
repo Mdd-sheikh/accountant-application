@@ -4,7 +4,7 @@ import api, { errorText } from "../api";
 import { Empty, ErrorNote, Modal, Skeleton, useLoad, useToast } from "../components/ui";
 import { date, num } from "../format";
 
-export const SITE_URL = (import.meta.env.VITE_SITE_URL || "https://accountune.netlify.app").replace(/\/$/, "");
+import { SITE_URL } from "../config";
 
 const Blog = () => {
   const toast = useToast();

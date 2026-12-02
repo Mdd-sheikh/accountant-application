@@ -81,7 +81,7 @@ const FollowUps = ({ open, onClose, onChanged }) => {
           </p>
           <ul className="fu-list">
             {items.map((it) => (
-              <li key={it._id} className={`${it.daysLeft < 0 ? "late" : it.daysLeft === 0 ? "today" : "soon"}${done[it._id] ? " done" : ""}`}>
+              <li key={it._id} className={`${it.daysLeft < 0 ? "late" : it.daysLeft === 0 ? "today" : "fu-soon"}${done[it._id] ? " done" : ""}`}>
                 <div className="fu-main">
                   <b>{it.customerName || "Customer"}</b>
                   <small>{it.invoiceNumber} · {whenText(it.daysLeft)}{it.remindersSent > 0 ? ` · ${it.remindersSent} reminder${it.remindersSent === 1 ? "" : "s"} sent` : ""}</small>
