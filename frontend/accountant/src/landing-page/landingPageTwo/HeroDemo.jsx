@@ -14,7 +14,7 @@ import "./HeroDemo.css";
  * Everything on screen is derived from ONE clock (`t`, in ms) so pause, replay and scrubbing just work.
  */
 
-const OWNER = { shirt: "#163A70", pants: "#33406b", pants2: "#2b3760", skin: "#f2c29b", skin2: "#e9b087", hair: "#2b2140" };
+const OWNER = { shirt: "#485EB0", pants: "#485EB0", pants2: "#485EB0", skin: "rgba(72,94,176,0.22)", skin2: "rgba(72,94,176,0.22)", hair: "#485EB0" };
 
 const ACTS = [
   {
@@ -23,7 +23,7 @@ const ACTS = [
     input: "Bill Sharma Traders: 2 blue widgets at 500, consulting 5000, GST 18%.",
     customer: "Sharma Traders", total: "₹7,080",
     rows: [["Blue Widget × 2", "₹1,000"], ["Consulting", "₹5,000"], ["GST 18%", "₹1,080"]],
-    colors: { shirt: "#f59e0b", pants: "#4b3f72", pants2: "#3e3461", skin: "#e0a674", skin2: "#d0935f", hair: "#4a3322" },
+    colors: { shirt: "rgba(72,94,176,0.22)", pants: "#485EB0", pants2: "#485EB0", skin: "rgba(72,94,176,0.22)", skin2: "rgba(72,94,176,0.22)", hair: "#485EB0" },
     micIcon: "fa-microphone", idle: "Tap and speak", busy: "Listening…",
   },
   {
@@ -32,7 +32,7 @@ const ACTS = [
     input: "Rice 10 kg - 600\nDal 5 kg - 500\nOil 2 L - 300\nGST 5%",
     customer: "Meena Stores", total: "₹1,470",
     rows: [["Rice 10 kg", "₹600"], ["Dal 5 kg", "₹500"], ["Oil 2 L", "₹300"], ["GST 5%", "₹70"]],
-    colors: { shirt: "#ec4899", pants: "#3d4a7a", pants2: "#323e69", skin: "#f0b98d", skin2: "#e2a574", hair: "#241a2e", longHair: true },
+    colors: { shirt: "#485EB0", pants: "#485EB0", pants2: "#485EB0", skin: "rgba(72,94,176,0.22)", skin2: "rgba(72,94,176,0.22)", hair: "#485EB0", longHair: true },
     micIcon: "fa-camera", idle: "Point at the bill", busy: "Scanning…",
   },
   {
@@ -41,7 +41,7 @@ const ACTS = [
     input: "Hi, Verma Hardware here. Please bill 20 bags cement @ 400 and 4 L paint for 2000. GST 18%.",
     customer: "Verma Hardware", total: "₹11,800",
     rows: [["Cement × 20", "₹8,000"], ["Paint 4 L", "₹2,000"], ["GST 18%", "₹1,800"]],
-    colors: { shirt: "#10b981", pants: "#37507a", pants2: "#2d4268", skin: "#d99a6c", skin2: "#c8865a", hair: "#1d1a22" },
+    colors: { shirt: "#485EB0", pants: "#485EB0", pants2: "#485EB0", skin: "rgba(72,94,176,0.22)", skin2: "rgba(72,94,176,0.22)", hair: "#485EB0" },
     micIcon: "fa-paste", idle: "Paste a message", busy: "Pasting…",
   },
 ];
@@ -70,11 +70,11 @@ const Char = ({ colors, flip, walking, cheer, speaking, happy }) => (
   <svg className={`cd-char ${flip ? "flip" : ""} ${walking ? "walk" : ""} ${cheer ? "cheer" : ""}`} viewBox="0 0 240 400">
     <g className="cd-leg a" style={{ transformOrigin: "100px 270px" }}>
       <rect x="88" y="268" width="26" height="100" rx="12" fill={colors.pants} />
-      <ellipse cx="97" cy="374" rx="22" ry="11" fill="#0B2348" />
+      <ellipse cx="97" cy="374" rx="22" ry="11" fill="#485EB0" />
     </g>
     <g className="cd-leg b" style={{ transformOrigin: "140px 270px" }}>
       <rect x="126" y="268" width="26" height="100" rx="12" fill={colors.pants2} />
-      <ellipse cx="143" cy="374" rx="22" ry="11" fill="#0B2348" />
+      <ellipse cx="143" cy="374" rx="22" ry="11" fill="#485EB0" />
     </g>
 
     <g className="cd-body">
@@ -84,7 +84,7 @@ const Char = ({ colors, flip, walking, cheer, speaking, happy }) => (
       </g>
 
       <rect x="68" y="146" width="104" height="138" rx="38" fill={colors.shirt} />
-      <path d="M104 146 L120 172 L136 146 Z" fill="#EAF1FA" />
+      <path d="M104 146 L120 172 L136 146 Z" fill="rgba(72,94,176,0.12)" />
       <rect x="106" y="120" width="28" height="34" rx="12" fill={colors.skin} />
       <path d="M80 182 Q 36 190 6 236" stroke={colors.shirt} strokeWidth="26" strokeLinecap="round" fill="none" />
 
@@ -95,19 +95,19 @@ const Char = ({ colors, flip, walking, cheer, speaking, happy }) => (
         <ellipse cx="170" cy="92" rx="8" ry="12" fill={colors.skin2} />
         <path d="M66 82 Q 66 30 120 30 Q 176 30 174 82 Q 160 56 120 56 Q 80 56 66 82 Z" fill={colors.hair} />
         <g className="cd-eyes">
-          <circle cx="100" cy="90" r="6" fill="#1b1535" />
-          <circle cx="140" cy="90" r="6" fill="#1b1535" />
-          <circle cx="102" cy="88" r="2" fill="#fff" />
-          <circle cx="142" cy="88" r="2" fill="#fff" />
+          <circle cx="100" cy="90" r="6" fill="#485EB0" />
+          <circle cx="140" cy="90" r="6" fill="#485EB0" />
+          <circle cx="102" cy="88" r="2" fill="#ffffff" />
+          <circle cx="142" cy="88" r="2" fill="#ffffff" />
         </g>
-        <circle cx="88" cy="108" r="8" fill="#f5a08a" opacity=".55" />
-        <circle cx="152" cy="108" r="8" fill="#f5a08a" opacity=".55" />
+        <circle cx="88" cy="108" r="8" fill="rgba(72,94,176,0.22)" opacity=".55" />
+        <circle cx="152" cy="108" r="8" fill="rgba(72,94,176,0.22)" opacity=".55" />
         {speaking ? (
-          <ellipse className="cd-mouth" cx="120" cy="112" rx="11" ry="9" fill="#8a2a3a" />
+          <ellipse className="cd-mouth" cx="120" cy="112" rx="11" ry="9" fill="#485EB0" />
         ) : happy ? (
-          <path d="M96 104 Q 120 140 144 104 Z" fill="#8a2a3a" stroke="#8a2a3a" strokeWidth="3" strokeLinejoin="round" />
+          <path d="M96 104 Q 120 140 144 104 Z" fill="#485EB0" stroke="#485EB0" strokeWidth="3" strokeLinejoin="round" />
         ) : (
-          <path d="M104 108 Q 120 124 136 108" stroke="#8a2a3a" strokeWidth="4" strokeLinecap="round" fill="none" />
+          <path d="M104 108 Q 120 124 136 108" stroke="#485EB0" strokeWidth="4" strokeLinecap="round" fill="none" />
         )}
       </g>
     </g>

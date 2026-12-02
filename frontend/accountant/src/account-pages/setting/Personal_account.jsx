@@ -375,7 +375,7 @@ const TeamTab = ({ API_URL, myRole }) => {
             <div className="st-member">
               <span className="ac-avatar">{owner.name.charAt(0).toUpperCase()}</span>
               <div><b>{owner.name}</b><small>{owner.email}</small></div>
-              <span className="ac-badge ac-badge-violet" style={{ background: "#f0eaff", color: "#7c5cff" }}>owner</span>
+              <span className="ac-badge ac-badge-violet" style={{ background: "rgba(72,94,176,0.05)", color: "#485EB0" }}>owner</span>
             </div>
           )}
           {members.length === 0 && <p className="st-sub" style={{ padding: "8px 0" }}>No team members yet.</p>}

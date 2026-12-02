@@ -41,7 +41,7 @@ const useCheckout = ({ onPaid } = {}) => {
           name: "Bookwise",
           description: order.description,
           prefill: order.prefill,
-          theme: { color: "#2a6ef5" },
+          theme: { color: "#485EB0" },
           modal: { ondismiss: resolve },
           handler: async (resp) => {
             try {

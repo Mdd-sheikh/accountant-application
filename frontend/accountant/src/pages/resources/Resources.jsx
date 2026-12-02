@@ -4,7 +4,6 @@ import '../../landing-page/landingpage/LandingPage.css'
 import '../../landing-page/shared/subpages.css'
 import Landing_navbar from '../../landing-page/navbar/Landing_navbar'
 import Footer from '../../landing-page/footer/Footer'
-import Cta from '../../landing-page/cta/Cta'
 import PageHero from '../../landing-page/shared/PageHero'
 import Reveal from '../../landing-page/shared/Reveal'
 import { Context } from '../../context/Context'
@@ -12,23 +11,23 @@ import { SITE } from '../../config/siteConfig'
 
 // Nodes that orbit the Bookwise logo in the hero visual.
 const orbit = [
-  { icon: 'fa-solid fa-file-pdf', color: '#e5484d' },
-  { icon: 'fa-brands fa-stripe-s', color: '#635bff' },
-  { icon: 'fa-brands fa-whatsapp', color: '#25d366' },
-  { icon: 'fa-solid fa-magnifying-glass-chart', color: '#2a6ef5' },
-  { icon: 'fa-brands fa-google', color: '#ea4335' },
-  { icon: 'fa-solid fa-cloud', color: '#12c98e' },
+  { icon: 'fa-solid fa-file-pdf', color: '#485EB0' },
+  { icon: 'fa-brands fa-stripe-s', color: '#485EB0' },
+  { icon: 'fa-brands fa-whatsapp', color: '#485EB0' },
+  { icon: 'fa-solid fa-magnifying-glass-chart', color: '#485EB0' },
+  { icon: 'fa-brands fa-google', color: '#485EB0' },
+  { icon: 'fa-solid fa-cloud', color: '#485EB0' },
 ];
 
 const integrations = [
-  { name: 'GST Portal Lookup', cat: 'Compliance', icon: 'fa-solid fa-magnifying-glass-chart', color: '#2a6ef5', live: true, desc: 'Fetch registered taxpayer details from a GSTIN while adding customers.' },
-  { name: 'PDF Export', cat: 'Documents', icon: 'fa-solid fa-file-pdf', color: '#e5484d', live: true, desc: 'Download print-ready A4 invoices with your logo and signature.' },
-  { name: 'Cloud Storage', cat: 'Documents', icon: 'fa-solid fa-cloud', color: '#12c98e', live: true, desc: 'Company logos and signatures are stored securely in the cloud.' },
-  { name: 'Razorpay', cat: 'Payments', icon: 'fa-solid fa-indian-rupee-sign', color: '#2a6ef5', live: false, desc: 'Collect UPI, card and net-banking payments against invoices.' },
-  { name: 'Stripe', cat: 'Payments', icon: 'fa-brands fa-stripe-s', color: '#635bff', live: false, desc: 'Accept international card payments with a link on every invoice.' },
-  { name: 'WhatsApp', cat: 'Messaging', icon: 'fa-brands fa-whatsapp', color: '#25d366', live: false, desc: 'Share invoices and payment reminders straight to your customers.' },
-  { name: 'Google Sheets', cat: 'Productivity', icon: 'fa-brands fa-google', color: '#34a853', live: false, desc: 'Export invoices and customer lists to a spreadsheet automatically.' },
-  { name: 'Tally', cat: 'Accounting', icon: 'fa-solid fa-book', color: '#f5a623', live: false, desc: 'Sync vouchers with Tally so your accountant never re-keys data.' },
+  { name: 'GST Portal Lookup', cat: 'Compliance', icon: 'fa-solid fa-magnifying-glass-chart', color: '#485EB0', live: true, desc: 'Fetch registered taxpayer details from a GSTIN while adding customers.' },
+  { name: 'PDF Export', cat: 'Documents', icon: 'fa-solid fa-file-pdf', color: '#485EB0', live: true, desc: 'Download print-ready A4 invoices with your logo and signature.' },
+  { name: 'Cloud Storage', cat: 'Documents', icon: 'fa-solid fa-cloud', color: '#485EB0', live: true, desc: 'Company logos and signatures are stored securely in the cloud.' },
+  { name: 'Razorpay', cat: 'Payments', icon: 'fa-solid fa-indian-rupee-sign', color: '#485EB0', live: false, desc: 'Collect UPI, card and net-banking payments against invoices.' },
+  { name: 'Stripe', cat: 'Payments', icon: 'fa-brands fa-stripe-s', color: '#485EB0', live: false, desc: 'Accept international card payments with a link on every invoice.' },
+  { name: 'WhatsApp', cat: 'Messaging', icon: 'fa-brands fa-whatsapp', color: '#485EB0', live: false, desc: 'Share invoices and payment reminders straight to your customers.' },
+  { name: 'Google Sheets', cat: 'Productivity', icon: 'fa-brands fa-google', color: '#485EB0', live: false, desc: 'Export invoices and customer lists to a spreadsheet automatically.' },
+  { name: 'Tally', cat: 'Accounting', icon: 'fa-solid fa-book', color: '#485EB0', live: false, desc: 'Sync vouchers with Tally so your accountant never re-keys data.' },
 ];
 
 const tabs = ['All', 'Live', 'Coming soon'];
@@ -105,7 +104,7 @@ const Resources = () => {
                         </span>
                       </div>
                       <h3>{i.name}</h3>
-                      <small style={{ color: '#8a8aa3', fontWeight: 600 }}>{i.cat}</small>
+                      <small style={{ color: 'rgba(72,94,176,0.82)', fontWeight: 600 }}>{i.cat}</small>
                       <p>{i.desc}</p>
                     </div>
                   </motion.div>
@@ -121,7 +120,6 @@ const Resources = () => {
           </div>
         </section>
 
-        <Cta />
       </main>
       <Footer />
     </>

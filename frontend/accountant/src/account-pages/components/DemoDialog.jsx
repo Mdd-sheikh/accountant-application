@@ -161,9 +161,9 @@ const DemoDialog = () => {
             </div>
             <p className="dm-lead"><b>Where do you want to send it?</b> Pick one, and we'll show you the Share button to press.</p>
             <div className="dm-where">
-              <button type="button" onClick={() => goSend("whatsapp")}><i className="fa-brands fa-whatsapp" style={{ color: "#25d366" }} /> WhatsApp</button>
-              <button type="button" onClick={() => goSend("email")}><i className="fa-solid fa-envelope" style={{ color: "#ea4335" }} /> Email</button>
-              <button type="button" onClick={() => goSend("look")}><i className="fa-solid fa-eye" style={{ color: "#2a6ef5" }} /> Just let me look</button>
+              <button type="button" onClick={() => goSend("whatsapp")}><i className="fa-brands fa-whatsapp" style={{ color: "#485EB0" }} /> WhatsApp</button>
+              <button type="button" onClick={() => goSend("email")}><i className="fa-solid fa-envelope" style={{ color: "#485EB0" }} /> Email</button>
+              <button type="button" onClick={() => goSend("look")}><i className="fa-solid fa-eye" style={{ color: "#485EB0" }} /> Just let me look</button>
             </div>
           </>
         )}

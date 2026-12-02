@@ -6,9 +6,8 @@ import LandingPageFour from '../landingPageFour/LandingPageFour'
 import LandingPageFive from '../landingPageFive/LandingPageFive'
 import HowItWorks from '../howitworks/HowItWorks'
 import Faq from '../faq/Faq'
-import Cta from '../cta/Cta'
 import WhyBookwise from '../whybookwise/WhyBookwise'
-import AiShowcase from '../aishowcase/AiShowcase'
+import InvoiceTemplates from '../templates/InvoiceTemplates'
 import Comparison from '../comparison/Comparison'
 import Pricing from '../pricing/Pricing'
 import './LandingExtra.css'
@@ -27,13 +26,12 @@ const LandingPage = () => {
                 <LandingPageThree />
                 <WhyBookwise />
                 <LandingPageFive />
-                <AiShowcase />
+                <InvoiceTemplates />
                 <HowItWorks />
                 <Comparison />
                 <LandingPageFour />
                 <Pricing />
                 <Faq />
-                <Cta />
             </main>
             <Footer />
         </>

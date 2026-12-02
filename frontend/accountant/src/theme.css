@@ -1,0 +1,221 @@
+/* =====================================================================
+   Bookwise theme: ONLY white (#ffffff) and #485EB0, plus see-through versions of those two.
+   Inspired by clean, light invoicing sites (large white space, rounded cards, calm single accent),
+   given a frosted-glass finish: translucent white panels over a soft #485EB0 glow.
+   This file loads last, so it can set the shared tokens once for the whole app.
+   ===================================================================== */
+:root {
+  --bw-blue: #485EB0;
+  --bw-white: #ffffff;
+  --bw-blue-90: rgba(72, 94, 176, .9);
+  --bw-blue-70: rgba(72, 94, 176, .7);
+  --bw-blue-45: rgba(72, 94, 176, .45);
+  --bw-blue-28: rgba(72, 94, 176, .28);
+  --bw-blue-16: rgba(72, 94, 176, .16);
+  --bw-blue-10: rgba(72, 94, 176, .10);
+  --bw-blue-05: rgba(72, 94, 176, .05);
+  --bw-glass: rgba(255, 255, 255, .62);
+  --bw-glass-strong: rgba(255, 255, 255, .82);
+  --bw-glass-border: rgba(72, 94, 176, .18);
+  --bw-glass-shadow: 0 1px 4px rgba(72,94,176,0.08);
+
+  /* app tokens (account area) */
+  --ac-blue: #485EB0; --ac-blue-dark: #485EB0; --ac-blue-soft: rgba(72, 94, 176, .1);
+  --ac-ink: #121212; --ac-text: #121212; --ac-muted: rgba(18, 18, 18, .68);
+  --ac-line: rgba(72, 94, 176, .16); --ac-bg: transparent; --ac-card: rgba(255, 255, 255, .62);
+  --ac-green: #485EB0; --ac-green-soft: rgba(72, 94, 176, .1);
+  --ac-amber: #485EB0; --ac-amber-soft: rgba(72, 94, 176, .08);
+  --ac-red: #485EB0; --ac-red-soft: rgba(72, 94, 176, .08);
+  --ac-shadow: var(--bw-glass-shadow);
+
+  /* site tokens (App.css) */
+  --primary: #485EB0; --primary-dark: #485EB0; --primary-light: rgba(72, 94, 176, .1);
+  --secondary: #485EB0; --secondary-dark: #485EB0; --secondary-light: rgba(72, 94, 176, .1);
+  --accent: #485EB0; --accent-dark: #485EB0; --accent-light: rgba(72, 94, 176, .1);
+  --text-primary: #121212; --text-secondary: rgba(18, 18, 18, .78); --text-tertiary: rgba(18, 18, 18, .62);
+  --bg-primary: #ffffff; --bg-secondary: rgba(72, 94, 176, .05); --bg-tertiary: rgba(72, 94, 176, .08);
+  --surface-card: rgba(255, 255, 255, .62); --surface-blue: #485EB0; --surface-dark: #485EB0;
+  --border-light: rgba(72, 94, 176, .16); --border-medium: rgba(72, 94, 176, .28);
+  --success: #485EB0; --success-light: rgba(72, 94, 176, .1);
+  --danger: #485EB0; --danger-light: rgba(72, 94, 176, .1);
+  --warning: #485EB0; --warning-light: rgba(72, 94, 176, .1);
+}
+
+/* landing tokens */
+.lp {
+  --lp-blue: #485EB0; --lp-blue-dark: #485EB0; --lp-navy: #485EB0; --lp-ink: #121212; --lp-text: #121212; --lp-muted: rgba(18, 18, 18, .68);
+  --lp-line: rgba(72, 94, 176, .16); --lp-bg-alt: rgba(72, 94, 176, .05); --lp-green: #485EB0;
+}
+
+/* ---- the page: white, with a soft translucent #485EB0 glow behind the glass ---- */
+html { background: #ffffff; }
+body { background: #ffffff; color: #121212; }
+/* the page stays plain white: no glow behind the glass */
+.lp, .main-account, .account-main, .account-content, .landing-page, .sd, .av { background: transparent !important; }
+
+/* ---- text and links ---- */
+a { color: #121212; }
+::selection { background: rgba(72, 94, 176, .25); }
+:focus-visible { outline: 2px solid #485EB0; outline-offset: 2px; }
+::placeholder { color: rgba(18, 18, 18, .45); opacity: 1; }
+
+/* ---- glass panels (anything the recolour made translucent keeps a frosted edge) ---- */
+.ac-card, .ac-modal, .ac-user-menu, .nt-pop, .cp, .sd-card, .av-card, .bw-container, .fg-card, .sg-panel, .sg-welcome, .dm-card,
+.lp-feature-card, .lp-price-card, .lp-biz-card, .lp-plan, .lp-cmp {
+  border: 1px solid var(--bw-glass-border);
+  box-shadow: var(--bw-glass-shadow);
+}
+.ac-modal-backdrop, .cp-backdrop, .sg-backdrop, .dm-backdrop { background: rgba(72, 94, 176, .38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.aside { border-right: 1px solid var(--bw-glass-border); }
+.ac-topbar { border-bottom: 1px solid var(--bw-glass-border); }
+
+/* ---- controls ---- */
+.ac-btn, .lp-btn, .bw-submit, .sg-primary, .dm-primary { transition: transform .15s, box-shadow .15s, background .15s, filter .15s; }
+.ac-btn:not(:disabled):hover, .lp-btn:not(:disabled):hover, .bw-submit:not(:disabled):hover, .sg-primary:hover, .dm-primary:not(:disabled):hover {
+  transform: translateY(-1px); box-shadow: 0 2px 6px rgba(72,94,176,0.08);
+}
+.ac-btn-primary:not(:disabled):hover, .lp-btn-primary:not(:disabled):hover { filter: brightness(1.08); }
+button:disabled { opacity: .5; }
+
+.ac-input, .ac-select, .ac-textarea, .bw-input, input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea {
+  color: #121212; background: rgba(255, 255, 255, .7); border-color: rgba(72, 94, 176, .28);
+}
+.ac-input:focus, .ac-select:focus, .ac-textarea:focus, .bw-input:focus, input:focus, select:focus, textarea:focus {
+  border-color: #485EB0; box-shadow: 0 0 0 4px rgba(72,94,176,0.1); outline: none;
+}
+
+/* ---- tables ---- */
+.ac-table th { color: rgba(18, 18, 18, .72); background: rgba(72, 94, 176, .05); }
+.ac-table tbody tr:hover { background: rgba(72, 94, 176, .06); }
+
+/* ---- loading shimmer ---- */
+.ac-skel, .sd-skel, .av-skel {
+  background: linear-gradient(90deg, rgba(72, 94, 176, .06) 25%, rgba(72, 94, 176, .16) 37%, rgba(72, 94, 176, .06) 63%) !important;
+  background-size: 400% 100% !important;
+}
+
+/* ---- sidebar: active item reads as a solid #485EB0 pill ---- */
+.aside .menu-item.active, .aside .menu-item.active:hover { background: #485EB0; color: #ffffff; }
+.aside .menu-item.active::before { display: none; }
+.aside .menu-item.active i, .aside .menu-item.active span { color: #ffffff; }
+
+/* ---- guide highlight stays visible without a second colour ---- */
+.guide-pulse { outline: 3px solid #485EB0 !important; outline-offset: 3px; animation: none !important; box-shadow: none !important; }
+
+/* ---- scrollbars ---- */
+* { scrollbar-color: rgba(72, 94, 176, .4) transparent; }
+
+/* ticker separators sit on a solid #485EB0 band */
+.lp-ticker-dot { color: rgba(255, 255, 255, .6) !important; }
+
+/* ---- no glows: soft blurred blobs, halos and radial highlights are switched off ---- */
+.lp-blob, .lp-blob-1, .lp-blob-2, .hero-blob-1, .hero-blob-2, .lp-cta-glow { display: none !important; }
+.lp-hero { background: #ffffff !important; }
+.lp-ai { background: #485EB0 !important; }
+
+/* ---- account area: the scoped tokens in account-ui.css need the same text colour ---- */
+.main-account { --ac-ink: #121212; --ac-text: #121212; --ac-muted: rgba(18, 18, 18, .68); --ac-shadow: 0 1px 4px rgba(72, 94, 176, .08); --ac-card: rgba(255, 255, 255, .62); }
+:root { --ink: #121212; --ink-soft: rgba(18, 18, 18, .78); --muted: rgba(18, 18, 18, .68); }
+
+/* ---- things that sit ON TOP of the page are solid white, so nothing shows through them ---- */
+.ac-user-menu, .nt-pop, .hm-new-menu, .ac-modal, .cp, .sg-panel, .sg-welcome, .dm-card, .bw-container, .mobile-menu {
+  background: #ffffff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+@media (max-width: 900px) {
+  .aside { background: #ffffff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 4px 0 18px rgba(72, 94, 176, .12); }
+}
+
+/* =====================================================================
+   Phones: comfortable to read and easy to tap
+   ===================================================================== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { line-height: 1.55; -webkit-font-smoothing: antialiased; }
+img, svg, video, canvas { max-width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+@media (max-width: 900px) {
+  /* menu drawer: roomy rows */
+  .aside .menu-item, .aside .sub-link { min-height: 44px; }
+  .aside .sub-link { display: flex; align-items: center; }
+  .aside .plus-btn { min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+  .aside .menu-label { font-size: 12px; }
+  .aside .logout-btn { min-height: 46px; }
+}
+
+@media (max-width: 720px) {
+  .account-content { padding-left: 12px !important; padding-right: 12px !important; padding-bottom: 32px; }
+  .ac-card { padding: 14px; border-radius: 14px; }
+  .ac-page-head { gap: 12px; margin-bottom: 16px; }
+  .ac-page-head h1 { font-size: 22px; line-height: 1.25; }
+  .ac-page-head p { font-size: 14.5px; line-height: 1.5; }
+
+  /* every control is easy to hit */
+  .ac-btn, .ac-select, .ac-input { min-height: 44px; }
+  .ac-btn-sm { min-height: 40px; padding-left: 14px; padding-right: 14px; }
+  .ac-icon-btn { min-width: 40px; min-height: 40px; }
+  .gs-x, .sg-icon, .dm-x { min-width: 40px; min-height: 40px; }
+  select.inv-size { min-height: 40px; }
+  .ac-link, .de-toggle, .lg-back, .up-link, .st-link-btn, .sh-off { display: inline-flex; align-items: center; min-height: 40px; padding: 0 6px; }
+  .co-switch { min-height: 44px; }
+  .ac-tab { min-height: 40px; display: inline-flex; align-items: center; }
+  .st-nav button, .st-nav a { min-height: 44px; }
+
+  /* text that is easy on the eyes */
+  .ac-card p, .ac-card li, .ac-table td { line-height: 1.55; }
+  small, .sub, .st-sub, .co-sub, .de-hint { font-size: 13px; line-height: 1.5; }
+  .ac-table td, .ac-table th { font-size: 14px; }
+  .ac-kv { gap: 12px; }
+
+  /* sticky bottom bar clears the phone's home indicator */
+  .de-bar { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .sg-panel, .sg-pill { bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .ac-modal { padding-bottom: env(safe-area-inset-bottom); }
+}
+@media (max-width: 380px) {
+  .account-content { padding-left: 10px !important; padding-right: 10px !important; }
+  .ac-page-head h1 { font-size: 20px; }
+  .ac-card { padding: 12px; }
+}
+
+/* last small targets found in the phone audit */
+@media (max-width: 900px) {
+  .collapse-btn { width: 40px; height: 40px; }
+  .pc a, .pc-top a, .pc-up { display: inline-flex; align-items: center; min-height: 40px; }
+}
+@media (max-width: 720px) {
+  .ac-card-head a, .ac-link { display: inline-flex; align-items: center; min-height: 40px; }
+  .ac-pager-btns button { min-width: 40px; min-height: 40px; }
+  .gf-chips a, .gf-chips span { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; }
+}
+
+@media (max-width: 720px) {
+  .co-swatches { gap: 10px; flex-wrap: wrap; }
+  .co-swatches button, .co-swatches input[type=color] { width: 40px; height: 40px; }
+}
+
+/* public pages on phones */
+@media (max-width: 720px) {
+  .footer-links { gap: 2px; }
+  .footer-links li a { display: flex; align-items: center; min-height: 44px; }
+  .footer-col-title { margin-bottom: 8px; }
+  .lp-section { padding-top: 56px; padding-bottom: 56px; }
+  .lp-section-head p, .lp p { line-height: 1.65; }
+}
+
+/* filter rows: show every option instead of hiding some off-screen, and give date boxes room */
+@media (max-width: 720px) {
+  .ac-tabs, .ac-tabs.inv-tabs { flex-wrap: wrap !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; }
+}
+@media (max-width: 480px) {
+  .inv-dates { flex-direction: column; align-items: stretch; gap: 6px; }
+  .inv-dates .ac-input { flex: 1 1 auto; width: 100%; }
+  .inv-dates > span { text-align: center; }
+}
+
+/* Settings sections: a tidy 2-column grid, no hidden sideways scrolling */
+@media (max-width: 768px) {
+  .st-nav { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible !important; gap: 8px; }
+  .st-nav button, .st-nav a { justify-content: flex-start; min-height: 44px; }
+}

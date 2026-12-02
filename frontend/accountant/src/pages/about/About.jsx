@@ -3,7 +3,6 @@ import '../../landing-page/landingpage/LandingPage.css'
 import '../../landing-page/shared/subpages.css'
 import Landing_navbar from '../../landing-page/navbar/Landing_navbar'
 import Footer from '../../landing-page/footer/Footer'
-import Cta from '../../landing-page/cta/Cta'
 import PageHero from '../../landing-page/shared/PageHero'
 import Reveal from '../../landing-page/shared/Reveal'
 import usePageMeta from '../../landing-page/shared/usePageMeta'
@@ -78,7 +77,6 @@ const About = () => {
           </div>
         </section>
 
-        <Cta />
       </main>
       <Footer />
     </>

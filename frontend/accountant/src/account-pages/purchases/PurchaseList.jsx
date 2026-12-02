@@ -182,7 +182,7 @@ const PurchaseList = () => {
             </div>
             {viewing.payments?.length > 0 && (
               <ul className="inv-payments" style={{ listStyle: "none", padding: 0, display: "grid", gap: 8 }}>
-                {viewing.payments.map((p) => <li key={p._id} style={{ display: "flex", justifyContent: "space-between", padding: "10px 12px", background: "#f4f6fb", borderRadius: 10, fontSize: 13.5 }}><span>{formatDate(p.date)} · {p.method}{p.note ? ` · ${p.note}` : ""}</span><b>{formatINR(p.amount)}</b></li>)}
+                {viewing.payments.map((p) => <li key={p._id} style={{ display: "flex", justifyContent: "space-between", padding: "10px 12px", background: "rgba(72,94,176,0.05)", borderRadius: 10, fontSize: 13.5 }}><span>{formatDate(p.date)} · {p.method}{p.note ? ` · ${p.note}` : ""}</span><b>{formatINR(p.amount)}</b></li>)}
               </ul>
             )}
           </>

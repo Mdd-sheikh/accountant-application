@@ -1,13 +1,6 @@
 import React from "react";
 import Reveal from "../shared/Reveal";
 
-const stats = [
-  { text: "CGST · SGST · IGST", label: "Tax components handled" },
-  { text: "A4 PDF", label: "Print-ready invoices" },
-  { text: "GSTIN", label: "Lookup built in" },
-  { text: "₹0", label: "To get started" },
-];
-
 const steps = [
   {
     icon: "fa-user-plus",
@@ -28,17 +21,6 @@ const steps = [
 
 const HowItWorks = () => (
   <>
-    <section className="lp-stats">
-      <div className="lp-container lp-stats-grid">
-        {stats.map((s, i) => (
-          <Reveal key={s.label} delay={i * 0.08} y={20} className="lp-stat">
-            <strong>{s.text}</strong>
-            <span>{s.label}</span>
-          </Reveal>
-        ))}
-      </div>
-    </section>
-
     <section id="how-it-works" className="lp-section lp-section-alt">
       <div className="lp-container">
         <Reveal className="lp-section-head">

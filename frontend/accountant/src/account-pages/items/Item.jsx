@@ -282,7 +282,7 @@ const Item = () => {
                     </>
                 }
             >
-                <p style={{ lineHeight: 1.65, color: "#4b5675" }}>
+                <p style={{ lineHeight: 1.65, color: "#121212" }}>
                     <b>{deleting?.name}</b> will be removed from your catalogue. Existing invoices that used it are not affected.
                 </p>
             </Modal>

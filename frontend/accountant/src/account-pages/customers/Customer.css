@@ -8,7 +8,7 @@
 .cu-panel { display: grid; gap: 16px; }
 .cu-name { display: flex; align-items: center; gap: 12px; }
 .cu-av { width: 36px; height: 36px; font-size: 14px; }
-.cu-sec { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #8b94ad; margin: 4px 0 -4px; }
+.cu-sec { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: rgba(18,18,18,0.68); margin: 4px 0 -4px; }
 .cu-sec em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 500; }
 .cu-gst { display: flex; gap: 10px; }
 .cu-gst .ac-btn { flex: none; }

@@ -1,0 +1,77 @@
+/* Invoice template previews: white and #485EB0 only. */
+.it-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 3vw, 36px); margin-top: 44px; }
+.it-card { display: flex; flex-direction: column; gap: 18px; }
+.it-cap { text-align: center; }
+.it-cap h3 { margin: 0 0 6px; font-size: 20px; letter-spacing: -0.01em; }
+.it-cap p { margin: 10px auto 0; max-width: 320px; font-size: 14.5px; line-height: 1.65; color: rgba(18,18,18,0.68); }
+.it-plan { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .04em; background: rgba(72, 94, 176, 0.08); color: #121212; border: 1px solid rgba(72, 94, 176, 0.2); }
+
+/* ---------- the paper ---------- */
+.it-paper { position: relative; width: 100%; max-width: 330px; margin: 0 auto; aspect-ratio: 3 / 4; padding: 0; overflow: hidden; display: flex; flex-direction: column; background: #ffffff; border: 1px solid rgba(72, 94, 176, 0.22); border-radius: 10px; box-shadow: 0 1px 4px rgba(72,94,176,0.08); font-size: clamp(8px, 1.05vw, 10.5px); color: #121212; text-align: left; }
+.it-paper b { font-weight: 700; }
+.it-paper small { display: block; font-size: .82em; color: rgba(18,18,18,0.68); }
+.it-paper .r { text-align: right; }
+.it-meta { display: flex; justify-content: space-between; gap: 8px; padding: 1.3em 1.4em 0; }
+.it-meta b { display: block; margin: .15em 0; } .it-meta span { color: rgba(18,18,18,0.68); font-size: .86em; }
+.it-table { margin: 1.1em 1.4em 0; }
+.it-tr { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: .6em .5em; }
+.it-tr b { display: block; } .it-tr small { margin-top: .1em; }
+.it-th { font-size: .82em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.it-totals { margin: .9em 1.4em 0 auto; width: 52%; }
+.it-totals > div { display: flex; justify-content: space-between; padding: .25em 0; font-size: .9em; }
+.it-grand { font-weight: 800; font-size: 1.1em !important; }
+.it-foot { display: flex; align-items: flex-end; gap: .8em; margin-top: auto; padding: 1em 1.4em 1.3em; }
+.it-foot small { flex: 1; }
+.it-qr { flex: none; width: 3.4em; height: 3.4em; border-radius: 3px; border: 2px solid #485EB0; background: repeating-conic-gradient(#485EB0 0 25%, #ffffff 0 50%) 0 0 / 28% 28%; opacity: .9; }
+.it-sign { flex: none; padding-top: 1.3em; border-top: 1px solid rgba(72, 94, 176, 0.5); font-size: .82em; }
+
+/* ---------- Modern: colour band, rounded ---------- */
+.it-modern .it-band { display: flex; align-items: center; gap: .9em; padding: 1.2em 1.4em; background: #485EB0; color: #ffffff; }
+.it-modern .it-band small { color: rgba(255, 255, 255, 0.78); }
+.it-modern .it-band em { margin-left: auto; font-style: normal; font-weight: 800; letter-spacing: .1em; font-size: .95em; }
+.it-modern .it-logo { width: 2.6em; height: 2.6em; border-radius: .7em; display: grid; place-items: center; font-weight: 800; background: #ffffff; color: #485EB0; }
+.it-modern .it-th { background: rgba(72, 94, 176, 0.1); border-radius: .6em; }
+.it-modern .it-tr + .it-tr:not(.it-th) { border-bottom: 1px solid rgba(72, 94, 176, 0.14); }
+.it-modern .it-grand { margin-top: .4em; padding: .55em .8em !important; border-radius: .6em; background: #485EB0; color: #ffffff; }
+
+/* ---------- Classic: boxed, ruled lines ---------- */
+.it-classic { border: 2px solid #485EB0; border-radius: 4px; }
+.it-classic .it-head { padding: 1em 1.4em .8em; text-align: center; border-bottom: 2px solid #485EB0; }
+.it-classic .it-head b { display: block; font-size: 1.25em; }
+.it-classic .it-head em { display: block; margin: .7em -1.4em -.8em; padding: .5em; font-style: normal; font-weight: 800; letter-spacing: .14em; background: rgba(72, 94, 176, 0.1); border-top: 1px solid #485EB0; }
+.it-classic .it-meta { padding-top: 1.2em; }
+.it-classic .it-table { border: 1px solid #485EB0; }
+.it-classic .it-tr { padding: .6em .7em; border-bottom: 1px solid #485EB0; }
+.it-classic .it-tr:last-child { border-bottom: 0; }
+.it-classic .it-th { background: rgba(72, 94, 176, 0.1); }
+.it-classic .it-totals { border: 1px solid #485EB0; padding: .3em .7em; }
+.it-classic .it-grand { border-top: 1px solid #485EB0; margin-top: .3em; padding-top: .45em !important; }
+
+/* ---------- Minimal: hairlines, lots of space ---------- */
+.it-minimal .it-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 1.6em 1.4em 0; }
+.it-minimal .it-head b { font-size: 1.15em; }
+.it-minimal .it-head em { font-style: normal; font-weight: 300; font-size: 1.9em; letter-spacing: -0.02em; line-height: 1; }
+.it-minimal .it-meta { padding-top: 1.8em; }
+.it-minimal .it-th { color: rgba(18,18,18,0.68); border-bottom: 1px solid rgba(72, 94, 176, 0.3); padding-left: 0; padding-right: 0; }
+.it-minimal .it-tr { padding-left: 0; padding-right: 0; }
+.it-minimal .it-tr + .it-tr:not(.it-th) { border-bottom: 1px solid rgba(72, 94, 176, 0.12); }
+.it-minimal .it-grand { margin-top: .5em; padding-top: .6em !important; border-top: 1px solid #485EB0; font-weight: 600; font-size: 1.35em !important; }
+
+/* ---------- below the previews ---------- */
+.it-more { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(20px, 4vw, 48px); margin: 56px auto 0; padding: clamp(22px, 3vw, 34px); max-width: 1000px; border: 1px solid rgba(72, 94, 176, 0.16); border-radius: 22px; background: rgba(255, 255, 255, 0.7); }
+.it-docs h4 { margin: 0 0 14px; font-size: 17px; }
+.it-docs ul, .it-points { list-style: none; margin: 0; padding: 0; }
+.it-docs ul { display: flex; flex-wrap: wrap; gap: 8px; }
+.it-docs li { padding: 7px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: rgba(72, 94, 176, 0.08); border: 1px solid rgba(72, 94, 176, 0.18); }
+.it-points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; align-content: start; }
+.it-points li { display: flex; align-items: flex-start; gap: 12px; font-size: 14.5px; line-height: 1.5; }
+.it-points i { flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 13px; background: rgba(72, 94, 176, 0.1); }
+.it-cta { text-align: center; margin-top: 40px; }
+.it-cta p { margin: 14px 0 0; font-size: 13.5px; color: rgba(18,18,18,0.68); }
+
+@media (max-width: 900px) {
+  .it-grid { grid-template-columns: 1fr; max-width: 360px; margin-left: auto; margin-right: auto; }
+  .it-paper { font-size: 12px; }
+  .it-more { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) { .it-points { grid-template-columns: 1fr; } }

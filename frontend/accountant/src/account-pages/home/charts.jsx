@@ -63,14 +63,14 @@ export const RevenueChart = ({ data }) => {
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Monthly sales and payments received">
         <defs>
           <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#5b8fff" />
-            <stop offset="100%" stopColor="#2a6ef5" />
+            <stop offset="0%" stopColor="#485EB0" />
+            <stop offset="100%" stopColor="rgba(72,94,176,0.55)" />
           </linearGradient>
         </defs>
 
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#e6eaf3" strokeDasharray={t === 0 ? "0" : "4 4"} />
+            <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="rgba(72,94,176,0.12)" strokeDasharray={t === 0 ? "0" : "4 4"} />
             <text x={pad.l - 8} y={y(t) + 4} textAnchor="end" className="hm-axis hm-yl">{compactINR(t)}</text>
           </g>
         ))}
@@ -79,7 +79,7 @@ export const RevenueChart = ({ data }) => {
           const h = Math.max(0, ih - (y(d.sales) - pad.t));
           return (
             <g key={d.key} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
-              <rect x={pad.l + slot * i} y={pad.t} width={slot} height={ih + 4} fill={hover === i ? "rgba(42,110,245,0.06)" : "transparent"} />
+              <rect x={pad.l + slot * i} y={pad.t} width={slot} height={ih + 4} fill={hover === i ? "rgba(72,94,176,0.06)" : "transparent"} />
               <motion.rect
                 x={x(i) - barW / 2}
                 width={barW}
@@ -98,7 +98,8 @@ export const RevenueChart = ({ data }) => {
         <motion.path
           d={line}
           fill="none"
-          stroke="#12c98e"
+          stroke="#485EB0"
+          strokeDasharray="7 5"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -107,15 +108,15 @@ export const RevenueChart = ({ data }) => {
           transition={{ duration: 1.2, delay: 0.3 }}
         />
         {data.map((d, i) => (
-          <circle key={d.key} cx={x(i)} cy={y(d.received)} r={hover === i ? 5 : 3} fill="#fff" stroke="#12c98e" strokeWidth="2" />
+          <circle key={d.key} cx={x(i)} cy={y(d.received)} r={hover === i ? 5 : 3} fill="#ffffff" stroke="#485EB0" strokeWidth="2" />
         ))}
       </svg>
 
       {hover !== null && (
         <div className="hm-tip" style={{ left: `${(x(hover) / W) * 100}%` }}>
           <strong>{data[hover].label} {data[hover].year}</strong>
-          <span><i style={{ background: "#2a6ef5" }} /> Billed {formatINR(data[hover].sales)}</span>
-          <span><i style={{ background: "#12c98e" }} /> Received {formatINR(data[hover].received)}</span>
+          <span><i style={{ background: "#485EB0" }} /> Billed {formatINR(data[hover].sales)}</span>
+          <span><i style={{ background: "#485EB0" }} /> Received {formatINR(data[hover].received)}</span>
           <span className="muted">{data[hover].count} invoice{data[hover].count === 1 ? "" : "s"}</span>
         </div>
       )}
@@ -123,14 +124,14 @@ export const RevenueChart = ({ data }) => {
       {empty && <div className="hm-chart-empty">Your sales chart will appear here after your first invoice.</div>}
 
       <div className="hm-legend">
-        <span><i style={{ background: "#2a6ef5" }} /> Billed</span>
-        <span><i style={{ background: "#12c98e" }} /> Received</span>
+        <span><i style={{ background: "#485EB0" }} /> Billed</span>
+        <span><i style={{ background: "#485EB0" }} /> Received</span>
       </div>
     </div>
   );
 };
 
-const COLORS = { paid: "#0fa876", partial: "#2a6ef5", unpaid: "#f5a623", overdue: "#e5484d" };
+const COLORS = { paid: "#485EB0", partial: "rgba(72,94,176,0.66)", unpaid: "rgba(72,94,176,0.4)", overdue: "rgba(72,94,176,0.18)" };
 const LABELS = { paid: "Paid", partial: "Partially paid", unpaid: "Unpaid", overdue: "Overdue" };
 
 /** Invoice status split as a donut. */
@@ -144,7 +145,7 @@ export const StatusDonut = ({ breakdown }) => {
     <div className="hm-donut">
       <div className="hm-donut-ring">
         <svg viewBox="0 0 140 140" role="img" aria-label="Invoice status split">
-          <circle cx="70" cy="70" r={R} fill="none" stroke="#eef1f8" strokeWidth="16" />
+          <circle cx="70" cy="70" r={R} fill="none" stroke="rgba(72,94,176,0.12)" strokeWidth="16" />
           {total > 0 && entries.map(([key, v]) => {
             const len = (v.count / total) * C;
             const seg = (

@@ -78,13 +78,13 @@ const ShareModal = ({ open, onClose, kind, item, label }) => {
   const url = encodeURIComponent(link);
 
   const targets = useMemo(() => [
-    { key: "whatsapp", name: "WhatsApp", icon: "fa-brands fa-whatsapp", color: "#25d366", href: `https://wa.me/${wa}?text=${text}` },
-    ...(link ? [{ key: "facebook", name: "Facebook", icon: "fa-brands fa-facebook-f", color: "#1877f2", href: `https://www.facebook.com/sharer/sharer.php?u=${url}` }] : []),
-    { key: "telegram", name: "Telegram", icon: "fa-brands fa-telegram", color: "#229ed9", href: `https://t.me/share/url?url=${url}&text=${text}` },
-    { key: "x", name: "X", icon: "fa-brands fa-x-twitter", color: "#111", href: `https://twitter.com/intent/tweet?text=${text}` },
-    ...(link ? [{ key: "linkedin", name: "LinkedIn", icon: "fa-brands fa-linkedin-in", color: "#0a66c2", href: `https://www.linkedin.com/sharing/share-offsite/?url=${url}` }] : []),
-    { key: "email", name: "Email", icon: "fa-solid fa-envelope", color: "#ea4335", href: `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`${label} ${number}`)}&body=${text}` },
-    { key: "sms", name: "SMS", icon: "fa-solid fa-comment-sms", color: "#12c98e", href: `sms:${String(phone).replace(/\D/g, "")}?&body=${text}` },
+    { key: "whatsapp", name: "WhatsApp", icon: "fa-brands fa-whatsapp", color: "#485EB0", href: `https://wa.me/${wa}?text=${text}` },
+    ...(link ? [{ key: "facebook", name: "Facebook", icon: "fa-brands fa-facebook-f", color: "#485EB0", href: `https://www.facebook.com/sharer/sharer.php?u=${url}` }] : []),
+    { key: "telegram", name: "Telegram", icon: "fa-brands fa-telegram", color: "#485EB0", href: `https://t.me/share/url?url=${url}&text=${text}` },
+    { key: "x", name: "X", icon: "fa-brands fa-x-twitter", color: "#485EB0", href: `https://twitter.com/intent/tweet?text=${text}` },
+    ...(link ? [{ key: "linkedin", name: "LinkedIn", icon: "fa-brands fa-linkedin-in", color: "#485EB0", href: `https://www.linkedin.com/sharing/share-offsite/?url=${url}` }] : []),
+    { key: "email", name: "Email", icon: "fa-solid fa-envelope", color: "#485EB0", href: `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`${label} ${number}`)}&body=${text}` },
+    { key: "sms", name: "SMS", icon: "fa-solid fa-comment-sms", color: "#485EB0", href: `sms:${String(phone).replace(/\D/g, "")}?&body=${text}` },
   ], [wa, text, url, link, email, phone, label, number]);
 
   const open_ = (t) => {
@@ -200,7 +200,7 @@ const ShareModal = ({ open, onClose, kind, item, label }) => {
   return (
     <Modal open={open} onClose={onClose} title={`Share ${label} ${number || ""}`} width={560}>
       {item?.isDemo && (
-        <p className="sh-note" style={{ background: "#fff8e8", color: "#7a5410", padding: "10px 12px", borderRadius: 10, marginBottom: 12 }}>
+        <p className="sh-note" style={{ background: "rgba(72,94,176,0.05)", color: "#121212", padding: "10px 12px", borderRadius: 10, marginBottom: 12 }}>
           <i className="fa-solid fa-flask-vial" /> This is a <b>demo invoice</b>. Try sending it to your own number or email first to see what your customer gets.
         </p>
       )}
@@ -209,7 +209,7 @@ const ShareModal = ({ open, onClose, kind, item, label }) => {
       {!loading && (link || noLink) && (
         <>
           {noLink && (
-            <p className="sh-note" style={{ color: "#8a5a10", background: "#fff3df", padding: "10px 12px", borderRadius: 10 }}>
+            <p className="sh-note" style={{ color: "#121212", background: "rgba(72,94,176,0.05)", padding: "10px 12px", borderRadius: 10 }}>
               The online link isn't available because the server needs updating. WhatsApp, SMS and email below still send the details as a text message.
             </p>
           )}
@@ -247,7 +247,7 @@ const ShareModal = ({ open, onClose, kind, item, label }) => {
               </button>
             ))}
             <button className="sh-btn" onClick={() => copy(message, "Message copied")} title="Copy message">
-              <span style={{ background: "#6b7390" }}><i className="fa-regular fa-clone" /></span>
+              <span style={{ background: "#485EB0" }}><i className="fa-regular fa-clone" /></span>
               Copy text
             </button>
           </div>
@@ -286,7 +286,7 @@ const ShareModal = ({ open, onClose, kind, item, label }) => {
             )}
           </div>
           {pdfState === "error" && <p className="sh-err"><i className="fa-solid fa-circle-exclamation" /> {pdfMsg}</p>}
-          {logoNote && <p className="sh-note" style={{ color: "#8a5a10" }}><i className="fa-solid fa-image" /> {logoNote}</p>}
+          {logoNote && <p className="sh-note" style={{ color: "#121212" }}><i className="fa-solid fa-image" /> {logoNote}</p>}
 
           <p className="sh-note">
             {link && (

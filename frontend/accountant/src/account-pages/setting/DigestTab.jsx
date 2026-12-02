@@ -56,7 +56,7 @@ const DigestTab = ({ API_URL, isOwner }) => {
           <pre className="dg-text">{digest.text}</pre>
 
           <div className="st-actions st-actions-split">
-            <button type="button" className="ac-btn ac-btn-primary" style={{ background: "#25d366", borderColor: "#25d366" }} onClick={sendWhatsApp}>
+            <button type="button" className="ac-btn ac-btn-primary" style={{ background: "#485EB0", borderColor: "#485EB0" }} onClick={sendWhatsApp}>
               <i className="fa-brands fa-whatsapp" /> Send to my WhatsApp
             </button>
           </div>

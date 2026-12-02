@@ -34,8 +34,7 @@
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(0,0,0,0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,0,0,0.06) 1px, transparent 1px);
+    ;
   background-size: 60px 60px;
   opacity: 0.4;
 }
@@ -50,7 +49,7 @@
 .hero-blob-1 {
   width: 500px;
   height: 500px;
-  background: rgba(22, 58, 112,0.15);
+  background: rgba(72,94,176,0.15);
   top: -100px;
   right: -120px;
 }
@@ -58,7 +57,7 @@
 .hero-blob-2 {
   width: 400px;
   height: 400px;
-  background: rgba(39, 131, 74,0.12);
+  background: rgba(72,94,176,0.12);
   bottom: -100px;
   left: -120px;
 }
@@ -87,8 +86,8 @@
   gap: 8px;
   padding: 8px 16px;
   border-radius: 999px;
-  background: #fff;
-  border: 1px solid rgba(0,0,0,0.08);
+  background: rgba(255,255,255,0.62); -webkit-backdrop-filter: blur(16px) saturate(1.35); backdrop-filter: blur(16px) saturate(1.35);
+  border: 1px solid rgba(72,94,176,0.08);
   font-size: 13px;
   font-weight: 600;
   margin-bottom: 20px;
@@ -97,7 +96,7 @@
 .hero-badge .dot {
   width: 8px;
   height: 8px;
-  background: #27834A;
+  background: #485EB0;
   border-radius: 50%;
 }
 
@@ -107,18 +106,18 @@
   font-size: clamp(3rem, 6vw, 5.5rem);
   font-weight: 700;
   line-height: 1.05;
-  color: #0a0a0f;
+  color: #121212;
 }
 
 .accent-word {
-  color: #163A70;
+  color: #121212;
 }
 
 /* DESCRIPTION */
 .hero-description {
   margin-top: 20px;
   font-size: 1.1rem;
-  color: #666;
+  color: #121212;
   line-height: 1.7;
   max-width: 520px;
 }
@@ -140,21 +139,21 @@
 }
 
 .btn-accent {
-  background: #163A70;
-  color: #fff;
+  background: #485EB0;
+  color: #ffffff;
 }
 
 .btn-accent:hover {
-  background: #1f5ed1;
+  background: #485EB0;
 }
 
 .btn-ghost-hero {
   background: transparent;
-  border: 1px solid #ddd;
+  border: 1px solid rgba(72,94,176,0.28);
 }
 
 .btn-ghost:hover {
-  background: #f5f5f5;
+  background: #F8F9FA;
 }
 
 /* SOCIAL PROOF */
@@ -179,18 +178,18 @@
   justify-content: center;
   font-size: 12px;
   font-weight: 700;
-  color: #fff;
+  color: #ffffff;
 }
 
-.av1 { background: #e74c3c; }
-.av2 { background: #3498db; }
-.av3 { background: #f1c40f; }
-.av4 { background: #2ecc71; }
-.av5 { background: #9b59b6; }
+.av1 { background: #485EB0; }
+.av2 { background: #485EB0; }
+.av3 { background: #485EB0; }
+.av4 { background: #485EB0; }
+.av5 { background: #485EB0; }
 
 .social-text {
   font-size: 14px;
-  color: #777;
+  color: #121212;
 }
 
 /* =========================
@@ -198,9 +197,9 @@
 ========================= */
 .hero-dashboard-preview {
   flex: 1;
-  background: #fff;
+  background: rgba(255,255,255,0.62); -webkit-backdrop-filter: blur(16px) saturate(1.35); backdrop-filter: blur(16px) saturate(1.35);
   border-radius: 16px;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 6px rgba(72,94,176,0.08);
   overflow: hidden;
 }
 
@@ -208,7 +207,7 @@
   display: flex;
   gap: 8px;
   padding: 12px;
-  background: #f5f5f5;
+  background: #F8F9FA;
 }
 
 .dot-red,
@@ -219,9 +218,9 @@
   border-radius: 50%;
 }
 
-.dot-red { background: #ff5f56; }
-.dot-yellow { background: #ffbd2e; }
-.dot-green { background: #27c93f; }
+.dot-red { background: #485EB0; }
+.dot-yellow { background: #485EB0; }
+.dot-green { background: #485EB0; }
 
 .dashboard-body {
   padding: 20px;
@@ -239,14 +238,14 @@
 }
 
 .dash-stat {
-  background: #f9f9f9;
+  background: #F8F9FA;
   padding: 12px;
   border-radius: 10px;
 }
 
 .dash-stat-label {
   font-size: 12px;
-  color: #888;
+  color: rgba(18,18,18,0.68);
 }
 
 .dash-stat-value {
@@ -256,7 +255,7 @@
 
 .dash-stat-change {
   font-size: 12px;
-  color: #27834A;
+  color: #121212;
 }
 
 /* CHART */
@@ -267,7 +266,7 @@
 .dash-chart-label {
   font-size: 12px;
   margin-bottom: 10px;
-  color: #777;
+  color: #121212;
 }
 
 .dash-chart-bars {
@@ -279,12 +278,12 @@
 
 .dash-bar {
   flex: 1;
-  background: #ddd;
+  background: rgba(72,94,176,0.1);
   border-radius: 4px 4px 0 0;
 }
 
 .dash-bar.active {
-  background: #163A70;
+  background: #485EB0;
 }
 
 /* INVOICE */
@@ -300,19 +299,19 @@
   justify-content: space-between;
   font-size: 13px;
   padding: 10px;
-  background: #f9f9f9;
+  background: #F8F9FA;
   border-radius: 8px;
 }
 
 .status-badge {
   padding: 3px 8px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
-.status-paid { background: #e6f7ef; color: #27834A; }
-.status-pending { background: #fff4e5; color: #f39c12; }
-.status-draft { background: #eee; color: #888; }
+.status-paid { background: #F8F9FA; color: #121212; }
+.status-pending { background: #F8F9FA; color: #121212; }
+.status-draft { background: #F8F9FA; color: rgba(18,18,18,0.68); }
 
 /* =========================
    RESPONSIVE
@@ -378,6 +377,6 @@
   .avatar {
     width: 28px;
     height: 28px;
-    font-size: 10px;
+    font-size: 12px;
   }
 }
