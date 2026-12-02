@@ -10,6 +10,7 @@ import {
   listSubscriptions, listPayments, listActivity, listAudit, getPlanSettings, savePlanSettings, resetPlans,
   getAnnouncement, saveAnnouncement, systemStatus, reloadSettings,
 } from "../controller/adminData.js";
+import { getWinbackInfo, saveWinbackSettings, testWinback, sendWinbackNow } from "../controller/adminWinback.js";
 import { adminListPosts, adminGetPost, adminSavePost, adminDeletePost, adminUploadImage } from "../controller/blog.js";
 
 const router = express.Router();
@@ -46,6 +47,10 @@ router.get("/plans", getPlanSettings);
 router.put("/plans", savePlanSettings);
 router.post("/plans/reset", resetPlans);
 
+router.get("/winback", getWinbackInfo);
+router.put("/winback", saveWinbackSettings);
+router.post("/winback/test", rateLimit({ max: 10 }), testWinback);
+router.post("/winback/send", rateLimit({ max: 10 }), sendWinbackNow);
 router.get("/announcement", getAnnouncement);
 router.put("/announcement", saveAnnouncement);
 

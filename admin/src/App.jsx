@@ -13,6 +13,7 @@ import Activity from "./pages/Activity";
 import Blog from "./pages/Blog";
 import BlogEditor from "./pages/BlogEditor";
 import Announcement from "./pages/Announcement";
+import Winback from "./pages/Winback";
 import Plans from "./pages/Plans";
 import System from "./pages/System";
 import Audit from "./pages/Audit";
@@ -39,6 +40,7 @@ const App = () => (
             <Route path="blog" element={<Blog />} />
             <Route path="blog/:id" element={<BlogEditor />} />
             <Route path="announcement" element={<Announcement />} />
+            <Route path="winback" element={<Winback />} />
             <Route path="plans" element={<Plans />} />
             <Route path="system" element={<System />} />
             <Route path="audit" element={<Audit />} />

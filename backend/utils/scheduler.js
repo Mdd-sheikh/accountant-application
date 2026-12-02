@@ -2,6 +2,7 @@ import { runAllDue } from "../controller/recurring.js";
 import { runReminders } from "./reminders.js";
 import { runExpiryReminders } from "./expiryReminders.js";
 import { runDigests } from "./digest.js";
+import { runWinback } from "./winback.js";
 
 // Checks every 30 minutes for recurring invoices that are due.
 // Hosts that put the server to sleep when idle (e.g. free tiers) may miss ticks;
@@ -18,6 +19,8 @@ export const startScheduler = () => {
       if (r) console.log(`reminders: sent ${r} email(s)`);
       const g = await runDigests();
       if (g) console.log(`daily summary: emailed ${g} owner(s)`);
+      const w = await runWinback({ apiBase: process.env.BACKEND_URL || process.env.RENDER_EXTERNAL_URL || "" });
+      if (w.sent) console.log(`win-back: emailed ${w.sent} inactive user(s)`);
       const x = await runExpiryReminders();
       if (x) console.log(`plan expiry: reminded ${x} account(s)`);
     } catch (err) {

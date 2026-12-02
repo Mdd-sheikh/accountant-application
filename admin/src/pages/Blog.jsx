@@ -1,14 +1,16 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import api, { errorText } from "../api";
-import { Empty, ErrorNote, Modal, Skeleton, useLoad, useToast } from "../components/ui";
+import { Empty, ErrorNote, Modal, Skeleton, Stat, useLoad, useToast } from "../components/ui";
 import { date, num } from "../format";
 
 import { SITE_URL } from "../config";
 
 const Blog = () => {
   const toast = useToast();
-  const { data, loading, error, reload } = useLoad(() => api.get("/posts").then((r) => r.data.posts), []);
+  const { data: all, loading, error, reload } = useLoad(() => api.get("/posts").then((r) => r.data), []);
+  const data = all?.posts;
+  const stats = all?.stats;
   const [del, setDel] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -24,6 +26,14 @@ const Blog = () => {
         <div><h1>Blog</h1><p>Write articles here and publish them straight to your website's Blog page.</p></div>
         <Link className="btn btn-primary" to="/blog/new"><i className="fa-solid fa-plus" /> New article</Link>
       </div>
+      {stats && (
+        <div className="grid g4" style={{ marginBottom: 16 }}>
+          <Stat icon="fa-newspaper" label="Articles on the website" value={num(stats.published)} sub={`${num(stats.drafts)} draft${stats.drafts === 1 ? "" : "s"}`} />
+          <Stat icon="fa-eye" label="Total article views" value={num(stats.totalViews)} sub="every time an article was opened" />
+          <Stat icon="fa-ranking-star" label="Most read" value={num(stats.top[0]?.views || 0)} sub={stats.top[0]?.views ? stats.top[0].title : "No views yet"} />
+          <Stat icon="fa-chart-simple" label="Average per article" value={stats.published ? num(Math.round(stats.totalViews / stats.published)) : "0"} />
+        </div>
+      )}
       <div className="card">
         {error ? <ErrorNote text={error} onRetry={reload} /> : loading && !data ? <Skeleton n={4} h={50} /> : !data?.length ? (
           <Empty icon="fa-pen-nib" text="No articles yet. Write your first one, or start from the ready-made sample." />

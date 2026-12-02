@@ -2,6 +2,7 @@ import express from 'express'
 import rateLimit from '../middleware/rateLimit.js'
 import { getSharedDocument, getSharedPDF } from '../controller/publicShare.js'
 import { getAccountantData } from '../controller/accountant.js'
+import { unsubscribe } from '../controller/adminWinback.js'
 import { publicListPosts, publicGetPost, publicAnnouncement } from '../controller/blog.js'
 
 const publicRouter = express.Router()
@@ -11,6 +12,7 @@ publicRouter.get("/doc/:token", rateLimit({ max: 60 }), getSharedDocument);
 // the blog and the site announcement
 publicRouter.get("/blog", rateLimit({ max: 120 }), publicListPosts);
 publicRouter.get("/blog/:slug", rateLimit({ max: 120 }), publicGetPost);
+publicRouter.get("/unsubscribe/:token", rateLimit({ max: 30 }), unsubscribe);
 publicRouter.get("/announcement", rateLimit({ max: 120 }), publicAnnouncement);
 
 // the accountant's read-only view (big response, so a tight limit)

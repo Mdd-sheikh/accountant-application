@@ -14,6 +14,7 @@ const GROUPS = [
     { to: "/users", label: "Users", icon: "fa-users" },
     { to: "/subscriptions", label: "Subscriptions", icon: "fa-crown" },
     { to: "/activity", label: "Activity feed", icon: "fa-clock-rotate-left" },
+    { to: "/winback", label: "Win-back emails", icon: "fa-envelope-open-text" },
   ] },
   { label: "Website", items: [
     { to: "/blog", label: "Blog", icon: "fa-pen-nib" },

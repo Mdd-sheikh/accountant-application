@@ -32,7 +32,15 @@ const cleanBody = (b) => ({
 // ───────────────────────────── admin ─────────────────────────────
 export const adminListPosts = async (req, res) => {
   const posts = await Post.find().sort({ updatedAt: -1 }).select("-content").lean();
-  res.status(200).json({ success: true, posts });
+  const live = posts.filter((p) => p.status === "published" && (!p.publishedAt || new Date(p.publishedAt) <= new Date()));
+  const stats = {
+    total: posts.length,
+    published: live.length,
+    drafts: posts.filter((p) => p.status !== "published").length,
+    totalViews: posts.reduce((s, p) => s + (p.views || 0), 0),
+    top: [...posts].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 5).map((p) => ({ _id: p._id, title: p.title, slug: p.slug, views: p.views || 0 })),
+  };
+  res.status(200).json({ success: true, posts, stats });
 };
 
 export const adminGetPost = async (req, res) => {

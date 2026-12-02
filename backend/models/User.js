@@ -34,6 +34,9 @@ const User_Register_Schema = new Schema({
   suspendedReason: String,
   demoUsedAt: Date,                                 // the one-time demo was created (it can only be tried once)
   digestEmail: { type: Boolean, default: false },   // email the daily summary each morning
+  marketingOptOut: { type: Boolean, default: false }, // clicked unsubscribe on a "we miss you" email
+  lastNudgeAt: Date,                                // last "we miss you" email
+  nudgeCount: { type: Number, default: 0 },         // how many of them were sent
   lastDigestAt: Date,
 
   // read-only link for the accountant (only a hash of it is kept)
