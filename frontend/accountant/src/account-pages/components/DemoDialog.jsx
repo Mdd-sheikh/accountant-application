@@ -16,7 +16,7 @@ const LANGS = [{ code: "en-IN", label: "EN" }, { code: "hi-IN", label: "हि�
  * items and invoice. Then it asks where to send the invoice and points at the Share button.
  */
 const DemoDialog = () => {
-  const { API_URL, loadAllData } = useContext(Context);
+  const { API_URL, loadAllData, invoices, userinformation } = useContext(Context);
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [stage, setStage] = useState("choose");           // choose | working | send
@@ -30,10 +30,13 @@ const DemoDialog = () => {
   const rec = useRef(null);
 
   useEffect(() => {
-    const show = () => { setStage("choose"); setKind(""); setHeard(""); setMicError(""); setMade(null); setOpen(true); };
+    const show = () => {
+      // the demo can be tried once; after that, go straight to a real invoice
+      if (invoices.some((i) => i.isDemo) || userinformation?.demoUsedAt) { toast.info("You've already tried the demo. Let's create your real invoice."); navigate("/503/invoice/create"); return; }
+      setStage("choose"); setKind(""); setHeard(""); setMicError(""); setMade(null); setOpen(true); };
     window.addEventListener(OPEN_DEMO_EVENT, show);
     return () => window.removeEventListener(OPEN_DEMO_EVENT, show);
-  }, []);
+  }, [invoices, userinformation?.demoUsedAt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { if (!open) rec.current?.abort?.(); }, [open]);
   useEffect(() => () => rec.current?.abort?.(), []);
@@ -73,6 +76,12 @@ const DemoDialog = () => {
     setBusy(true); setStage("working");
     try {
       const { data } = await axios.post(`${API_URL}/user/demo`, { type: kind || "Shop / retail" }, authHeaders());
+      if (data.already) {                                  // tried before: on to the real thing
+        await loadAllData();
+        toast.info("You've already tried the demo. Let's create your real invoice.");
+        setOpen(false); navigate("/503/invoice/create");
+        return;
+      }
       await loadAllData();
       setMade(data.invoice);
       setStage("send");

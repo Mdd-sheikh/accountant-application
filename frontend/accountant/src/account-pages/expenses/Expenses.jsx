@@ -5,6 +5,8 @@ import "./Expenses.css";
 import { Context } from "../../context/Context";
 import Modal from "../components/Modal";
 import { isPlanError } from "../../utils/planBus";
+import { Lock } from "../components/FeatureGate";
+import useFeature from "../../utils/useFeature";
 import { GST_SLABS, PAY_METHODS } from "../documents/docConfig";
 import { apiError, authHeaders, compactINR, downloadCSV, formatDate, formatINR, todayISO, formatINRWhole } from "../../utils/format";
 
@@ -84,6 +86,7 @@ const Expenses = () => {
 
   // ---- photo of a bill -> filled-in form ----
   const scanRef = useRef(null);
+  const scanLock = useFeature("scan");
   const [scanning, setScanning] = useState(false);
   const scanBill = async (picked) => {
     if (!picked) return;
@@ -162,8 +165,8 @@ const Expenses = () => {
         <div className="ac-actions">
           <input ref={scanRef} type="file" accept="image/*,application/pdf" capture="environment" hidden
             onChange={(e) => { scanBill(e.target.files?.[0]); e.target.value = ""; }} />
-          <button className="ac-btn ac-btn-ghost" onClick={() => scanRef.current?.click()} disabled={scanning} title="Take a photo of a bill and the form fills itself">
-            <i className={`fa-solid ${scanning ? "fa-spinner fa-spin" : "fa-camera"}`} /> {scanning ? "Reading bill…" : "Scan a bill"}
+          <button className="ac-btn ac-btn-ghost" onClick={() => (scanLock.locked ? scanLock.unlock() : scanRef.current?.click())} disabled={scanning} title="Take a photo of a bill and the form fills itself">
+            <i className={`fa-solid ${scanning ? "fa-spinner fa-spin" : "fa-camera"}`} /> {scanning ? "Reading bill…" : "Scan a bill"}<Lock feature="scan" />
           </button>
           <button className="ac-btn ac-btn-ghost" onClick={exportCSV}><i className="fa-solid fa-file-csv" /> Export</button>
           <button className="ac-btn ac-btn-primary" onClick={openNew}><i className="fa-solid fa-plus" /> Add expense</button>

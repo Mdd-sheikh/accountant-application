@@ -32,8 +32,20 @@ const faqs = [
     a: "Yes. Bookwise scores each customer on how they have paid in the past and forecasts your cash flow, so you can follow up early. It also checks invoices for common GST mistakes and duplicates before you send them.",
   },
   {
+    q: "What do the Standard and Premium plans add?",
+    a: "Standard adds GST filing figures (GSTR-1 and GSTR-3B), insights and forecasts, the activity log, team members and your own invoice design. Premium adds everything in Standard plus Ask your books, bank statement import, scanning bills into expenses, automatic payment reminders, a daily summary and a read-only link for your accountant.",
+  },
+  {
+    q: "Can I try it before I add my own data?",
+    a: "Yes. A short guided setup walks you through your company, a customer, an item and your first invoice. Or add demo data in one tap (you can even say what your business does) and send the sample invoice to yourself. Remove the demo data whenever you like.",
+  },
+  {
+    q: "Can my accountant see my books?",
+    a: "On Premium you can create a read-only link for your accountant. They see sales, purchases, expenses and GST by month and can download CSVs, but they cannot change anything. The link expires and you can switch it off at any time.",
+  },
+  {
     q: "Can my team use it?",
-    a: "Yes. Standard includes 2 team members and Premium includes 10, each with their own login and role-based permissions.",
+    a: "Yes. Standard includes 2 team members and Premium includes 10, each with their own login and role-based permissions. Team access is not on the Free plan.",
   },
 ];
 

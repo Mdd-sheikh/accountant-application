@@ -5,6 +5,7 @@ import invoice from "../models/invoice.js";
 import { UserRegister } from "../models/User.js";
 import { balanceOf, round2, toNum } from "./invoiceStatus.js";
 import { mailConfigured, sendMail } from "./mailer.js";
+import { hasAdvanced } from "./plans.js";
 
 const IST = 330 * 60000;                          // India has no daylight saving: UTC+5:30 all year
 const DAY = 86400000;
@@ -86,6 +87,7 @@ export const runDigests = async () => {
   let sent = 0;
   for (const u of users) {
     try {
+      if (!(await hasAdvanced(u._id, "digest"))) continue;           // the plan no longer includes it
       const d = await buildDigest(u._id, { name: u.name });
       // claim the day first so a slow send can never go out twice
       const claimed = await UserRegister.updateOne({ _id: u._id, $or: notToday }, { lastDigestAt: new Date() });

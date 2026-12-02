@@ -11,6 +11,7 @@ import { isPlanError } from "../../utils/planBus";
 import SubscriptionPanel from "../billing/SubscriptionPanel";
 import DigestTab from "./DigestTab";
 import AccountantTab from "./AccountantTab";
+import FeatureGate, { Lock } from "../components/FeatureGate";
 
 const SIGN_FONTS = ["Clicker Script", "Bree Serif", "Jost", "Quicksand"];
 const ROLE_INFO = {
@@ -39,11 +40,11 @@ const renderSignature = async (text, font) => {
 const TABS = [
   { key: "profile", label: "Profile", icon: "fa-user" },
   { key: "subscription", label: "Subscription", icon: "fa-crown" },
-  { key: "digest", label: "Daily summary", icon: "fa-sun" },
+  { key: "digest", label: "Daily summary", icon: "fa-sun", gate: "digest" },
   { key: "signature", label: "Signatures", icon: "fa-signature" },
-  { key: "team", label: "Team", icon: "fa-users", managerOnly: true },
-  { key: "accountant", label: "Accountant", icon: "fa-user-tie", ownerOnly: true },
-  { key: "activity", label: "Activity", icon: "fa-clock-rotate-left", managerOnly: true },
+  { key: "team", label: "Team", icon: "fa-users", managerOnly: true, gate: "team" },
+  { key: "accountant", label: "Accountant", icon: "fa-user-tie", ownerOnly: true, gate: "accountant" },
+  { key: "activity", label: "Activity", icon: "fa-clock-rotate-left", managerOnly: true, gate: "activity" },
   { key: "security", label: "Security", icon: "fa-shield-halved" },
 ];
 
@@ -67,7 +68,7 @@ const Personal_account = () => {
         <nav className="st-nav" aria-label="Settings sections">
           {visibleTabs.map((t) => (
             <button key={t.key} className={tab === t.key ? "active" : ""} onClick={() => setTab(t.key)}>
-              <i className={`fa-solid ${t.icon}`} /> <span>{t.label}</span>
+              <i className={`fa-solid ${t.icon}`} /> <span>{t.label}</span>{t.gate && <Lock feature={t.gate} />}
             </button>
           ))}
           <Link to="/503/company"><i className="fa-solid fa-building" /> <span>Company profile</span></Link>
@@ -76,11 +77,11 @@ const Personal_account = () => {
         <div className="st-body">
           {tab === "profile" && <ProfileTab API_URL={API_URL} user={userinformation} setUser={setUserinformation} role={role} company={companyList?.[0]} canWrite={canWrite} onSubscription={() => setTab("subscription")} />}
           {tab === "subscription" && <SubscriptionPanel />}
-          {tab === "digest" && <DigestTab API_URL={API_URL} isOwner={role === "owner"} />}
+          {tab === "digest" && <FeatureGate feature="digest" icon="fa-sun"><DigestTab API_URL={API_URL} isOwner={role === "owner"} /></FeatureGate>}
           {tab === "signature" && <SignatureTab API_URL={API_URL} list={GetSignature} reload={loadAllData} canWrite={canWrite} />}
-          {tab === "accountant" && role === "owner" && <AccountantTab API_URL={API_URL} />}
-          {tab === "team" && isManager && <TeamTab API_URL={API_URL} myRole={role} />}
-          {tab === "activity" && isManager && <ActivityTab API_URL={API_URL} />}
+          {tab === "accountant" && role === "owner" && <FeatureGate feature="accountant" icon="fa-user-tie"><AccountantTab API_URL={API_URL} /></FeatureGate>}
+          {tab === "team" && isManager && <FeatureGate feature="team" icon="fa-users"><TeamTab API_URL={API_URL} myRole={role} /></FeatureGate>}
+          {tab === "activity" && isManager && <FeatureGate feature="activity" icon="fa-clock-rotate-left"><ActivityTab API_URL={API_URL} /></FeatureGate>}
           {tab === "security" && <SecurityTab API_URL={API_URL} />}
         </div>
       </div>

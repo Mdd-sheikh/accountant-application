@@ -39,11 +39,13 @@ export const getRisk = async (req, res) => {
 // ============ GET /api/smart/forecast ============
 export const getForecast = async (req, res) => {
   try {
+    await assertFeature(req.user._id, "insights");
     const invoices = await loadInvoices(req.user._id);
     const risk = computeRisk(invoices);
     const forecast = buildForecast(invoices, risk);
     res.status(200).json({ success: true, ...forecast, risky: risk.filter((r) => r.level === "risky" && r.outstanding > 0).slice(0, 5) });
   } catch (error) {
+    if (error instanceof PlanError) return sendPlanError(res, error);
     console.error("SMART FORECAST ERROR 👉", error.message);
     res.status(500).json({ success: false, message: "Could not build the forecast" });
   }
@@ -110,6 +112,7 @@ export const checkInvoice = async (req, res) => {
 // ============ GET /api/smart/health  (scan saved invoices for mistakes) ============
 export const scanHealth = async (req, res) => {
   try {
+    await assertFeature(req.user._id, "insights");
     const rows = await invoice.find({ userId: req.user._id })
       .select("invoiceNumber customer company.gst date totalAmount paidAmount subTotal cgst sgst igst additionalCharges placeOfSupply items.name items.gstRate items.taxAmount status")
       .sort({ date: -1 }).limit(1000).lean();
@@ -121,6 +124,7 @@ export const scanHealth = async (req, res) => {
       issues: issues.slice(0, 200),
     });
   } catch (error) {
+    if (error instanceof PlanError) return sendPlanError(res, error);
     console.error("SMART HEALTH ERROR 👉", error.message);
     res.status(500).json({ success: false, message: "Could not scan the invoices" });
   }
@@ -193,7 +197,7 @@ const money = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 
 
 export const scanExpense = async (req, res) => {
   try {
-    await assertFeature(req.user._id, "ai");
+    await assertFeature(req.user._id, "scan");
     const file = req.file;
     if (!file) return res.status(400).json({ success: false, message: "Add a photo of the bill" });
     if (/^audio\//i.test(file.mimetype)) return res.status(400).json({ success: false, message: "Please upload a photo or PDF of the bill" });

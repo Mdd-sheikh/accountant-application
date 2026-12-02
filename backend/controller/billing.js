@@ -14,7 +14,7 @@ const fail = (res, code, message) => res.status(code).json({ success: false, mes
 const publicPlan = (p) => ({
   key: p.key, name: p.name, price: p.price,
   invoiceLimit: p.invoiceLimit, invoicePeriod: p.invoicePeriod,
-  teamMembers: p.teamMembers, recurring: p.recurring, ai: p.ai,
+  teamMembers: p.teamMembers, recurring: p.recurring, ai: p.ai, voice: p.voice, advanced: p.advanced,
 });
 
 // ============ GET /api/billing/plans  (no login: the pricing page uses it too) ============

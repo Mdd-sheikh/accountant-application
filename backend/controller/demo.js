@@ -7,6 +7,7 @@ import companymodel from "../models/company.js";
 import { Customer } from "../models/customer.js";
 import { Item } from "../models/item.js";
 import invoice from "../models/invoice.js";
+import { UserRegister } from "../models/User.js";
 import { buildLines, computeTotals, snapshotCompany, snapshotCustomer, newShareToken } from "../utils/documentBuilder.js";
 
 const owner = (req, res) => {
@@ -32,7 +33,9 @@ export const createDemo = async (req, res) => {
     const userId = req.user._id;
 
     const existing = await invoice.findOne({ userId, isDemo: true });
-    if (existing) return res.status(200).json({ success: true, already: true, invoice: existing });
+    // the demo can only be tried once; after that the person goes on to a real invoice
+    if (existing) return res.status(200).json({ success: true, already: true, reason: "exists", invoice: existing });
+    if (req.user.demoUsedAt) return res.status(200).json({ success: true, already: true, reason: "used" });
 
     const kind = KINDS[req.body.type] ? req.body.type : "Shop / retail";
 
@@ -73,6 +76,7 @@ export const createDemo = async (req, res) => {
       shareToken: newShareToken(),
     });
 
+    await UserRegister.updateOne({ _id: userId }, { demoUsedAt: new Date() });
     res.status(201).json({ success: true, invoice: demoInvoice, madeCompany, kind });
   } catch (error) {
     console.error("DEMO CREATE ERROR 👉", error.message);

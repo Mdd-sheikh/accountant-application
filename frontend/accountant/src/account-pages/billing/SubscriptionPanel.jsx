@@ -4,6 +4,7 @@ import "./Billing.css";
 import { Context } from "../../context/Context";
 import useCheckout from "./useCheckout";
 import { PLAN_ORDER, planFeatures } from "../../utils/planBus";
+import { FEATURE_LABELS, FEATURE_MIN, planIncludes, planNameFor } from "../../utils/useFeature";
 import { toast } from "react-toastify";
 import { authHeaders, formatDate, formatINR } from "../../utils/format";
 import useRole from "../../utils/useRole";
@@ -156,6 +157,20 @@ const SubscriptionPanel = () => {
               <small>{planInfo.features.recurring ? "Bill retainers automatically" : "Upgrade to automate billing"}</small>
             </div>
           </div>
+
+          <h3 className="bl-tools-title">Tools in your plan</h3>
+          <ul className="bl-tools">
+            {Object.keys(FEATURE_MIN).map((k) => {
+              const on = planIncludes(planInfo, k);
+              return (
+                <li key={k} className={on ? "on" : ""}>
+                  <i className={`fa-solid ${on ? "fa-circle-check" : "fa-lock"}`} />
+                  <span>{FEATURE_LABELS[k]}</span>
+                  {!on && <em>{planNameFor(k)}</em>}
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
 

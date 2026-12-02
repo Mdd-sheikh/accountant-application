@@ -12,13 +12,13 @@ const features = [
   {
     title: "Accounting & Ledger",
     icon: "fa-book-open",
-    points: ["Track expense & income", "Manage ledgers", "Bank reconciliation"],
+    points: ["Track expense & income", "Manage ledgers", "Bank statement import with auto-matching (Premium)"],
     footer: "Complete financial reports",
   },
   {
     title: "Multi-User Access",
     icon: "fa-users",
-    points: ["Role-based permissions", "Activity logs", "Secure login"],
+    points: ["Role-based permissions", "Activity log of who changed what", "Read-only link for your accountant (Premium)"],
     footer: "Collaborate securely with your team",
   },
   {
@@ -30,8 +30,22 @@ const features = [
   {
     title: "Payment Tracking",
     icon: "fa-wallet",
-    points: ["Send payment reminders", "Track dues", "Multiple payment options"],
+    points: ["One-tap WhatsApp follow-ups", "Automatic reminders before and after due date (Premium)", "UPI QR and bank details on every invoice"],
     footer: "Never miss a payment",
+  },
+  {
+    title: "GST Filing Helper",
+    icon: "fa-file-shield",
+    badge: "New",
+    points: ["GSTR-1 and GSTR-3B figures by month", "Due dates and a pre-filing check", "Download CSVs for your CA"],
+    footer: "File with confidence",
+  },
+  {
+    title: "Ask Your Books",
+    icon: "fa-comments",
+    badge: "New",
+    points: ["“Who owes me the most?”, in your own words", "Type it or say it, in English or Hindi", "Daily summary of dues and collections (Premium)"],
+    footer: "Answers without opening a report",
   },
   {
     title: "Cloud Backup",
@@ -43,7 +57,7 @@ const features = [
     title: "AI Smart Fill & Voice",
     icon: "fa-wand-magic-sparkles",
     badge: "New",
-    points: ["Invoice from a WhatsApp message or bill photo", "Just speak it, in English or Hindi (Premium)", "Review before you save"],
+    points: ["Invoice from a WhatsApp message or bill photo", "Scan a bill into expenses (Premium)", "Just speak it, in English or Hindi (Premium)"],
     footer: "From message to invoice in seconds",
   },
   {

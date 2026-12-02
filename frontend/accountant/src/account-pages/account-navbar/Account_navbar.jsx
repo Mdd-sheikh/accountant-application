@@ -6,6 +6,8 @@ import useRole from '../../utils/useRole'
 import CommandPalette from '../components/CommandPalette'
 import Notifications from '../components/Notifications'
 import AskBooks from '../components/AskBooks'
+import { Lock } from '../components/FeatureGate'
+import useFeature from '../../utils/useFeature'
 import { OPEN_DEMO_EVENT, OPEN_GUIDE_EVENT } from '../../utils/guideEvents'
 
 const titles = [
@@ -46,6 +48,7 @@ const Account_navbar = () => {
     const [open, setOpen] = useState(false)
     const [searching, setSearching] = useState(false)
     const [asking, setAsking] = useState(false)
+    const askLock = useFeature('ask')
     const box = useRef(null)
 
     const title = pathname.includes('/edit/') ? 'Edit document' : (titles.find(([p]) => pathname.startsWith(p)) || [null, 'Bookwise'])[1]
@@ -88,8 +91,8 @@ const Account_navbar = () => {
                 <i className="fa-solid fa-magnifying-glass" /> <span>Search</span> <kbd>Ctrl K</kbd>
             </button>
 
-            <button className="ac-ask-btn" onClick={() => setAsking(true)} aria-label="Ask your books" title="Ask your books a question">
-                <i className="fa-solid fa-wand-magic-sparkles" /> <span>Ask</span>
+            <button className="ac-ask-btn" onClick={() => (askLock.locked ? askLock.unlock() : setAsking(true))} aria-label="Ask your books" title={askLock.locked ? 'Ask your books (Premium)' : 'Ask your books a question'}>
+                <i className="fa-solid fa-wand-magic-sparkles" /> <span>Ask</span><Lock feature="ask" />
             </button>
 
             <Notifications />

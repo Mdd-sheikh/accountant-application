@@ -14,23 +14,44 @@ export const PLANS = {
     key: "free", name: "Free",
     price: { monthly: 0, yearly: 0 },
     invoiceLimit: 10, invoicePeriod: "lifetime",
-    teamMembers: 0, recurring: false, ai: false, voice: false,
+    teamMembers: 0, recurring: false, ai: false, voice: false, advanced: false,
   },
   standard: {
     key: "standard", name: "Standard",
     price: { monthly: 5, yearly: 50 },
     invoiceLimit: 100, invoicePeriod: "month",
-    teamMembers: 2, recurring: true, ai: true, voice: false,
+    teamMembers: 2, recurring: true, ai: true, voice: false, advanced: false,
   },
   premium: {
     key: "premium", name: "Premium",
     price: { monthly: 10, yearly: 100 },
     invoiceLimit: null, invoicePeriod: "month",
-    teamMembers: 10, recurring: true, ai: true, voice: true,
+    teamMembers: 10, recurring: true, ai: true, voice: true, advanced: true,
   },
 };
 
 export const PLAN_ORDER = ["free", "standard", "premium"];
+
+// Tools that are locked on lower plans. FEATURE_MIN is the cheapest plan that includes each one; change it here.
+export const ADVANCED = {
+  ask: "Ask your books",
+  digest: "The daily summary",
+  accountant: "Accountant access",
+  bank: "Bank statement import",
+  gst: "GST filing",
+  scan: "Scan a bill",
+  reminders: "Automatic payment reminders",
+  insights: "Insights",
+  team: "Team access",
+  activity: "The activity log",
+  design: "Invoice design",
+};
+export const FEATURE_MIN = {
+  ask: "premium", digest: "premium", accountant: "premium", bank: "premium", scan: "premium", reminders: "premium",
+  gst: "standard", insights: "standard", team: "standard", activity: "standard", design: "standard",
+};
+const planRank = (k) => PLAN_ORDER.indexOf(k);
+const planIncludes = (planKey, feature) => planRank(planKey) >= planRank(FEATURE_MIN[feature] || "premium");
 export const CYCLES = ["monthly", "yearly"];
 
 /**
@@ -46,6 +67,9 @@ export const isEnforced = () => {
   if (v === "off") return false;
   return razorpayConfigured();
 };
+
+/** Locks on the advanced tools follow the plan. Only PLAN_ENFORCEMENT=off lifts them. */
+export const locksOn = () => String(process.env.PLAN_ENFORCEMENT || "").toLowerCase() !== "off";
 
 export class PlanError extends Error {
   constructor(code, message, data = {}) {
@@ -99,12 +123,14 @@ export const getPlanState = async (userId, now = new Date()) => {
   ]);
 
   const enforced = isEnforced();
+  const locks = locksOn();
   const limit = plan.invoiceLimit;
   const blocked = enforced && limit !== null && used >= limit;
   const next = PLAN_ORDER[PLAN_ORDER.indexOf(planKey) + 1] || null;
 
   return {
     enforced,
+    locks,
     plan: planKey,
     planName: plan.name,
     cycle: paidActive ? sub.cycle : null,
@@ -128,7 +154,7 @@ export const getPlanState = async (userId, now = new Date()) => {
       nearLimit: limit !== null && used >= Math.ceil(limit * 0.8),
     },
     team: { used: members, limit: plan.teamMembers },
-    features: { recurring: plan.recurring, ai: plan.ai, voice: plan.voice },
+    features: { recurring: plan.recurring, ai: plan.ai, voice: plan.voice, ...Object.fromEntries(Object.keys(ADVANCED).map((k) => [k, planIncludes(planKey, k)])) },
     suggested: next,
   };
 };
@@ -148,7 +174,12 @@ export const assertCanCreateInvoice = async (userId) => {
 
 export const assertFeature = async (userId, feature) => {
   const s = await getPlanState(userId);
-  if (!s.enforced || s.features[feature]) return s;
+  if (ADVANCED[feature] ? (!s.locks || s.features[feature]) : (!s.enforced || s.features[feature])) return s;
+  if (ADVANCED[feature]) {
+    const need = FEATURE_MIN[feature] || "premium";
+    const label = need === "premium" ? "a Premium feature" : "available on the Standard and Premium plans";
+    throw new PlanError("PLAN_FEATURE", `${ADVANCED[feature]} is ${label}. Upgrade to unlock it.`, { plan: s.plan, feature, upgradeTo: need });
+  }
   throw new PlanError(
     "PLAN_FEATURE",
     feature === "recurring"
@@ -177,3 +208,10 @@ export const assertCanAddMember = async (userId) => {
 /** Send a PlanError as the API response (shape the app understands). */
 export const sendPlanError = (res, err) =>
   res.status(402).json({ success: false, code: err.code, message: err.message, ...err.data });
+
+/** For background jobs: may this account use an advanced tool? (true while billing is not enforced) */
+export const hasAdvanced = async (userId, feature) => {
+  const s = await getPlanState(userId);
+  return !s.locks || !!s.features[feature];
+};
+

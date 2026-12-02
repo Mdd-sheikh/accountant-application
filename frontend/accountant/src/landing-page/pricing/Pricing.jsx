@@ -6,8 +6,8 @@ import { FALLBACK_PLANS, planFeatures } from "../../utils/planBus";
 
 const blurb = {
   free: "Try Bookwise with your first invoices.",
-  standard: "For growing businesses that invoice every week.",
-  premium: "Unlimited invoices, a bigger team, and voice.",
+  standard: "For growing businesses: GST filing, insights, team and your own invoice design.",
+  premium: "Everything, plus Ask your books, bank import, accountant access and voice.",
 };
 
 const Pricing = () => {
@@ -20,7 +20,7 @@ const Pricing = () => {
         <Reveal className="lp-section-head">
           <span className="lp-eyebrow">Pricing</span>
           <h2>Simple pricing that grows with you</h2>
-          <p>Start free. Upgrade only when you need more invoices, a team or Smart Fill.</p>
+          <p>Start free. Upgrade when you need more invoices, GST filing and insights, or the smart tools that save you hours.</p>
         </Reveal>
 
         <div className="lp-bill-toggle" role="group" aria-label="Billing period">
@@ -51,7 +51,7 @@ const Pricing = () => {
             </Reveal>
           ))}
         </div>
-        <p className="lp-price-foot">All plans include GST invoices, PDF sharing and customer management. <Link to="/billing">See full plan details</Link></p>
+        <p className="lp-price-foot">All plans include GST invoices, PDF and WhatsApp sharing, customer management and a guided setup with demo data. <Link to="/billing">See full plan details</Link></p>
       </div>
     </section>
   );

@@ -121,3 +121,12 @@
 .bl-down details p { margin-top: 8px; font-size: 13px; background: #f6f8fd; padding: 12px 14px; border-radius: 10px; }
 .bl-down code { font-size: 12px; background: #fff; border: 1px solid var(--ac-line); padding: 1px 6px; border-radius: 6px; word-break: break-all; }
 @media (max-width: 640px) { .sb-choose { justify-content: center; } .sb-choose h2 { width: 100%; text-align: center; } }
+
+/* tools in your plan */
+.bl-tools-title { margin: 22px 0 10px; font-size: 15px; }
+.bl-tools { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.bl-tools li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--ac-line); border-radius: 10px; font-size: 14px; color: var(--ac-muted); }
+.bl-tools li i { font-size: 15px; color: #b6bfd6; }
+.bl-tools li.on { color: var(--ac-ink); background: #f4fcf8; border-color: #cdeedd; } .bl-tools li.on i { color: #12b886; }
+.bl-tools li span { flex: 1; min-width: 0; }
+.bl-tools li em { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: #fff3d6; color: #8a5a10; }

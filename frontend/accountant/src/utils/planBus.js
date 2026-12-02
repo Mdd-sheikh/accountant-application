@@ -17,18 +17,45 @@ export const PLAN_ORDER = ["free", "standard", "premium"];
 
 // Shown until the server answers (and for older servers). Keep in step with backend/utils/plans.js.
 export const FALLBACK_PLANS = [
-  { key: "free", name: "Free", price: { monthly: 0, yearly: 0 }, invoiceLimit: 10, invoicePeriod: "lifetime", teamMembers: 0, recurring: false, ai: false, voice: false },
-  { key: "standard", name: "Standard", price: { monthly: 5, yearly: 50 }, invoiceLimit: 100, invoicePeriod: "month", teamMembers: 2, recurring: true, ai: true, voice: false },
-  { key: "premium", name: "Premium", price: { monthly: 10, yearly: 100 }, invoiceLimit: null, invoicePeriod: "month", teamMembers: 10, recurring: true, ai: true, voice: true },
+  { key: "free", name: "Free", price: { monthly: 0, yearly: 0 }, invoiceLimit: 10, invoicePeriod: "lifetime", teamMembers: 0, recurring: false, ai: false, voice: false, advanced: false },
+  { key: "standard", name: "Standard", price: { monthly: 5, yearly: 50 }, invoiceLimit: 100, invoicePeriod: "month", teamMembers: 2, recurring: true, ai: true, voice: false, advanced: false },
+  { key: "premium", name: "Premium", price: { monthly: 10, yearly: 100 }, invoiceLimit: null, invoicePeriod: "month", teamMembers: 10, recurring: true, ai: true, voice: true, advanced: true },
 ].filter(Boolean);
 
-/** Plain-English feature lines for a plan card. */
-export const planFeatures = (p) => [
-  p.invoiceLimit === null ? "Unlimited invoices" : `${p.invoiceLimit} invoices ${p.invoicePeriod === "month" ? "every month" : "in total"}`,
-  p.teamMembers > 0 ? `${p.teamMembers} team members with roles` : "Just you (no team members)",
-  p.recurring ? "Recurring invoices" : "One-off invoices",
-  p.ai ? "Invoice from a message or photo (AI)" : "Cash-flow forecast & payment scores",
-  p.voice ? "Create invoices by speaking (voice)" : null,
-  "Quotations, challans, credit notes & returns",
-  "PDF, WhatsApp & email sharing",
-].filter(Boolean);
+/** Plain-English feature lines for a plan card (shared by the app, the upgrade popup and the website). */
+export const planFeatures = (p) => {
+  const invoices = p.invoiceLimit === null ? "Unlimited invoices" : `${p.invoiceLimit} invoices ${p.invoicePeriod === "month" ? "every month" : "in total"}`;
+  const team = p.teamMembers > 0 ? `${p.teamMembers} team members with roles` : "Just you (no team members)";
+
+  if (p.key === "premium") return [
+    invoices,
+    team,
+    "Everything in Standard",
+    "Ask your books: type or speak a question",
+    "Create invoices by speaking (English / Hindi)",
+    "Daily summary on WhatsApp or email",
+    "Bank statement import with auto-matching",
+    "Scan a bill into expenses",
+    "Automatic payment reminders",
+    "Accountant access link (read-only)",
+  ];
+  if (p.key === "standard") return [
+    invoices,
+    team,
+    "Recurring invoices",
+    "Invoice from a message or photo (AI)",
+    "GST filing helper (GSTR-1 & GSTR-3B figures)",
+    "Insights: cash-flow forecast & late-payer scores",
+    "Activity log: who changed what",
+    "Invoice design & your brand colour",
+    "Everything in Free",
+  ];
+  return [
+    invoices,
+    team,
+    "GST invoices, quotations, challans, credit notes & returns",
+    "PDF, WhatsApp & email sharing",
+    "Customers, items & stock",
+    "One-tap follow-ups, repeat last invoice & demo mode",
+  ];
+};

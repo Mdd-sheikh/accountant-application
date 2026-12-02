@@ -6,6 +6,7 @@ import { Context } from "../../context/Context";
 import StatusBadge from "../components/StatusBadge";
 import { authHeaders, apiError, compactINR, formatDate, formatINR, formatINRWhole } from "../../utils/format";
 
+import FeatureGate from "../components/FeatureGate";
 const EXAMPLES = [
   "unpaid invoices from Sharma over ₹10,000",
   "overdue invoices",
@@ -271,7 +272,11 @@ const Health = () => {
 };
 
 /* ============================== page ============================== */
-const Insights = () => {
+const Insights = () => (
+  <FeatureGate feature="insights" icon="fa-wand-magic-sparkles"><InsightsPage /></FeatureGate>
+);
+
+const InsightsPage = () => {
   const { API_URL } = useContext(Context);
   const [forecast, setForecast] = useState(null);
   const [customers, setCustomers] = useState(null);

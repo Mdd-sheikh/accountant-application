@@ -9,6 +9,7 @@ import { Expense } from "../models/expense.js";
 import Purchase from "../models/purchase.js";
 import companymodel from "../models/company.js";
 import { balanceOf, round2 } from "../utils/invoiceStatus.js";
+import { PlanError, assertFeature, sendPlanError } from "../utils/plans.js";
 
 const sha = (t) => crypto.createHash("sha256").update(String(t)).digest("hex");
 const TOKEN_RE = /^[A-Za-z0-9_-]{30,60}$/;
@@ -28,12 +29,14 @@ export const linkStatus = async (req, res) => {
 export const createLink = async (req, res) => {
   try {
     if (!ownerOnly(req, res)) return;
+    await assertFeature(req.user._id, "accountant");
     const days = [7, 30, 90].includes(Number(req.body.days)) ? Number(req.body.days) : 30;
     const token = crypto.randomBytes(30).toString("base64url");
     const expiresAt = new Date(Date.now() + days * 86400000);
     await UserRegister.updateOne({ _id: req.user._id }, { caTokenHash: sha(token), caExpiresAt: expiresAt, caCreatedAt: new Date() });
     res.status(201).json({ success: true, token, expiresAt });
   } catch (error) {
+    if (error instanceof PlanError) return sendPlanError(res, error);
     console.error("CA LINK ERROR 👉", error.message);
     res.status(500).json({ success: false, message: "Could not create the link" });
   }

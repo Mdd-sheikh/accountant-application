@@ -7,6 +7,7 @@ import companymodel from "../models/company.js";
 import { sendInvoiceEmail } from "../controller/email.js";
 import { mailConfigured } from "./mailer.js";
 import { balanceOf } from "./invoiceStatus.js";
+import { hasAdvanced } from "./plans.js";
 
 const DAY = 86400000;
 const startOfDay = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
@@ -30,6 +31,7 @@ export const runReminders = async () => {
   }).limit(300);
 
   const settings = new Map();        // companyId -> settings (one lookup per company)
+  const allowed = new Map();         // userId -> does the plan include automatic reminders
   let sent = 0;
 
   for (const inv of open) {
@@ -40,6 +42,9 @@ export const runReminders = async () => {
     }
     const s = settings.get(key);
     if (!s?.remindersEnabled) continue;
+    const who = String(inv.userId);
+    if (!allowed.has(who)) allowed.set(who, await hasAdvanced(inv.userId, "reminders"));
+    if (!allowed.get(who)) continue;
     const balance = balanceOf(inv);
     if (balance <= 0) continue;
 

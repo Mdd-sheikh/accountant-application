@@ -65,7 +65,7 @@ const UpgradeModal = () => {
                     {p.key === highlight && <span className="up-tag">Recommended</span>}
                     <h3>{p.name}</h3>
                     <div className="up-price"><b>₹{price}</b><span>/{cycle === "yearly" ? "year" : "month"}</span></div>
-                    <ul>{planFeatures(p).slice(0, 3).map((f) => <li key={f}><i className="fa-solid fa-check" />{f}</li>)}</ul>
+                    <ul>{planFeatures(p).slice(0, 6).map((f) => <li key={f}><i className="fa-solid fa-check" />{f}</li>)}</ul>
                     <button className="ac-btn ac-btn-primary" disabled={!canPay || !paymentsOn || !!busy} onClick={() => start(p.key, cycle)}>
                       {isBusy ? "Opening payment…" : `Upgrade to ${p.name}`}
                     </button>

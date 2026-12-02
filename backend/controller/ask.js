@@ -1,6 +1,7 @@
 import { aiConfigured, answerWithAI } from "../utils/ai.js";
 import { buildFacts, basicAnswer, SUGGESTIONS } from "../utils/askBooks.js";
 import { useQuota } from "./smart.js";
+import { PlanError, assertFeature, sendPlanError } from "../utils/plans.js";
 
 const SYSTEM = [
   "You are Bookwise's assistant for the owner of a small Indian business. You answer questions about THEIR books.",
@@ -13,6 +14,7 @@ const SYSTEM = [
 // POST /smart/ask   { question }
 export const askBooks = async (req, res) => {
   try {
+    await assertFeature(req.user._id, "ask");
     const question = String(req.body.question || "").trim().slice(0, 300);
     if (question.length < 3) return res.status(400).json({ success: false, message: "Type your question first" });
 
@@ -36,6 +38,7 @@ export const askBooks = async (req, res) => {
       suggestions: basic ? undefined : SUGGESTIONS,
     });
   } catch (error) {
+    if (error instanceof PlanError) return sendPlanError(res, error);
     console.error("ASK ERROR 👉", error.message);
     res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
   }

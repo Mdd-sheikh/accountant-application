@@ -10,6 +10,8 @@ import ComplianceModal from '../documents/ComplianceModal'
 import FollowUps from '../documents/FollowUps'
 import BankImportModal from './BankImportModal'
 import DemoBanner from '../components/DemoBanner'
+import { Lock } from '../components/FeatureGate'
+import useFeature from '../../utils/useFeature'
 import { DEMO_HINT_KEY } from '../../utils/guideEvents'
 import StatusBadge from '../components/StatusBadge'
 import { authHeaders, downloadPDF, formatDate, formatINR, formatINRWhole } from '../../utils/format'
@@ -43,6 +45,7 @@ const Sale = () => {
   const [sharing, setSharing] = useState(null)
   const [followOpen, setFollowOpen] = useState(false)
   const [bankOpen, setBankOpen] = useState(false)
+  const bankLock = useFeature('bank')
   // after the demo: tell the person which button sends the invoice
   const [demoHint, setDemoHint] = useState(() => { try { return sessionStorage.getItem(DEMO_HINT_KEY) } catch { return null } })
   const clearHint = () => { try { sessionStorage.removeItem(DEMO_HINT_KEY) } catch { /* ignore */ } setDemoHint(null) }
@@ -181,7 +184,7 @@ const Sale = () => {
           <button className="ac-btn ac-btn-ghost fu-btn" onClick={() => setFollowOpen(true)}>
             <i className="fa-solid fa-bell" /> Follow-ups{followCount > 0 && <span className="fu-count">{followCount}</span>}
           </button>
-          <button className="ac-btn ac-btn-ghost" onClick={() => setBankOpen(true)}><i className="fa-solid fa-building-columns" /> Import bank statement</button>
+          <button className="ac-btn ac-btn-ghost" onClick={() => (bankLock.locked ? bankLock.unlock() : setBankOpen(true))}><i className="fa-solid fa-building-columns" /> Import bank statement<Lock feature="bank" /></button>
           <button className="ac-btn ac-btn-ghost" onClick={exportCSV}><i className="fa-solid fa-file-csv" /> Export CSV</button>
           <Link to="/503/invoice/create" className="ac-btn ac-btn-primary"><i className="fa-solid fa-plus" /> Create invoice</Link>
         </div>

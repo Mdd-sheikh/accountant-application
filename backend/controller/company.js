@@ -1,6 +1,7 @@
 import companymodel from "../models/company.js";
 import cloudinary from "../config/cloudary.js";
 import { UPI_RE, IFSC_RE, ACCOUNT_RE } from "../utils/payments.js";
+import { getPlanState } from "../utils/plans.js";
 
 // validate gst number
 
@@ -103,6 +104,12 @@ export const updateCompanydata = async (req, res) => {
         allowed.forEach((key) => {
             if (req.body[key] !== undefined) updates[key] = req.body[key];
         });
+
+        // the invoice design is a Standard+ tool: other plans keep what they have
+        if (updates.pdfTemplate !== undefined || updates.pdfAccent !== undefined) {
+            const st = await getPlanState(req.user?._id || userId);
+            if (st.locks && !st.features.design) { delete updates.pdfTemplate; delete updates.pdfAccent; }
+        }
 
         // payment details must look right, or customers would send money to nowhere
         const bad = (msg) => res.status(400).json({ success: false, message: msg });

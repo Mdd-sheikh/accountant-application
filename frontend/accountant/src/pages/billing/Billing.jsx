@@ -7,33 +7,18 @@ import Footer from '../../landing-page/footer/Footer'
 import PageHero from '../../landing-page/shared/PageHero'
 import Reveal from '../../landing-page/shared/Reveal'
 import { Context } from '../../context/Context'
+import { FALLBACK_PLANS, planFeatures } from '../../utils/planBus'
 
-const plans = [
-  {
-    name: 'Free',
-    price: 0,
-    desc: 'Try everything with your first 10 invoices.',
-    features: ['10 invoices in total', 'GST invoices, quotations, challans & more', 'PDF, WhatsApp & email sharing', 'Customers, items & stock'],
-    cta: 'Get Started Free',
-    featured: false,
-  },
-  {
-    name: 'Standard',
-    price: 5,
-    desc: 'For small businesses that bill every week.',
-    features: ['100 invoices every month', '2 team members with roles', 'Recurring invoices', 'Everything in Free'],
-    cta: 'Choose Standard',
-    featured: true,
-  },
-  {
-    name: 'Premium',
-    price: 10,
-    desc: 'For growing teams with no limits.',
-    features: ['Unlimited invoices', '10 team members with roles', 'Recurring invoices', 'Everything in Standard'],
-    cta: 'Go Premium',
-    featured: false,
-  },
+const PLAN_CARDS = [
+  { key: 'free', desc: 'Try everything with your first 10 invoices.', cta: 'Get Started Free', featured: false },
+  { key: 'standard', desc: 'For small businesses that bill every week and file GST.', cta: 'Choose Standard', featured: true },
+  { key: 'premium', desc: 'For growing teams: every smart tool, no limits.', cta: 'Go Premium', featured: false },
 ];
+
+const plans = PLAN_CARDS.map((c) => {
+  const p = FALLBACK_PLANS.find((x) => x.key === c.key);
+  return { ...c, name: p.name, price: p.price.monthly, features: planFeatures(p) };
+});
 
 const Billing = () => {
   const { setShowLoginPopUp } = useContext(Context)

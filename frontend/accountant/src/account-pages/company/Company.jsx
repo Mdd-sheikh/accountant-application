@@ -8,6 +8,8 @@ import { authHeaders, fetchPDFBlob, logoHint } from '../../utils/format'
 const UPI_RE = /^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63}$/
 const IFSC_RE = /^[A-Z]{4}0[A-Z0-9]{6}$/
 const PAY_EMPTY = { upiId: '', bankAccountName: '', bankName: '', bankAccountNumber: '', bankIfsc: '', bankBranch: '' }
+import { Lock } from '../components/FeatureGate'
+import useFeature from '../../utils/useFeature'
 const REM_EMPTY = { remindersEnabled: false, reminderBeforeDays: 2, reminderOnDue: true, reminderAfterDays: 1, reminderEveryDays: 7, reminderMax: 3 }
 const GST_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/
 
@@ -37,6 +39,8 @@ const Company = () => {
   const [previewing, setPreviewing] = useState(false)
   const [pay, setPay] = useState(PAY_EMPTY)
   const [rem, setRem] = useState(REM_EMPTY)
+  const remLock = useFeature('reminders')
+  const designLock = useFeature('design')
   const fileRef = useRef(null)
 
   // fill the form from the saved company
@@ -193,10 +197,10 @@ const Company = () => {
       <div className="ac-card co-design">
         <div className="co-design-head">
           <div>
-            <h2>Invoice design</h2>
+            <h2>Invoice design <Lock feature="design" /></h2>
             <p>How your invoices, quotations and other documents look as PDFs.</p>
           </div>
-          <button className="ac-btn ac-btn-ghost" onClick={preview_} disabled={previewing}>
+          <button className="ac-btn ac-btn-ghost" onClick={() => (designLock.locked ? designLock.unlock() : preview_())} disabled={previewing}>
             <i className="fa-regular fa-eye" /> {previewing ? 'Preparing…' : 'Preview with my latest invoice'}
           </button>
         </div>
@@ -209,7 +213,7 @@ const Company = () => {
               role="radio"
               aria-checked={design.pdfTemplate === d.key}
               className={`co-design-card ${design.pdfTemplate === d.key ? 'active' : ''}`}
-              onClick={() => setDesign({ ...design, pdfTemplate: d.key })}
+              onClick={() => (designLock.locked ? designLock.unlock() : setDesign({ ...design, pdfTemplate: d.key }))}
               style={{ '--acc': design.pdfAccent }}
             >
               <div className={`co-thumb co-thumb-${d.key}`} aria-hidden="true">
@@ -226,9 +230,9 @@ const Company = () => {
           <label htmlFor="co-accent-input">Brand colour</label>
           <div className="co-swatches">
             {ACCENTS.map((c) => (
-              <button key={c} type="button" className={design.pdfAccent === c ? 'on' : ''} style={{ background: c }} aria-label={`Use ${c}`} onClick={() => setDesign({ ...design, pdfAccent: c })} />
+              <button key={c} type="button" className={design.pdfAccent === c ? 'on' : ''} style={{ background: c }} aria-label={`Use ${c}`} onClick={() => (designLock.locked ? designLock.unlock() : setDesign({ ...design, pdfAccent: c }))} />
             ))}
-            <input id="co-accent-input" type="color" value={design.pdfAccent} onChange={(e) => setDesign({ ...design, pdfAccent: e.target.value })} aria-label="Custom colour" />
+            <input id="co-accent-input" type="color" value={design.pdfAccent} onChange={(e) => (designLock.locked ? designLock.unlock() : setDesign({ ...design, pdfAccent: e.target.value }))} aria-label="Custom colour" />
           </div>
           <small>{company ? 'Click "Save changes" at the top to keep your design.' : 'Create your company first, then your design can be saved.'}</small>
         </div>
@@ -264,16 +268,16 @@ const Company = () => {
       <div className="ac-card co-pay">
         <div className="co-rem-head">
           <div>
-            <h2>Automatic payment reminders</h2>
+            <h2>Automatic payment reminders <Lock feature="reminders" /></h2>
             <p className="co-sub">Set it once and forget it: customers get a polite email before the due date, on the day, and when they are late. Needs email set up on the server and the customer's email address.</p>
           </div>
           <label className="co-switch">
-            <input type="checkbox" checked={rem.remindersEnabled} onChange={(e) => setRem({ ...rem, remindersEnabled: e.target.checked })} />
+            <input type="checkbox" checked={rem.remindersEnabled && !remLock.locked} onChange={(e) => (remLock.locked ? remLock.unlock() : setRem({ ...rem, remindersEnabled: e.target.checked }))} />
             <span aria-hidden="true" />
-            <b>{rem.remindersEnabled ? 'On' : 'Off'}</b>
+            <b>{rem.remindersEnabled && !remLock.locked ? 'On' : 'Off'}</b>
           </label>
         </div>
-        {rem.remindersEnabled && (
+        {rem.remindersEnabled && !remLock.locked && (
           <div className="ac-form-grid co-rem">
             <div className="ac-field"><label htmlFor="rem-b">Heads-up before due date (days, 0 = off)</label><input id="rem-b" type="number" min="0" max="30" className="ac-input" value={rem.reminderBeforeDays} onChange={(e) => setRem({ ...rem, reminderBeforeDays: e.target.value })} /></div>
             <div className="ac-field"><label>On the due date</label>

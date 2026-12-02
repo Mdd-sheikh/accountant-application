@@ -17,13 +17,14 @@ const salesLinks = [
     { to: "/503/recurring", label: "Recurring" },
 ];
 
+import { Lock } from "../components/FeatureGate";
 const accountingLinks = [
     { to: "/503/purchases", label: "Purchases", icon: "fa-cart-shopping" },
     { to: "/503/expenses", label: "Expenses", icon: "fa-receipt" },
     { to: "/503/receipts", label: "Receipts", icon: "fa-indian-rupee-sign" },
     { to: "/503/reports", label: "Reports", icon: "fa-chart-pie" },
-    { to: "/503/gst", label: "GST filing", icon: "fa-file-shield" },
-    { to: "/503/insights", label: "Insights", icon: "fa-wand-magic-sparkles" },
+    { to: "/503/gst", label: "GST filing", icon: "fa-file-shield", gate: "gst" },
+    { to: "/503/insights", label: "Insights", icon: "fa-wand-magic-sparkles", gate: "insights" },
 ];
 
 const soonLinks = [];
@@ -123,6 +124,7 @@ const Dashboard = () => {
                         <NavLink key={l.to} to={l.to} className={cls} title={l.label}>
                             <i className={`fa-solid ${l.icon}`} />
                             <span>{l.label}</span>
+                            {l.gate && <Lock feature={l.gate} />}
                         </NavLink>
                     ))}
                     {soonLinks.map((l) => (

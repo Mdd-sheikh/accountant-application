@@ -5,6 +5,7 @@
 import mongoose from "mongoose";
 import invoice from "../models/invoice.js";
 import { balanceOf, round2, toNum } from "../utils/invoiceStatus.js";
+import { PlanError, assertFeature, sendPlanError } from "../utils/plans.js";
 
 const squash = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const words = (s) => String(s || "").toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 4);
@@ -15,6 +16,7 @@ const MAX_ROWS = 500;
 // POST /invoice/reconcile/match   { rows: [{ date, description, amount, ref }] }   (money received only)
 export const matchStatement = async (req, res) => {
   try {
+    await assertFeature(req.user._id, "bank");
     const rows = Array.isArray(req.body.rows) ? req.body.rows.slice(0, MAX_ROWS) : [];
     if (!rows.length) return res.status(400).json({ success: false, message: "No payments were found in that file." });
 
@@ -77,6 +79,7 @@ export const matchStatement = async (req, res) => {
     const choices = pool.slice(0, 300).map((p) => ({ invoiceId: p.id, invoiceNumber: p.number, customer: p.customer, balance: p.balance }));
     res.status(200).json({ success: true, matches: out, choices });
   } catch (error) {
+    if (error instanceof PlanError) return sendPlanError(res, error);
     console.error("RECONCILE MATCH ERROR 👉", error.message);
     res.status(500).json({ success: false, message: "Could not read that statement. Please try again." });
   }
@@ -85,6 +88,7 @@ export const matchStatement = async (req, res) => {
 // POST /invoice/reconcile/apply   { items: [{ invoiceId, amount, date, description, key }] }
 export const applyStatement = async (req, res) => {
   try {
+    await assertFeature(req.user._id, "bank");
     const items = Array.isArray(req.body.items) ? req.body.items.slice(0, MAX_ROWS) : [];
     if (!items.length) return res.status(400).json({ success: false, message: "Nothing selected." });
 
@@ -124,6 +128,7 @@ export const applyStatement = async (req, res) => {
       message: recorded ? `Recorded ${recorded} payment${recorded === 1 ? "" : "s"}` : "No payments were recorded",
     });
   } catch (error) {
+    if (error instanceof PlanError) return sendPlanError(res, error);
     console.error("RECONCILE APPLY ERROR 👉", error.message);
     res.status(500).json({ success: false, message: "Could not record the payments. Please try again." });
   }

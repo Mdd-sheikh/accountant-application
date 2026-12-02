@@ -4,6 +4,7 @@ import axios from "axios";
 import "./GstFiling.css";
 import { Context } from "../../context/Context";
 import { authHeaders, downloadCSV, formatDate, formatINR } from "../../utils/format";
+import FeatureGate from "../components/FeatureGate";
 
 const GSTIN_RE = /^(0[1-9]|[12]\d|3[0-8]|97|99)[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 const r2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
@@ -56,7 +57,11 @@ const Sec = ({ title, note, count, onDownload, children }) => (
   </section>
 );
 
-const GstFiling = () => {
+const GstFiling = () => (
+  <FeatureGate feature="gst" icon="fa-file-shield"><GstFilingPage /></FeatureGate>
+);
+
+const GstFilingPage = () => {
   const { API_URL, invoices, companyList } = useContext(Context);
   const [month, setMonth] = useState(defaultMonth());
   const [credits, setCredits] = useState([]);
