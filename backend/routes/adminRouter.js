@@ -1,0 +1,65 @@
+import express from "express";
+import multer from "multer";
+import { CloudinaryStorage } from "multer-storage-cloudinary";
+import cloudinary from "../config/cloudary.js";
+import rateLimit from "../middleware/rateLimit.js";
+import adminAuth from "../middleware/adminAuth.js";
+import { getOverview, getRevenue, getUsage } from "../controller/adminMetrics.js";
+import {
+  adminLogin, adminMe, listUsers, getUser, setUserPlan, setUserSuspended, updateUserProfile,
+  listSubscriptions, listPayments, listActivity, listAudit, getPlanSettings, savePlanSettings, resetPlans,
+  getAnnouncement, saveAnnouncement, systemStatus, reloadSettings,
+} from "../controller/adminData.js";
+import { adminListPosts, adminGetPost, adminSavePost, adminDeletePost, adminUploadImage } from "../controller/blog.js";
+
+const router = express.Router();
+
+// images for blog articles
+const upload = multer({
+  storage: new CloudinaryStorage({ cloudinary, params: { folder: "blog", allowed_formats: ["jpg", "jpeg", "png", "webp"] } }),
+  limits: { fileSize: 4 * 1024 * 1024 },
+});
+
+// sign in: 10 tries per 15 minutes per address
+router.post("/login", rateLimit({ windowMs: 15 * 60 * 1000, max: 10 }), adminLogin);
+
+// everything below needs the admin token
+router.use(adminAuth);
+router.get("/me", adminMe);
+
+router.get("/overview", getOverview);
+router.get("/revenue", getRevenue);
+router.get("/usage", getUsage);
+
+router.get("/users", listUsers);
+router.get("/users/:id", getUser);
+router.put("/users/:id/plan", setUserPlan);
+router.put("/users/:id/suspend", setUserSuspended);
+router.put("/users/:id/profile", updateUserProfile);
+
+router.get("/subscriptions", listSubscriptions);
+router.get("/payments", listPayments);
+router.get("/activity", listActivity);
+router.get("/audit", listAudit);
+
+router.get("/plans", getPlanSettings);
+router.put("/plans", savePlanSettings);
+router.post("/plans/reset", resetPlans);
+
+router.get("/announcement", getAnnouncement);
+router.put("/announcement", saveAnnouncement);
+
+router.get("/posts", adminListPosts);
+router.get("/posts/:id", adminGetPost);
+router.post("/posts", adminSavePost);
+router.put("/posts/:id", adminSavePost);
+router.delete("/posts/:id", adminDeletePost);
+router.post("/upload", (req, res, next) => upload.single("image")(req, res, (err) => {
+  if (err) return res.status(400).json({ success: false, message: err.code === "LIMIT_FILE_SIZE" ? "Image must be under 4 MB" : "Use a PNG, JPG or WEBP image" });
+  next();
+}), adminUploadImage);
+
+router.get("/system", systemStatus);
+router.post("/reload", reloadSettings);
+
+export default router;

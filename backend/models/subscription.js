@@ -24,6 +24,8 @@ const subscriptionSchema = new mongoose.Schema({
         cycle: String,
         amount: Number,            // paise
         paidAt: { type: Date, default: Date.now },
+        source: String,            // "admin" = plan set by the super admin (not money received)
+        note: String,
     }],
 }, { timestamps: true });
 

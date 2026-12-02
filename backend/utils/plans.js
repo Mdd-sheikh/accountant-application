@@ -18,13 +18,13 @@ export const PLANS = {
   },
   standard: {
     key: "standard", name: "Standard",
-    price: { monthly: 5, yearly: 50 },
+    price: { monthly: 30, yearly: 360 },
     invoiceLimit: 100, invoicePeriod: "month",
     teamMembers: 2, recurring: true, ai: true, voice: false, advanced: false,
   },
   premium: {
     key: "premium", name: "Premium",
-    price: { monthly: 10, yearly: 100 },
+    price: { monthly: 75, yearly: 800 },
     invoiceLimit: null, invoicePeriod: "month",
     teamMembers: 10, recurring: true, ai: true, voice: true, advanced: true,
   },

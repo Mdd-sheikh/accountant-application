@@ -3,7 +3,7 @@ import axios from "axios";
 import "./Billing.css";
 import { Context } from "../../context/Context";
 import useCheckout from "./useCheckout";
-import { PLAN_ORDER, planFeatures } from "../../utils/planBus";
+import { PLAN_ORDER, planFeatures, bestYearlySaving, yearlySavingFor } from "../../utils/planBus";
 import { FEATURE_LABELS, FEATURE_MIN, planIncludes, planNameFor } from "../../utils/useFeature";
 import { toast } from "react-toastify";
 import { authHeaders, formatDate, formatINR } from "../../utils/format";
@@ -179,7 +179,7 @@ const SubscriptionPanel = () => {
         <h2>{planInfo?.active ? "Change or renew your plan" : "Choose a plan"}</h2>
         <div className="up-toggle" role="tablist" aria-label="Billing period">
           <button role="tab" aria-selected={cycle === "monthly"} className={cycle === "monthly" ? "on" : ""} onClick={() => setCycle("monthly")}>Monthly</button>
-          <button role="tab" aria-selected={cycle === "yearly"} className={cycle === "yearly" ? "on" : ""} onClick={() => setCycle("yearly")}>Yearly <em>2 months free</em></button>
+          <button role="tab" aria-selected={cycle === "yearly"} className={cycle === "yearly" ? "on" : ""} onClick={() => setCycle("yearly")}>Yearly {bestYearlySaving(plans).pct > 0 && <em>Save up to {bestYearlySaving(plans).pct}%</em>}</button>
         </div>
       </div>
 
@@ -195,7 +195,7 @@ const SubscriptionPanel = () => {
               {isCurrent && <span className="bl-cur-tag">Your plan</span>}
               <h3>{p.name}</h3>
               <div className="up-price"><b>{price === 0 ? "Free" : `₹${price}`}</b>{price > 0 && <span>/{cycle === "yearly" ? "year" : "month"}</span>}</div>
-              {price > 0 && cycle === "yearly" && <small className="bl-save">₹{p.price.monthly * 12 - price} saved vs paying monthly</small>}
+              {price > 0 && cycle === "yearly" && (yearlySavingFor(p) > 0 ? <small className="bl-save">₹{yearlySavingFor(p)} saved vs paying monthly</small> : <small className="bl-save">₹{Math.round(price / 12)} a month, billed once a year</small>)}
               <ul>{planFeatures(p).map((f) => <li key={f}><i className="fa-solid fa-check" />{f}</li>)}</ul>
               {p.key === "free" ? (
                 <button className="ac-btn ac-btn-ghost" disabled>{isCurrent ? "Your current plan" : "Included for everyone"}</button>

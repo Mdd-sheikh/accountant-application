@@ -60,6 +60,7 @@ const Footer = () => {
                             <li><Link to="/gst_billing">GST billing</Link></li>
                             <li><Link to="/accounting">Accounting</Link></li>
                             <li><Link to="/guides">Guides</Link></li>
+                            <li><Link to="/blog">Blog</Link></li>
                             <li><Link to="/resources">Resources</Link></li>
                         </ul>
                     </nav>

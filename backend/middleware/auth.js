@@ -29,6 +29,9 @@ const auth = async (req, res, next) => {
         if (!actor) {
             return res.status(401).json({ success: false, code: "AUTH", message: "User not found" });
         }
+        if (actor.suspended) {
+            return res.status(403).json({ success: false, code: "SUSPENDED", message: "This account has been suspended. Please contact support." });
+        }
         if (actor.active === false) {
             return res.status(403).json({ success: false, message: "Your access has been switched off by the account owner" });
         }
@@ -43,6 +46,15 @@ const auth = async (req, res, next) => {
             }
             role = actor.role || "viewer";
         }
+
+        if (account.suspended) {
+            return res.status(403).json({ success: false, code: "SUSPENDED", message: "This account has been suspended. Please contact support." });
+        }
+
+        // remember who is active (at most once every 10 minutes per person), for the admin's usage numbers
+        const stale = (u) => !u.lastSeenAt || Date.now() - new Date(u.lastSeenAt).getTime() > 10 * 60 * 1000;
+        if (stale(actor)) UserRegister.updateOne({ _id: actor._id }, { lastSeenAt: new Date() }).catch(() => {});
+        if (account._id !== actor._id && stale(account)) UserRegister.updateOne({ _id: account._id }, { lastSeenAt: new Date() }).catch(() => {});
 
         // role limits
         if (role === "viewer" && req.method !== "GET") {

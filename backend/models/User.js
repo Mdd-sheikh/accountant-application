@@ -29,6 +29,9 @@ const User_Register_Schema = new Schema({
   avatar: { type: String, default: "" },           // profile picture URL (Cloudinary)
   avatarId: { type: String, select: false },       // Cloudinary id, so the old picture can be removed
 
+  lastSeenAt: Date,                                 // last time this person used the app (updated at most every 10 minutes)
+  suspended: { type: Boolean, default: false },     // switched off by the super admin
+  suspendedReason: String,
   demoUsedAt: Date,                                 // the one-time demo was created (it can only be tried once)
   digestEmail: { type: Boolean, default: false },   // email the daily summary each morning
   lastDigestAt: Date,

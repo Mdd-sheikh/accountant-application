@@ -2,7 +2,7 @@ import React, { useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import Reveal from "../shared/Reveal";
 import { Context } from "../../context/Context";
-import { FALLBACK_PLANS, planFeatures } from "../../utils/planBus";
+import { FALLBACK_PLANS, planFeatures, bestYearlySaving, yearlySavingFor } from "../../utils/planBus";
 
 const blurb = {
   free: "Try Bookwise with your first invoices.",
@@ -11,7 +11,8 @@ const blurb = {
 };
 
 const Pricing = () => {
-  const { setShowLoginPopUp } = useContext(Context);
+  const { setShowLoginPopUp, plans: livePlans } = useContext(Context);
+  const PLANS = livePlans?.length ? livePlans : FALLBACK_PLANS;
   const [cycle, setCycle] = useState("monthly");
 
   return (
@@ -25,11 +26,11 @@ const Pricing = () => {
 
         <div className="lp-bill-toggle" role="group" aria-label="Billing period">
           <button type="button" className={cycle === "monthly" ? "on" : ""} onClick={() => setCycle("monthly")}>Monthly</button>
-          <button type="button" className={cycle === "yearly" ? "on" : ""} onClick={() => setCycle("yearly")}>Yearly <em>2 months free</em></button>
+          <button type="button" className={cycle === "yearly" ? "on" : ""} onClick={() => setCycle("yearly")}>Yearly {bestYearlySaving(PLANS).pct > 0 && <em>Save up to {bestYearlySaving(PLANS).pct}%</em>}</button>
         </div>
 
         <div className="lp-price-grid">
-          {FALLBACK_PLANS.map((p, i) => (
+          {PLANS.map((p, i) => (
             <Reveal key={p.key} delay={i * 0.1} y={24} className={`lp-price-card ${p.key === "premium" ? "pop" : ""}`}>
               {p.key === "premium" && <span className="lp-price-flag">Most complete</span>}
               <h3>{p.name}</h3>
@@ -38,6 +39,7 @@ const Pricing = () => {
                 <strong>{p.price[cycle] === 0 ? "Free" : `₹${p.price[cycle]}`}</strong>
                 {p.price[cycle] > 0 && <span>/{cycle === "monthly" ? "month" : "year"}</span>}
               </div>
+              {cycle === "yearly" && p.price.yearly > 0 && <p className="lp-price-save">{yearlySavingFor(p) > 0 ? `Save ₹${yearlySavingFor(p)} a year` : `That is ₹${Math.round(p.price.yearly / 12)} a month`}</p>}
               <ul>
                 {planFeatures(p).map((f) => <li key={f}><i className="fa-solid fa-check" />{f}</li>)}
               </ul>

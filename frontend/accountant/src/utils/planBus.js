@@ -18,9 +18,23 @@ export const PLAN_ORDER = ["free", "standard", "premium"];
 // Shown until the server answers (and for older servers). Keep in step with backend/utils/plans.js.
 export const FALLBACK_PLANS = [
   { key: "free", name: "Free", price: { monthly: 0, yearly: 0 }, invoiceLimit: 10, invoicePeriod: "lifetime", teamMembers: 0, recurring: false, ai: false, voice: false, advanced: false },
-  { key: "standard", name: "Standard", price: { monthly: 5, yearly: 50 }, invoiceLimit: 100, invoicePeriod: "month", teamMembers: 2, recurring: true, ai: true, voice: false, advanced: false },
-  { key: "premium", name: "Premium", price: { monthly: 10, yearly: 100 }, invoiceLimit: null, invoicePeriod: "month", teamMembers: 10, recurring: true, ai: true, voice: true, advanced: true },
+  { key: "standard", name: "Standard", price: { monthly: 30, yearly: 360 }, invoiceLimit: 100, invoicePeriod: "month", teamMembers: 2, recurring: true, ai: true, voice: false, advanced: false },
+  { key: "premium", name: "Premium", price: { monthly: 75, yearly: 800 }, invoiceLimit: null, invoicePeriod: "month", teamMembers: 10, recurring: true, ai: true, voice: true, advanced: true },
 ].filter(Boolean);
+
+/** What paying yearly saves compared with 12 monthly payments, for one plan (0 when it saves nothing). */
+export const yearlySavingFor = (p) => Math.max(0, (p?.price?.monthly || 0) * 12 - (p?.price?.yearly || 0));
+
+/** The best yearly saving across the paid plans, as { amount, pct }, so the "Yearly" label only claims what is true. */
+export const bestYearlySaving = (plans = []) => {
+  let best = { amount: 0, pct: 0 };
+  plans.forEach((p) => {
+    const amount = yearlySavingFor(p);
+    const pct = p?.price?.monthly ? Math.round((amount / (p.price.monthly * 12)) * 100) : 0;
+    if (pct > best.pct) best = { amount, pct };
+  });
+  return best;
+};
 
 /** Plain-English feature lines for a plan card (shared by the app, the upgrade popup and the website). */
 export const planFeatures = (p) => {

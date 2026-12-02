@@ -46,6 +46,9 @@ import Terms from './pages/legal/Terms';
 import Contact from './pages/legal/Contact';
 import Guides from './pages/guides/Guides';
 import GuideArticle from './pages/guides/GuideArticle';
+import Blog from './pages/blog/Blog';
+import BlogPost from './pages/blog/BlogPost';
+import AnnouncementBar from './components/AnnouncementBar';
 
 
 
@@ -86,6 +89,8 @@ const App = () => {
         <Route path="/contact" element={<Contact />} />
         <Route path="/guides" element={<Guides />} />
         <Route path="/guides/:slug" element={<GuideArticle />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/:slug" element={<BlogPost />} />
 
         {/* 🔐 Private Routes */}
         <Route
@@ -98,6 +103,7 @@ const App = () => {
                 <SetupGuide />
                 <DemoDialog />
                 <div className="account-main">
+                <AnnouncementBar mode="app" />
                 <Account_navbar/>
                 <div className="account-content">
                 <Routes>

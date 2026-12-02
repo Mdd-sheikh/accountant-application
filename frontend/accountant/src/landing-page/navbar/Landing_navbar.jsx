@@ -3,6 +3,7 @@ import "./Landing_navbar.css";
 import { NavLink, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { assests } from "../../assets/assests";
+import AnnouncementBar from "../../components/AnnouncementBar";
 import { Context } from "../../context/Context";
 
 const links = [
@@ -11,6 +12,7 @@ const links = [
   { to: "/billing", label: "Pricing" },
   { to: "/resources", label: "Integrations" },
   { to: "/guides", label: "Guides" },
+  { to: "/blog", label: "Blog" },
   { to: "/about", label: "About" },
 ];
 
@@ -58,6 +60,7 @@ const Landing_navbar = ({ setShowLoginPopUp }) => {
 
   return (
     <>
+      <AnnouncementBar mode="site" />
       {/* NAVBAR */}
       <motion.nav
         className={`nav ${scrolled ? "nav-scroll" : ""}`}

@@ -15,13 +15,14 @@ const PLAN_CARDS = [
   { key: 'premium', desc: 'For growing teams: every smart tool, no limits.', cta: 'Go Premium', featured: false },
 ];
 
-const plans = PLAN_CARDS.map((c) => {
-  const p = FALLBACK_PLANS.find((x) => x.key === c.key);
-  return { ...c, name: p.name, price: p.price.monthly, features: planFeatures(p) };
+const buildPlans = (source) => PLAN_CARDS.map((c) => {
+  const p = source.find((x) => x.key === c.key) || FALLBACK_PLANS.find((x) => x.key === c.key);
+  return { ...c, name: p.name, price: p.price.monthly, yearly: p.price.yearly, features: planFeatures(p) };
 });
 
 const Billing = () => {
-  const { setShowLoginPopUp } = useContext(Context)
+  const { setShowLoginPopUp, plans: livePlans } = useContext(Context)
+  const plans = buildPlans(livePlans?.length ? livePlans : FALLBACK_PLANS)
 
   return (
     <>
@@ -30,7 +31,7 @@ const Billing = () => {
         <PageHero
           eyebrow="Pricing"
           title="Transparent. Simple. Fair."
-          lead="Start free, upgrade when you're ready. Premium is just ₹10 a month — no hidden fees, no lock-in."
+          lead={`Start free, upgrade when you're ready. Standard is ₹${plans[1].price} a month and Premium ₹${plans[2].price} a month, or pay yearly for ₹${plans[1].yearly} and ₹${plans[2].yearly}. No hidden fees, no lock-in.`}
         />
 
         <section id="pricing" className="lp-section" style={{ paddingTop: 24 }}>
@@ -46,6 +47,7 @@ const Billing = () => {
                       <sup>₹</sup>{p.price}
                     </div>
                     <div className="lp-plan-period">{p.price === 0 ? 'free forever' : 'per month'}</div>
+                    {p.yearly > 0 && <div className="lp-plan-yearly">or ₹{p.yearly} per year</div>}
                     <hr />
                     <ul>
                       {p.features.map((f) => (
@@ -67,7 +69,7 @@ const Billing = () => {
 
             <p className="lp-pricing-note">
               <i className="fa-solid fa-shield-halved" />
-              Prices are in Indian rupees per month — or pay for a year and get two months free. Pay securely with UPI, cards or net banking.
+              Prices are in Indian rupees. Choose monthly or yearly billing at checkout, and pay securely with UPI, cards or net banking.
             </p>
           </div>
         </section>

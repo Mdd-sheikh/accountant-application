@@ -219,3 +219,15 @@ img, svg, video, canvas { max-width: 100%; }
   .st-nav { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible !important; gap: 8px; }
   .st-nav button, .st-nav a { justify-content: flex-start; min-height: 44px; }
 }
+
+/* yearly saving lines on plan cards */
+.lp-price-save, .up-save, .lp-plan-yearly { margin: 4px 0 0; font-size: 13px; font-weight: 600; color: #485EB0; }
+.lp-plan.featured .lp-plan-yearly { color: rgba(255, 255, 255, 0.85); }
+
+/* ---- announcement bar (written in the admin dashboard) ---- */
+.bw-announce { position: relative; background: #485EB0; color: #ffffff; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.4; padding: 10px 48px 10px 16px; }
+.bw-announce.site { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; }
+.bw-announce a { color: #ffffff; text-decoration: underline; margin-left: 10px; white-space: nowrap; }
+.bw-announce button { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; background: none; color: #ffffff; font-size: 15px; cursor: pointer; }
+body.has-announce { padding-top: var(--ann-h, 40px); }
+body.has-announce .nav { top: var(--ann-h, 40px); }
