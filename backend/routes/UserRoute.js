@@ -30,7 +30,13 @@ router.get("/profile", auth, GetUser)
 router.put("/profile", auth, UpdateProfile)
 router.put("/password", auth, ChangePassword)
 router.put("/avatar", auth, (req, res, next) => avatarUpload.single("avatar")(req, res, (err) => {
-    if (err) return res.status(400).json({ success: false, message: err.code === "LIMIT_FILE_SIZE" ? "Image must be under 2 MB" : "Use a PNG, JPG or WEBP image" });
+    if (err) {
+        console.error("AVATAR UPLOAD ERROR 👉", err.code || err.http_code || "", err.message || err);
+        const msg = err.code === "LIMIT_FILE_SIZE" ? "Image must be under 2 MB"
+            : /format|allowed/i.test(String(err.message)) ? "Use a PNG, JPG or WEBP image"
+            : `Could not upload the picture: ${err.message || "storage error"}`;
+        return res.status(err.code === "LIMIT_FILE_SIZE" || /format|allowed/i.test(String(err.message)) ? 400 : 502).json({ success: false, message: msg });
+    }
     next();
 }), UpdateAvatar)
 router.delete("/avatar", auth, RemoveAvatar)
