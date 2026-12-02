@@ -6,6 +6,7 @@ import Footer from '../../landing-page/footer/Footer'
 import PageHero from '../../landing-page/shared/PageHero'
 import Reveal from '../../landing-page/shared/Reveal'
 import { Context } from '../../context/Context'
+import usePageMeta from '../../landing-page/shared/usePageMeta'
 
 const features = [
   { icon: 'fa-file-invoice', title: 'GST tax invoices', desc: 'Create invoices with CGST, SGST and IGST worked out for you, plus automatic invoice numbering.' },
@@ -22,6 +23,11 @@ const upcoming = [
 
 const Gst_billing = () => {
   const { setShowLoginPopUp } = useContext(Context)
+  usePageMeta({
+    title: 'GST Billing Software Features: Invoices, GST Filing, Reminders | Bookwise',
+    description: 'GST tax invoices with CGST, SGST and IGST, PDF download, UPI payment QR, payment reminders, GST filing helper, team access and more. See every Bookwise feature.',
+    path: '/gst_billing',
+  })
 
   return (
     <>

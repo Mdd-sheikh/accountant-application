@@ -7,6 +7,7 @@ import Faq from '../../landing-page/faq/Faq'
 import PageHero from '../../landing-page/shared/PageHero'
 import Reveal from '../../landing-page/shared/Reveal'
 import { Context } from '../../context/Context'
+import usePageMeta from '../../landing-page/shared/usePageMeta'
 
 const steps = [
   { n: '01', icon: 'fa-user-plus', title: 'Create your account', desc: 'Sign up in 30 seconds. Your workspace is ready immediately — no setup call, no credit card.' },
@@ -17,6 +18,11 @@ const steps = [
 
 const Accounting = () => {
   const { setShowLoginPopUp } = useContext(Context)
+  usePageMeta({
+    title: 'How to Create a GST Invoice Online in 4 Easy Steps | Bookwise',
+    description: 'Set up your business, add customers and items, and create a professional GST invoice with PDF download in minutes. See how Bookwise works, step by step.',
+    path: '/accounting',
+  })
 
   return (
     <>

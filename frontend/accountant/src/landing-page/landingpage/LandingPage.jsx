@@ -14,9 +14,15 @@ import './LandingExtra.css'
 import Landing_navbar from '../navbar/Landing_navbar'
 import { Context } from '../../context/Context'
 import Footer from '../footer/Footer'
+import usePageMeta from '../shared/usePageMeta'
 
 const LandingPage = () => {
     const { setShowLoginPopUp } = useContext(Context)
+    usePageMeta({
+        title: 'GST Billing Software & Invoice Generator for India | Bookwise',
+        description: 'Create GST invoices in under a minute from a WhatsApp message, a bill photo or your voice. Free to start, plans from ₹30 a month. Built for Indian small businesses.',
+        path: '/',
+    })
 
     return (
         <>

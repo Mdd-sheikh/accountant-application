@@ -22,6 +22,19 @@ const usePageMeta = ({ title, description, path = "/" }) => {
     }
     link.href = SITE.url + path;
 
+    // keep the social preview (WhatsApp, LinkedIn, X) in step with the page
+    const setMeta = (attr, key, value) => {
+      if (!value) return;
+      let el = document.querySelector(`meta[${attr}="${key}"]`);
+      if (!el) { el = document.createElement("meta"); el.setAttribute(attr, key); document.head.appendChild(el); }
+      el.setAttribute("content", value);
+    };
+    setMeta("property", "og:title", title);
+    setMeta("property", "og:description", description);
+    setMeta("property", "og:url", SITE.url + path);
+    setMeta("name", "twitter:title", title);
+    setMeta("name", "twitter:description", description);
+
     window.scrollTo(0, 0);
   }, [title, description, path]);
 };

@@ -7,6 +7,7 @@ import Footer from '../../landing-page/footer/Footer'
 import PageHero from '../../landing-page/shared/PageHero'
 import Reveal from '../../landing-page/shared/Reveal'
 import { Context } from '../../context/Context'
+import usePageMeta from '../../landing-page/shared/usePageMeta'
 import { SITE } from '../../config/siteConfig'
 
 // Nodes that orbit the Bookwise logo in the hero visual.
@@ -34,6 +35,11 @@ const tabs = ['All', 'Live', 'Coming soon'];
 
 const Resources = () => {
   const { setShowLoginPopUp } = useContext(Context)
+  usePageMeta({
+    title: 'Bookwise Integrations and Resources for GST Billing',
+    description: 'See how Bookwise works with WhatsApp, UPI, email and the tools you already use, plus resources to help you run GST billing for your business.',
+    path: '/resources',
+  })
   const [tab, setTab] = useState('All')
 
   const shown = integrations.filter((i) =>

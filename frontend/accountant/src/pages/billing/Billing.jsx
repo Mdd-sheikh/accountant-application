@@ -7,6 +7,7 @@ import Footer from '../../landing-page/footer/Footer'
 import PageHero from '../../landing-page/shared/PageHero'
 import Reveal from '../../landing-page/shared/Reveal'
 import { Context } from '../../context/Context'
+import usePageMeta from '../../landing-page/shared/usePageMeta'
 import { FALLBACK_PLANS, planFeatures } from '../../utils/planBus'
 
 const PLAN_CARDS = [
@@ -23,6 +24,11 @@ const buildPlans = (source) => PLAN_CARDS.map((c) => {
 const Billing = () => {
   const { setShowLoginPopUp, plans: livePlans } = useContext(Context)
   const plans = buildPlans(livePlans?.length ? livePlans : FALLBACK_PLANS)
+  usePageMeta({
+    title: `Bookwise Pricing: GST Billing Software From ₹${plans[1].price}/Month`,
+    description: `Free plan to start, Standard at ₹${plans[1].price} a month and Premium at ₹${plans[2].price} a month. GST invoices, WhatsApp sharing, UPI QR and more. No hidden fees.`,
+    path: '/billing',
+  })
 
   return (
     <>
