@@ -36,6 +36,33 @@ export const otpProvider = () => {
   return devMode() ? "dev" : null;
 };
 
+// ── MSG91 OTP widget ──
+// The browser loads MSG91's widget, which sends and checks the code itself and hands back an access token.
+// The widget id and token-auth are public (they go to the browser). MSG91_AUTH_KEY stays on the server and is
+// used to confirm that token really came from MSG91.
+export const widgetConfig = () => {
+  const widgetId = clean(process.env.MSG91_WIDGET_ID);
+  const tokenAuth = clean(process.env.MSG91_WIDGET_TOKEN);
+  return widgetId && tokenAuth && clean(process.env.MSG91_AUTH_KEY) ? { widgetId, tokenAuth } : null;
+};
+
+/** Confirms a widget access token with MSG91. Returns { ok, reason } and never throws. */
+export const verifyWidgetToken = async (token) => {
+  try {
+    const { data } = await axios.post(
+      "https://control.msg91.com/api/v5/widget/verifyAccessToken",
+      { authkey: clean(process.env.MSG91_AUTH_KEY), "access-token": String(token || "") },
+      { headers: { "content-type": "application/json" }, timeout: 12000 }
+    );
+    if (data?.type === "success") return { ok: true };
+    return { ok: false, reason: data?.message || "MSG91 did not accept the token" };
+  } catch (err) {
+    const reason = err.response?.data?.message || err.message;
+    console.error("MSG91 WIDGET VERIFY ERROR 👉", err.response?.status || "", reason);
+    return { ok: false, reason };
+  }
+};
+
 export const generateCode = () => String(crypto.randomInt(0, 10 ** OTP_LENGTH)).padStart(OTP_LENGTH, "0");
 
 const secret = () => clean(process.env.JWT_SECRET) || "bookwise-otp";

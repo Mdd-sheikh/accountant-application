@@ -6,7 +6,7 @@ import { UserRegister } from "../models/User.js";
 import { Otp } from "../models/Otp.js";
 import { toWhatsAppNumber, maskPhone } from "../utils/whatsapp.js";
 import {
-  otpProvider, generateCode, hashCode, codeMatches, deliverCode,
+  otpProvider, widgetConfig, verifyWidgetToken, generateCode, hashCode, codeMatches, deliverCode,
   OTP_LENGTH, OTP_TTL_MS, RESEND_MS, MAX_SENDS_PER_HOUR, MAX_TRIES,
 } from "../utils/otp.js";
 
@@ -21,6 +21,42 @@ const publicUser = (u) => ({
   role: u.ownerId ? u.role : "owner",
 });
 
+// Is this number allowed to start a login / registration? Returns { name } or { error: { status, message, extra } }.
+const precheck = async (phone, purpose, rawName) => {
+  const err = (status, message, extra = {}) => ({ error: { status, message, extra } });
+  const user = await UserRegister.findOne({ phone });
+  if (purpose === "login") {
+    if (!user) return err(404, "This mobile number isn't registered yet. Create an account first.", { code: "NOT_REGISTERED" });
+    if (user.active === false) return err(403, "Your access has been switched off by the account owner");
+    return { name: "" };
+  }
+  if (user) return err(409, "This mobile number is already registered. Please sign in.", { code: "ALREADY_REGISTERED" });
+  const name = String(rawName || "").trim();
+  if (name.length < 2) return err(400, "Enter your name");
+  if (name.length > 80) return err(400, "That name is too long");
+  return { name };
+};
+
+// Once the number is proven, sign the person in (login) or create the account (register).
+const completeAuth = async (res, phone, purpose, rawName) => {
+  if (purpose === "login") {
+    const user = await UserRegister.findOne({ phone });
+    if (!user) return fail(res, 404, "This mobile number isn't registered yet. Create an account first.", { code: "NOT_REGISTERED" });
+    if (user.active === false) return fail(res, 403, "Your access has been switched off by the account owner");
+
+    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: "7h" });
+    return res.status(200).json({ success: true, message: "Login successful", token, user: publicUser(user) });
+  }
+
+  if (await UserRegister.findOne({ phone })) return fail(res, 409, "This mobile number is already registered. Please sign in.", { code: "ALREADY_REGISTERED" });
+  const name = String(rawName || "").trim();
+  if (name.length < 2) return fail(res, 400, "Enter your name");
+
+  const user = await UserRegister.create({ name, phone });
+  const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: "1d" });
+  res.status(201).json({ success: true, message: "User registered successfully", token, user: publicUser(user) });
+};
+
 // POST /user/otp/send   { phone, purpose: "login" | "register", name? }
 export const SendOtp = async (req, res) => {
   try {
@@ -32,17 +68,9 @@ export const SendOtp = async (req, res) => {
       return fail(res, 501, "Mobile OTP isn't set up on this server yet. Please use your email instead.", { code: "OTP_NOT_CONFIGURED" });
     }
 
-    const user = await UserRegister.findOne({ phone });
-    let name = "";
-    if (purpose === "login") {
-      if (!user) return fail(res, 404, "This mobile number isn't registered yet. Create an account first.", { code: "NOT_REGISTERED" });
-      if (user.active === false) return fail(res, 403, "Your access has been switched off by the account owner");
-    } else {
-      if (user) return fail(res, 409, "This mobile number is already registered. Please sign in.", { code: "ALREADY_REGISTERED" });
-      name = String(req.body.name || "").trim();
-      if (name.length < 2) return fail(res, 400, "Enter your name");
-      if (name.length > 80) return fail(res, 400, "That name is too long");
-    }
+    const checked = await precheck(phone, purpose, req.body.name);
+    if (checked.error) return fail(res, checked.error.status, checked.error.message, checked.error.extra);
+    const name = checked.name;
 
     const now = Date.now();
     const rec = await Otp.findOne({ phone, purpose });
@@ -124,25 +152,57 @@ export const VerifyOtp = async (req, res) => {
     rec.codeExpiresAt = new Date(0);
     await rec.save();
 
-    if (purpose === "login") {
-      const user = await UserRegister.findOne({ phone });
-      if (!user) return fail(res, 404, "This mobile number isn't registered yet. Create an account first.", { code: "NOT_REGISTERED" });
-      if (user.active === false) return fail(res, 403, "Your access has been switched off by the account owner");
-
-      const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: "7h" });
-      return res.status(200).json({ success: true, message: "Login successful", token, user: publicUser(user) });
-    }
-
-    if (await UserRegister.findOne({ phone })) return fail(res, 409, "This mobile number is already registered. Please sign in.", { code: "ALREADY_REGISTERED" });
-    const name = String(rec.name || req.body.name || "").trim();
-    if (name.length < 2) return fail(res, 400, "Enter your name");
-
-    const user = await UserRegister.create({ name, phone });
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: "1d" });
-    res.status(201).json({ success: true, message: "User registered successfully", token, user: publicUser(user) });
+    await completeAuth(res, phone, purpose, rec.name || req.body.name);
   } catch (error) {
     if (error?.code === 11000) return fail(res, 409, "This mobile number is already registered. Please sign in.", { code: "ALREADY_REGISTERED" });
     console.error("VERIFY OTP ERROR 👉", error.message);
+    fail(res, 500, "Something went wrong. Please try again.");
+  }
+};
+
+// ── MSG91 widget flow ──
+
+// GET /user/otp/config → the public widget settings, or { enabled: false }
+export const OtpConfig = (req, res) => {
+  const widget = widgetConfig();
+  res.status(200).json(widget ? { enabled: true, ...widget } : { enabled: false });
+};
+
+// POST /user/otp/precheck   { phone, purpose, name? }   (call before the widget sends its code)
+export const PrecheckOtp = async (req, res) => {
+  try {
+    const purpose = req.body.purpose === "register" ? "register" : "login";
+    const phone = toWhatsAppNumber(req.body.phone);
+    if (!phone) return fail(res, 400, "Enter a valid 10-digit mobile number");
+    const checked = await precheck(phone, purpose, req.body.name);
+    if (checked.error) return fail(res, checked.error.status, checked.error.message, checked.error.extra);
+    res.status(200).json({ success: true, phone: maskPhone(phone) });
+  } catch (error) {
+    console.error("PRECHECK OTP ERROR 👉", error.message);
+    fail(res, 500, "Something went wrong. Please try again.");
+  }
+};
+
+// POST /user/otp/widget-verify   { phone, token, purpose, name? }   (token = what the widget returned after the code was right)
+export const VerifyWidgetOtp = async (req, res) => {
+  try {
+    const purpose = req.body.purpose === "register" ? "register" : "login";
+    const phone = toWhatsAppNumber(req.body.phone);
+    const token = String(req.body.token || "").trim();
+    if (!phone) return fail(res, 400, "Enter a valid 10-digit mobile number");
+    if (!token) return fail(res, 400, "Verification token is missing");
+    if (!widgetConfig()) return fail(res, 501, "Mobile OTP isn't set up on this server yet.", { code: "OTP_NOT_CONFIGURED" });
+
+    const checked = await precheck(phone, purpose, req.body.name);
+    if (checked.error) return fail(res, checked.error.status, checked.error.message, checked.error.extra);
+
+    const v = await verifyWidgetToken(token);
+    if (!v.ok) return fail(res, 401, "We couldn't confirm that code. Please try again.", { code: "OTP_WRONG" });
+
+    await completeAuth(res, phone, purpose, checked.name);
+  } catch (error) {
+    if (error?.code === 11000) return fail(res, 409, "This mobile number is already registered. Please sign in.", { code: "ALREADY_REGISTERED" });
+    console.error("VERIFY WIDGET OTP ERROR 👉", error.message);
     fail(res, 500, "Something went wrong. Please try again.");
   }
 };

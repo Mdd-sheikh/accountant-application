@@ -154,6 +154,55 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
         }
     };
 
+    // ── MSG91 OTP widget ──
+    // When the server has a widget configured, MSG91 sends and checks the code in the browser and we only pass the
+    // token it returns to our server. Otherwise we fall back to the server-sent code below.
+    const [widget, setWidget] = useState(null);                  // { widgetId, tokenAuth } | null
+    const [widgetReady, setWidgetReady] = useState(false);
+
+    useEffect(() => {
+        let alive = true;
+        axios.get(`${API_URL}/user/otp/config`)
+            .then(({ data }) => { if (alive && data?.enabled) setWidget({ widgetId: data.widgetId, tokenAuth: data.tokenAuth }); })
+            .catch(() => { /* old server: use the built-in OTP */ });
+        return () => { alive = false; };
+    }, [API_URL]);
+
+    useEffect(() => {
+        if (!widget) return undefined;
+        if (typeof window.sendOtp === 'function' && typeof window.verifyOtp === 'function') { setWidgetReady(true); return undefined; }
+        let cancelled = false;
+        const configuration = {
+            widgetId: widget.widgetId,
+            tokenAuth: widget.tokenAuth,
+            exposeMethods: true,
+            success: () => {},
+            failure: () => {},
+        };
+        const urls = ['https://verify.msg91.com/otp-provider.js', 'https://verify.phone91.com/otp-provider.js'];
+        let i = 0;
+        const attempt = () => {
+            const el = document.createElement('script');
+            el.src = urls[i];
+            el.async = true;
+            el.onload = () => {
+                if (typeof window.initSendOTP === 'function') window.initSendOTP(configuration);
+                if (!cancelled) setWidgetReady(true);
+            };
+            el.onerror = () => { i += 1; if (i < urls.length) attempt(); };
+            document.head.appendChild(el);
+        };
+        attempt();
+        return () => { cancelled = true; };
+    }, [widget]);
+
+    // the widget is callback based; wrap it so we can await it
+    const widgetCall = (fn, ...args) => new Promise((resolve, reject) => {
+        try { window[fn](...args, resolve, reject); } catch (err) { reject(err); }
+    });
+    const widgetMessage = (err, fallback) => (typeof err === 'string' ? err : err?.message || err?.error || fallback);
+    const useWidget = !!widget && widgetReady && typeof window.sendOtp === 'function';
+
     // ── mobile number + OTP ──
     const sendOtp = async (e) => {
         if (e) e.preventDefault();
@@ -163,6 +212,16 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
         setLoading(true);
         setNote({ type: '', text: '' });
         try {
+            if (useWidget) {
+                // our server first checks the number may log in / register, then MSG91 sends the code
+                await axios.post(`${API_URL}/user/otp/precheck`, { phone, purpose: isLogin ? 'login' : 'register', name: formData.name.trim() });
+                await widgetCall('sendOtp', `91${phone}`);
+                setOtpSent(true);
+                setOtp('');
+                setCooldown(30);
+                setNote({ type: 'success', text: `We sent a 6-digit code to +91 ${phone.slice(0, 2)}******${phone.slice(-2)}` });
+                return;
+            }
             const { data } = await axios.post(`${API_URL}/user/otp/send`, {
                 phone, purpose: isLogin ? 'login' : 'register', name: formData.name.trim(),
             });
@@ -173,7 +232,13 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
             setNote({ type: 'success', text: data.message });
         } catch (error) {
             if (error.response?.data?.retryIn) setCooldown(error.response.data.retryIn);
-            fail(error, 'We could not send the code. Please try again.');
+            if (!error.response && useWidget) {
+                const msg = widgetMessage(error, 'We could not send the code. Please try again.');
+                toast.error(msg);
+                setNote({ type: 'error', text: msg });
+            } else {
+                fail(error, 'We could not send the code. Please try again.');
+            }
         } finally {
             setLoading(false);
         }
@@ -185,12 +250,27 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
 
         setLoading(true);
         try {
+            if (useWidget) {
+                const res = await widgetCall('verifyOtp', otp);
+                const token = res?.message || res?.token || res?.accessToken;      // MSG91 returns the verified token here
+                const { data } = await axios.post(`${API_URL}/user/otp/widget-verify`, {
+                    phone, token, purpose: isLogin ? 'login' : 'register', name: formData.name.trim(),
+                });
+                finishLogin(data, isLogin ? 'Logged in successfully!' : 'Registered successfully!');
+                return;
+            }
             const { data } = await axios.post(`${API_URL}/user/otp/verify`, {
                 phone, otp, purpose: isLogin ? 'login' : 'register', name: formData.name.trim(),
             });
             finishLogin(data, isLogin ? 'Logged in successfully!' : 'Registered successfully!');
         } catch (error) {
-            fail(error, 'We could not check that code. Please try again.');
+            if (!error.response && useWidget) {
+                const msg = widgetMessage(error, 'That code is not right. Please try again.');
+                toast.error(msg);
+                setNote({ type: 'error', text: msg });
+            } else {
+                fail(error, 'We could not check that code. Please try again.');
+            }
             const code = error.response?.data?.code;
             if (code === 'OTP_EXPIRED' || code === 'OTP_LOCKED') setOtp('');
         } finally {
