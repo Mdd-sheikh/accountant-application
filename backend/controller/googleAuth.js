@@ -23,7 +23,7 @@ export const GoogleConfig = (_req, res) => res.status(200).json({ success: true,
 export const GoogleLogin = async (req, res) => {
   try {
     if (!googleConfigured()) {
-      return fail(res, 501, "Google sign-in isn't set up on this server yet. Please use email or your mobile number.", { code: "GOOGLE_NOT_CONFIGURED" });
+      return fail(res, 501, "Google sign-in isn't set up on this server yet. Please use your email instead.", { code: "GOOGLE_NOT_CONFIGURED" });
     }
 
     const credential = String(req.body.credential || "");

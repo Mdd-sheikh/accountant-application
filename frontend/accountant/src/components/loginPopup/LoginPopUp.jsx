@@ -45,13 +45,6 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
     const [showPass, setShowPass] = useState(false);
     const [note, setNote] = useState({ type: '', text: '' });     // type: "error" | "success"
 
-    // how the person signs in: email + password, or mobile number + one-time code
-    const [method, setMethod] = useState('email');                // "email" | "mobile"
-    const [phone, setPhone] = useState('');                       // 10 digits, no +91
-    const [otpSent, setOtpSent] = useState(false);
-    const [otp, setOtp] = useState('');
-    const [cooldown, setCooldown] = useState(0);                  // seconds until "Resend" works
-    const [devOtp, setDevOtp] = useState('');                     // only filled by a server in local test mode
 
     const [formData, setFormData] = useState({
         name: '',
@@ -79,31 +72,14 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
         };
     }, [loading, setShowLoginPopUp]);
 
-    // "Resend code in 24s"
-    useEffect(() => {
-        if (cooldown <= 0) return undefined;
-        const id = setTimeout(() => setCooldown((c) => c - 1), 1000);
-        return () => clearTimeout(id);
-    }, [cooldown]);
-
-    const resetMobile = () => { setOtpSent(false); setOtp(''); setCooldown(0); setDevOtp(''); };
-
     const switchMode = (login) => {
         setIsLogin(login);
         setForgot(false);
         setNote({ type: '', text: '' });
         setShowPass(false);
-        resetMobile();
     };
 
-    const switchMethod = (m) => {
-        setMethod(m);
-        setForgot(false);
-        setNote({ type: '', text: '' });
-        resetMobile();
-    };
-
-    // the same after-login steps for email and for OTP
+    // the same after-login steps for email and Google
     const finishLogin = (data, fallbackMessage) => {
         toast.success(data?.message || 'Success');
         setNote({ type: 'success', text: data?.message || fallbackMessage });
@@ -154,130 +130,6 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
         }
     };
 
-    // ── MSG91 OTP widget ──
-    // When the server has a widget configured, MSG91 sends and checks the code in the browser and we only pass the
-    // token it returns to our server. Otherwise we fall back to the server-sent code below.
-    const [widget, setWidget] = useState(null);                  // { widgetId, tokenAuth } | null
-    const [widgetReady, setWidgetReady] = useState(false);
-
-    useEffect(() => {
-        let alive = true;
-        axios.get(`${API_URL}/user/otp/config`)
-            .then(({ data }) => { if (alive && data?.enabled) setWidget({ widgetId: data.widgetId, tokenAuth: data.tokenAuth }); })
-            .catch(() => { /* old server: use the built-in OTP */ });
-        return () => { alive = false; };
-    }, [API_URL]);
-
-    useEffect(() => {
-        if (!widget) return undefined;
-        if (typeof window.sendOtp === 'function' && typeof window.verifyOtp === 'function') { setWidgetReady(true); return undefined; }
-        let cancelled = false;
-        const configuration = {
-            widgetId: widget.widgetId,
-            tokenAuth: widget.tokenAuth,
-            exposeMethods: true,
-            success: () => {},
-            failure: () => {},
-        };
-        const urls = ['https://verify.msg91.com/otp-provider.js', 'https://verify.phone91.com/otp-provider.js'];
-        let i = 0;
-        const attempt = () => {
-            const el = document.createElement('script');
-            el.src = urls[i];
-            el.async = true;
-            el.onload = () => {
-                if (typeof window.initSendOTP === 'function') window.initSendOTP(configuration);
-                if (!cancelled) setWidgetReady(true);
-            };
-            el.onerror = () => { i += 1; if (i < urls.length) attempt(); };
-            document.head.appendChild(el);
-        };
-        attempt();
-        return () => { cancelled = true; };
-    }, [widget]);
-
-    // the widget is callback based; wrap it so we can await it
-    const widgetCall = (fn, ...args) => new Promise((resolve, reject) => {
-        try { window[fn](...args, resolve, reject); } catch (err) { reject(err); }
-    });
-    const widgetMessage = (err, fallback) => (typeof err === 'string' ? err : err?.message || err?.error || fallback);
-    const useWidget = !!widget && widgetReady && typeof window.sendOtp === 'function';
-
-    // ── mobile number + OTP ──
-    const sendOtp = async (e) => {
-        if (e) e.preventDefault();
-        if (phone.length !== 10) return setNote({ type: 'error', text: 'Enter your 10-digit mobile number.' });
-        if (!isLogin && formData.name.trim().length < 2) return setNote({ type: 'error', text: 'Enter your name.' });
-
-        setLoading(true);
-        setNote({ type: '', text: '' });
-        try {
-            if (useWidget) {
-                // our server first checks the number may log in / register, then MSG91 sends the code
-                await axios.post(`${API_URL}/user/otp/precheck`, { phone, purpose: isLogin ? 'login' : 'register', name: formData.name.trim() });
-                await widgetCall('sendOtp', `91${phone}`);
-                setOtpSent(true);
-                setOtp('');
-                setCooldown(30);
-                setNote({ type: 'success', text: `We sent a 6-digit code to +91 ${phone.slice(0, 2)}******${phone.slice(-2)}` });
-                return;
-            }
-            const { data } = await axios.post(`${API_URL}/user/otp/send`, {
-                phone, purpose: isLogin ? 'login' : 'register', name: formData.name.trim(),
-            });
-            setOtpSent(true);
-            setOtp('');
-            setCooldown(data.resendIn || 30);
-            setDevOtp(data.devOtp || '');
-            setNote({ type: 'success', text: data.message });
-        } catch (error) {
-            if (error.response?.data?.retryIn) setCooldown(error.response.data.retryIn);
-            if (!error.response && useWidget) {
-                const msg = widgetMessage(error, 'We could not send the code. Please try again.');
-                toast.error(msg);
-                setNote({ type: 'error', text: msg });
-            } else {
-                fail(error, 'We could not send the code. Please try again.');
-            }
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const verifyOtp = async (e) => {
-        e.preventDefault();
-        if (otp.length !== 6) return setNote({ type: 'error', text: 'Enter the 6-digit code.' });
-
-        setLoading(true);
-        try {
-            if (useWidget) {
-                const res = await widgetCall('verifyOtp', otp);
-                const token = res?.message || res?.token || res?.accessToken;      // MSG91 returns the verified token here
-                const { data } = await axios.post(`${API_URL}/user/otp/widget-verify`, {
-                    phone, token, purpose: isLogin ? 'login' : 'register', name: formData.name.trim(),
-                });
-                finishLogin(data, isLogin ? 'Logged in successfully!' : 'Registered successfully!');
-                return;
-            }
-            const { data } = await axios.post(`${API_URL}/user/otp/verify`, {
-                phone, otp, purpose: isLogin ? 'login' : 'register', name: formData.name.trim(),
-            });
-            finishLogin(data, isLogin ? 'Logged in successfully!' : 'Registered successfully!');
-        } catch (error) {
-            if (!error.response && useWidget) {
-                const msg = widgetMessage(error, 'That code is not right. Please try again.');
-                toast.error(msg);
-                setNote({ type: 'error', text: msg });
-            } else {
-                fail(error, 'We could not check that code. Please try again.');
-            }
-            const code = error.response?.data?.code;
-            if (code === 'OTP_EXPIRED' || code === 'OTP_LOCKED') setOtp('');
-        } finally {
-            setLoading(false);
-        }
-    };
-
     // ── Continue with Google ──
     // The client id is public. It comes from VITE_GOOGLE_CLIENT_ID, or from the server if the server has it.
     const [googleClient, setGoogleClient] = useState(import.meta.env.VITE_GOOGLE_CLIENT_ID || '');
@@ -303,7 +155,7 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
         } catch (error) {
             // 404 = the server this app is connected to doesn't have Google sign-in yet
             fail(error.response?.status === 404
-                ? { response: { data: { message: 'Google sign-in is not live on this server yet. Please update the backend, or use email / mobile for now.' } } }
+                ? { response: { data: { message: 'Google sign-in is not live on this server yet. Please update the backend, or use email for now.' } } }
                 : error,
             'We could not sign you in with Google. Please try again.');
         } finally {
@@ -344,17 +196,13 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
         return () => { cancelled = true; };
     }, [googleClient, forgot]);
 
-    const mobile = method === 'mobile' && !forgot;
     const title = forgot ? 'Reset your password' : isLogin ? 'Welcome back' : 'Create your account';
     const sub = forgot
         ? "Enter your email and we'll send you a link to set a new password."
-        : mobile && otpSent ? 'Enter the code we sent to your phone.'
-        : mobile ? (isLogin ? 'We will text you a one-time code. No password needed.' : 'Sign up with just your mobile number. No password needed.')
         : isLogin ? 'Sign in to pick up where you left off.' : 'Free to start. Your first invoice takes about a minute.';
     const submitLabel = forgot ? 'Send reset link' : isLogin ? 'Sign in' : 'Create my account';
     const hello = forgot
         ? "No worries, it happens. We'll email you a link."
-        : mobile && otpSent ? 'Check your messages for the 6-digit code.'
         : isLogin ? 'Welcome back! Your invoices are waiting.' : "Hi! Let's make your first invoice, even by voice.";
 
     return (
@@ -369,7 +217,7 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
                     </div>
 
                     <div className="bw-stage" aria-hidden="true">
-                        <div className="bw-bubble" key={`${isLogin}-${forgot}-${mobile}-${otpSent}`}>{hello}</div>
+                        <div className="bw-bubble" key={`${isLogin}-${forgot}`}>{hello}</div>
                         <Mascot talking={false} />
                         <span className="bw-chip bw-chip-1"><i className="fa-solid fa-circle-check" /> Invoice paid · ₹7,080</span>
                         <span className="bw-chip bw-chip-2"><i className="fa-solid fa-microphone" /> Invoice by voice</span>
@@ -410,16 +258,6 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
                         </>
                     )}
 
-                    {!forgot && (
-                        <div className="bw-method" role="tablist" aria-label="How do you want to continue?">
-                            <button type="button" role="tab" aria-selected={method === 'email'} className={method === 'email' ? 'on' : ''} onClick={() => switchMethod('email')} disabled={loading}>
-                                <i className="fa-regular fa-envelope" /> Email
-                            </button>
-                            <button type="button" role="tab" aria-selected={method === 'mobile'} className={method === 'mobile' ? 'on' : ''} onClick={() => switchMethod('mobile')} disabled={loading}>
-                                <i className="fa-solid fa-mobile-screen" /> Mobile number
-                            </button>
-                        </div>
-                    )}
 
                     {note.text && (
                         <p className={`bw-note bw-note--${note.type}`} role={note.type === 'error' ? 'alert' : 'status'}>
@@ -427,61 +265,7 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
                         </p>
                     )}
 
-                    {/* ───────── mobile number + OTP (no password) ───────── */}
-                    {mobile ? (
-                        <form onSubmit={otpSent ? verifyOtp : sendOtp} className="bw-form">
-
-                            {!isLogin && (
-                                <div className="bw-field">
-                                    <label className="bw-label" htmlFor="bw-name">Full name</label>
-                                    <div className="bw-input-wrap">
-                                        <i className="fa-regular fa-user bw-icon" />
-                                        <input id="bw-name" type="text" name="name" value={formData.name} placeholder="Your name"
-                                            autoComplete="name" onChange={handleChange} className="bw-input" disabled={otpSent || loading} required />
-                                    </div>
-                                </div>
-                            )}
-
-                            <div className="bw-field">
-                                <div className="bw-label-row">
-                                    <label className="bw-label" htmlFor="bw-phone">Mobile number</label>
-                                    {otpSent && !loading && (
-                                        <button type="button" className="bw-forgot" onClick={() => { resetMobile(); setNote({ type: '', text: '' }); }}>Change number</button>
-                                    )}
-                                </div>
-                                <div className="bw-input-wrap">
-                                    <span className="bw-prefix">+91</span>
-                                    <input id="bw-phone" type="tel" inputMode="numeric" name="phone" value={phone} placeholder="98765 43210"
-                                        autoComplete="tel-national" maxLength={10} className="bw-input bw-input--phone"
-                                        onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                                        disabled={otpSent || loading} required autoFocus />
-                                </div>
-                            </div>
-
-                            {otpSent && (
-                                <div className="bw-field">
-                                    <label className="bw-label" htmlFor="bw-otp">6-digit code</label>
-                                    <input id="bw-otp" type="text" inputMode="numeric" name="otp" value={otp} placeholder="••••••"
-                                        autoComplete="one-time-code" maxLength={6} className="bw-input bw-otp"
-                                        onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} required autoFocus />
-                                    {devOtp && <p className="bw-devotp"><i className="fa-solid fa-flask" /> Test mode: your code is <strong>{devOtp}</strong></p>}
-                                    <div className="bw-resend">
-                                        {cooldown > 0
-                                            ? <span>Resend code in {cooldown}s</span>
-                                            : <button type="button" className="bw-forgot" onClick={() => sendOtp()} disabled={loading}>Resend code</button>}
-                                    </div>
-                                </div>
-                            )}
-
-                            <button type="submit" disabled={loading || (otpSent ? otp.length !== 6 : phone.length !== 10)} className={`bw-submit${loading ? ' bw-submit--loading' : ''}`}>
-                                {loading
-                                    ? <span className="bw-spinner" aria-label="Please wait" />
-                                    : otpSent ? <>{isLogin ? 'Verify and sign in' : 'Verify and create account'} <i className="fa-solid fa-arrow-right" /></>
-                                    : <>Send OTP <i className="fa-solid fa-arrow-right" /></>}
-                            </button>
-                        </form>
-                    ) : (
-                    /* ───────── email + password ───────── */
+                    {/* ───────── email + password ───────── */}
                     <form onSubmit={forgot ? handleForgot : handleSubmit} className="bw-form">
 
                         {!forgot && !isLogin && (
@@ -538,7 +322,6 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
                             </button>
                         )}
                     </form>
-                    )}
 
                     {!forgot && !isLogin && (
                         <ul className="bw-perks">
