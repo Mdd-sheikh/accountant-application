@@ -10,24 +10,24 @@ import { assests } from '../../assets/assests';
 const Mascot = ({ talking }) => (
     <svg className="bw-mascot" viewBox="0 20 240 270" aria-hidden="true">
         <g className="bw-m-arm" style={{ transformOrigin: '166px 178px' }}>
-            <path d="M166 178 Q 204 196 206 238" stroke="rgba(255,255,255,0.9)" strokeWidth="26" strokeLinecap="round" fill="none" />
-            <circle cx="206" cy="246" r="15" fill="rgba(255,255,255,0.42)" />
+            <path d="M166 178 Q 204 196 206 238" stroke="#485EB0" strokeWidth="26" strokeLinecap="round" fill="none" />
+            <circle cx="206" cy="246" r="15" fill="rgba(72,94,176,0.22)" />
         </g>
-        <rect x="68" y="146" width="104" height="150" rx="38" fill="rgba(255,255,255,0.9)" />
-        <path d="M104 146 L120 172 L136 146 Z" fill="rgba(72,94,176,0.35)" />
-        <rect x="106" y="120" width="28" height="34" rx="12" fill="rgba(255,255,255,0.42)" />
-        <path d="M80 182 Q 58 214 64 262" stroke="rgba(255,255,255,0.9)" strokeWidth="26" strokeLinecap="round" fill="none" />
-        <circle cx="64" cy="268" r="14" fill="rgba(255,255,255,0.42)" />
+        <rect x="68" y="146" width="104" height="150" rx="38" fill="#485EB0" />
+        <path d="M104 146 L120 172 L136 146 Z" fill="#ffffff" />
+        <rect x="106" y="120" width="28" height="34" rx="12" fill="rgba(72,94,176,0.22)" />
+        <path d="M80 182 Q 58 214 64 262" stroke="#485EB0" strokeWidth="26" strokeLinecap="round" fill="none" />
+        <circle cx="64" cy="268" r="14" fill="rgba(72,94,176,0.22)" />
         <g className="bw-m-head">
-            <circle cx="120" cy="86" r="52" fill="rgba(255,255,255,0.42)" />
-            <ellipse cx="70" cy="92" rx="8" ry="12" fill="rgba(255,255,255,0.42)" />
-            <ellipse cx="170" cy="92" rx="8" ry="12" fill="rgba(255,255,255,0.42)" />
-            <path d="M66 82 Q 66 30 120 30 Q 176 30 174 82 Q 160 56 120 56 Q 80 56 66 82 Z" fill="rgba(255,255,255,0.9)" />
+            <circle cx="120" cy="86" r="52" fill="rgba(72,94,176,0.22)" />
+            <ellipse cx="70" cy="92" rx="8" ry="12" fill="rgba(72,94,176,0.22)" />
+            <ellipse cx="170" cy="92" rx="8" ry="12" fill="rgba(72,94,176,0.22)" />
+            <path d="M66 82 Q 66 30 120 30 Q 176 30 174 82 Q 160 56 120 56 Q 80 56 66 82 Z" fill="#485EB0" />
             <g className="bw-m-eyes">
                 <circle cx="100" cy="90" r="6" fill="#485EB0" /><circle cx="140" cy="90" r="6" fill="#485EB0" />
                 <circle cx="102" cy="88" r="2" fill="#ffffff" /><circle cx="142" cy="88" r="2" fill="#ffffff" />
             </g>
-            <circle cx="88" cy="108" r="8" fill="rgba(255,255,255,0.42)" opacity=".55" /><circle cx="152" cy="108" r="8" fill="rgba(255,255,255,0.42)" opacity=".55" />
+            <circle cx="88" cy="108" r="8" fill="rgba(72,94,176,0.22)" opacity=".55" /><circle cx="152" cy="108" r="8" fill="rgba(72,94,176,0.22)" opacity=".55" />
             {talking
                 ? <ellipse className="bw-m-mouth" cx="120" cy="112" rx="11" ry="9" fill="#485EB0" />
                 : <path d="M96 104 Q 120 138 144 104 Z" fill="#485EB0" stroke="#485EB0" strokeWidth="3" strokeLinejoin="round" />}
