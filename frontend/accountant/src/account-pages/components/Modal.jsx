@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 /** Accessible modal: closes on Esc / backdrop click and locks page scroll. */
-const Modal = ({ open, onClose, title, children, footer, width = 520 }) => {
+const Modal = ({ open, onClose, title, children, footer, width = 520, zIndex }) => {
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => e.key === "Escape" && onClose?.();
@@ -20,6 +20,7 @@ const Modal = ({ open, onClose, title, children, footer, width = 520 }) => {
       {open && (
         <motion.div
           className="ac-modal-backdrop"
+          style={zIndex ? { zIndex } : undefined}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

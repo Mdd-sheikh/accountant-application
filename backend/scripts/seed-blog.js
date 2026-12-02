@@ -28,7 +28,7 @@ for (const [i, p] of POSTS.entries()) {
     ...p,
     readMinutes: Math.max(1, Math.ceil(words(p.content) / 200)),
     status: draft ? "draft" : "published",
-    publishedAt: new Date(base - i * 60 * 60 * 1000),       // keeps the series in order, newest first
+    publishedAt: new Date(base - (POSTS.length - 1 - i) * 60 * 60 * 1000),   // later articles in the list are the newest
     authorName: "Bookwise Team",
   };
   await Post.findOneAndUpdate({ slug: p.slug }, doc, { upsert: true, new: true, setDefaultsOnInsert: true });

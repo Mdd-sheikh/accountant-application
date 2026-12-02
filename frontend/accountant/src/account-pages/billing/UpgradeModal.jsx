@@ -30,7 +30,7 @@ const UpgradeModal = () => {
   const title = limitHit ? "You've reached your plan limit" : data.code === "PLAN_FEATURE" ? "Upgrade to unlock this" : "Upgrade your plan";
 
   return (
-    <Modal open={upgrade.open} onClose={closeUpgrade} title={title} width={760}>
+    <Modal open={upgrade.open} onClose={closeUpgrade} title={title} width={760} zIndex={2500}>
       <div className="up">
         <div className="up-lead">
           <span className="up-ico"><i className={`fa-solid ${limitHit ? "fa-gauge-high" : "fa-rocket"}`} /></span>

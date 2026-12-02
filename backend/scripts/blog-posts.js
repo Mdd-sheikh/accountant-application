@@ -2,6 +2,8 @@
 // The screenshots live in frontend/accountant/public/blog-images and are served from the website itself.
 // Run `node scripts/seed-blog.js` to add them to the blog (see that file).
 
+import { MORE } from "./blog-posts-more.js";
+
 export const SITE = "https://bookwisely.netlify.app";
 const img = (name, alt) => `![${alt}](${SITE}/blog-images/${name}.jpg)`;
 
@@ -451,3 +453,5 @@ When you are ready, [open Bookwise](/) and send your first invoice.
 `,
   },
 ];
+
+POSTS.push(...MORE);
