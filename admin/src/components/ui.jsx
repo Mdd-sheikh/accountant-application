@@ -49,6 +49,39 @@ export const Modal = ({ open, onClose, title, children, footer, width, drawer = 
   );
 };
 
+/* ---------------- result popup: a ring that turns once, with a tick (or cross) inside ---------------- */
+export const ResultDialog = ({ open, ok, title, message, onClose }) => {
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => (e.key === "Escape" || e.key === "Enter") && onClose?.();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+  if (!open) return null;
+  return createPortal(
+    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
+      <div className={`result-card ${ok ? "ok" : "bad"}`} role="alertdialog" aria-modal="true" aria-label={title}>
+        <div className="result-badge" aria-hidden="true">
+          <svg viewBox="0 0 120 120" className="result-ring">
+            <circle className="ring-track" cx="60" cy="60" r="52" />
+            <circle className="ring-arc" cx="60" cy="60" r="52" />
+          </svg>
+          <svg viewBox="0 0 120 120" className="result-mark">
+            <circle className="mark-disc" cx="60" cy="60" r="38" />
+            {ok
+              ? <path className="mark-line" d="M44 61 L56 73 L78 48" />
+              : <g className="mark-line"><path d="M47 47 L73 73" /><path d="M73 47 L47 73" /></g>}
+          </svg>
+        </div>
+        <h2>{title}</h2>
+        <p>{message}</p>
+        <button className="btn btn-primary" onClick={onClose} autoFocus>{ok ? "Done" : "Close"}</button>
+      </div>
+    </div>,
+    document.body
+  );
+};
+
 /* ---------------- small pieces ---------------- */
 export const PlanBadge = ({ plan }) => <span className={`badge ${plan === "premium" ? "solid" : plan === "standard" ? "" : "soft"}`}>{plan === "premium" ? <i className="fa-solid fa-crown" /> : null}{String(plan || "free").replace(/^./, (c) => c.toUpperCase())}</span>;
 

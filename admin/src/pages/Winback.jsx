@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import api, { errorText } from "../api";
-import { ErrorNote, Modal, Skeleton, Stat, useLoad, useToast } from "../components/ui";
+import { ErrorNote, Modal, ResultDialog, Skeleton, Stat, useLoad, useToast } from "../components/ui";
 import { num } from "../format";
 
 /** "We miss you" emails: a friendly nudge to people who signed up but have not used Bookwise for a while. */
@@ -10,6 +10,7 @@ const Winback = () => {
   const [s, setS] = useState({ enabled: false, inactiveDays: 7, cooldownDays: 14, maxEmails: 3 });
   const [busy, setBusy] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [result, setResult] = useState(null);
   useEffect(() => { if (data?.settings) setS(data.settings); }, [data]);
 
   if (error) return <ErrorNote text={error} onRetry={reload} />;
@@ -22,16 +23,19 @@ const Winback = () => {
   };
   const test = async (variant) => {
     setBusy("test");
-    try { const r = await api.post("/winback/test", { variant }); toast(r.data.message); }
-    catch (err) { toast(errorText(err), "err"); } finally { setBusy(""); }
+    try { const r = await api.post("/winback/test", { variant }); setResult({ ok: true, title: "Email sent", message: r.data.message }); }
+    catch (err) { setResult({ ok: false, title: "Email not sent", message: errorText(err) }); } finally { setBusy(""); }
   };
   const sendNow = async () => {
     setBusy("send");
     try {
-      const r = await api.post("/winback/send", { limit: 50 });
-      toast(`${r.data.sent} email${r.data.sent === 1 ? "" : "s"} sent${r.data.failed ? `, ${r.data.failed} failed` : ""}`);
+      const { sent, failed } = (await api.post("/winback/send", { limit: 50 })).data;
+      const plural = (n) => `${n} email${n === 1 ? "" : "s"}`;
       setConfirm(false); reload();
-    } catch (err) { toast(errorText(err), "err"); } finally { setBusy(""); }
+      if (sent === 0 && failed === 0) setResult({ ok: false, title: "Nothing was sent", message: "Nobody was due an email right now." });
+      else if (sent === 0) setResult({ ok: false, title: "Email not sent", message: `${plural(failed)} failed. Check the SMTP settings on the server.` });
+      else setResult({ ok: true, title: "Emails sent", message: `${plural(sent)} sent successfully${failed ? `, ${failed} failed.` : "."}` });
+    } catch (err) { setConfirm(false); setResult({ ok: false, title: "Email not sent", message: errorText(err) }); } finally { setBusy(""); }
   };
   const field = (key, label, hint, min, max) => (
     <div className="field">
@@ -106,6 +110,7 @@ const Winback = () => {
       >
         <p>This emails up to <b>{Math.min(50, data.eligible)}</b> real users who have not been seen for {data.settings.inactiveDays} days or more. Emails cannot be unsent. Have you sent yourself a sample and checked it?</p>
       </Modal>
+      <ResultDialog open={!!result} ok={result?.ok} title={result?.title} message={result?.message} onClose={() => setResult(null)} />
     </>
   );
 };
