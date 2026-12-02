@@ -2,7 +2,7 @@
 // the contact email must be a real, monitored inbox.
 export const SITE = {
   name: "Bookwise",
-  url: "https://accountune.netlify.app",
+  url: "https://bookwisely.netlify.app",
   contactEmail: "support@bookwise.in",
   lastUpdated: "1 December 2026",
   location: "India",

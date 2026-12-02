@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /503/
 
-Sitemap: https://accountune.netlify.app/sitemap.xml
+Sitemap: https://bookwisely.netlify.app/sitemap.xml
