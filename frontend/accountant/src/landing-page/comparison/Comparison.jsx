@@ -35,13 +35,13 @@ const Comparison = () => (
       <Reveal className="lp-section-head">
         <span className="lp-eyebrow">Compare</span>
         <h2>More than a billing form</h2>
-        <p>Most invoicing apps stop at creating an invoice. Bookwise helps you create it faster, get it right, and get paid.</p>
+        <p>Most invoicing apps stop at creating an invoice. Bookwisely helps you create it faster, get it right, and get paid.</p>
       </Reveal>
 
       <Reveal className="lp-cmp" y={20}>
         <div className="lp-cmp-head">
           <span>Feature</span>
-          <span className="lp-cmp-us">Bookwise</span>
+          <span className="lp-cmp-us">Bookwisely</span>
           <span>Typical billing apps</span>
         </div>
         {rows.map((r) => (

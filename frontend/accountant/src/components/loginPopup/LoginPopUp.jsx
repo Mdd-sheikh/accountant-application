@@ -6,7 +6,7 @@ import { toast } from 'react-toastify';
 import { useNavigate, Link } from 'react-router-dom';
 import { assests } from '../../assets/assests';
 
-/* The Bookwise mascot: waves hello, blinks, and nods (same cartoon as the home page story). */
+/* The Bookwisely mascot: waves hello, blinks, and nods (same cartoon as the home page story). */
 const Mascot = ({ talking }) => (
     <svg className="bw-mascot" viewBox="0 20 240 270" aria-hidden="true">
         <g className="bw-m-arm" style={{ transformOrigin: '166px 178px' }}>
@@ -213,7 +213,7 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
                 <aside className="bw-left">
                     <div className="bw-grid" aria-hidden="true" />
                     <div className="bw-brand">
-                        <img src={assests.logo} alt="Bookwise" className="bw-logo" />
+                        <img src={assests.logo} alt="Bookwisely" className="bw-logo" />
                     </div>
 
                     <div className="bw-stage" aria-hidden="true">

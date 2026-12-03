@@ -26,7 +26,7 @@ const cleanBody = (b) => ({
   tags: (Array.isArray(b.tags) ? b.tags : String(b.tags || "").split(",")).map((t) => String(t).trim().toLowerCase()).filter(Boolean).slice(0, 8),
   seoTitle: String(b.seoTitle || "").trim().slice(0, 70),
   seoDescription: String(b.seoDescription || "").trim().slice(0, 170),
-  authorName: String(b.authorName || "").trim().slice(0, 60) || "Bookwise Team",
+  authorName: String(b.authorName || "").trim().slice(0, 60) || "Bookwisely Team",
 });
 
 // ───────────────────────────── admin ─────────────────────────────

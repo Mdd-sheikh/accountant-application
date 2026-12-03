@@ -200,7 +200,7 @@ const AskBooks = ({ open, onClose }) => {
             placeholder={listening ? "Listening… speak now" : "Ask anything about your business"} />
           <button className="ask-send" type="submit" disabled={busy || listening || q.trim().length < 3} aria-label="Send"><i className="fa-solid fa-arrow-up" /></button>
         </form>
-        <p className="ask-foot">Answers come from your own Bookwise records.</p>
+        <p className="ask-foot">Answers come from your own Bookwisely records.</p>
       </div>
     </Modal>,
     document.body

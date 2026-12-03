@@ -81,7 +81,7 @@ const AccountantView = () => {
   return (
     <div className="av">
       <header className="av-top">
-        <img src={assests.logo} alt="Bookwise" />
+        <img src={assests.logo} alt="Bookwisely" />
         <span><i className="fa-solid fa-lock" /> Read-only view · link valid until {formatDate(data.expiresAt)}</span>
       </header>
 
@@ -161,7 +161,7 @@ const AccountantView = () => {
             </table>
           )}
         </div>
-        <p className="av-fine">Figures come straight from the owner's Bookwise records. Input GST assumes every purchase and expense GST amount is eligible; please confirm eligibility before claiming.</p>
+        <p className="av-fine">Figures come straight from the owner's Bookwisely records. Input GST assumes every purchase and expense GST amount is eligible; please confirm eligibility before claiming.</p>
       </main>
     </div>
   );

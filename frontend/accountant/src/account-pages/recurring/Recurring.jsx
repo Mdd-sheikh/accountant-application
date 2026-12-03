@@ -85,7 +85,7 @@ const Recurring = () => {
         <div className="ac-card ac-empty">
           <i className="fa-solid fa-arrows-rotate" />
           <strong>No recurring invoices yet</strong>
-          <p>Create an invoice and tick "Repeat this invoice". Bookwise will issue the next ones for you on schedule.</p>
+          <p>Create an invoice and tick "Repeat this invoice". Bookwisely will issue the next ones for you on schedule.</p>
           <Link to="/503/invoice/create" className="ac-btn ac-btn-primary" style={{ marginTop: 14 }}>Create an invoice</Link>
         </div>
       ) : (

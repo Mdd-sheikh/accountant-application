@@ -75,7 +75,7 @@ const SubscriptionPanel = () => {
           <h2>{planLoaded ? "We couldn't load your subscription" : "Loading your subscription…"}</h2>
           {planLoaded && (
             <>
-              <p>The billing service didn't answer. This usually means the server is running an older version of Bookwise, or it can't be reached right now. You can still look at the plans below.</p>
+              <p>The billing service didn't answer. This usually means the server is running an older version of Bookwisely, or it can't be reached right now. You can still look at the plans below.</p>
               <button className="ac-btn ac-btn-primary" onClick={retry} disabled={retrying}><i className={`fa-solid fa-rotate ${retrying ? "fa-spin" : ""}`} /> {retrying ? "Checking…" : "Try again"}</button>
               <details>
                 <summary>Technical details</summary>
@@ -122,7 +122,7 @@ const SubscriptionPanel = () => {
                   <b>{formatINR(planInfo.lastPayment.amount)}</b>
                   <small>{formatDate(planInfo.lastPayment.paidAt)}</small>
                   <a className="up-link" target="_blank" rel="noopener noreferrer"
-                    href={`https://wa.me/?text=${encodeURIComponent(`Bookwise ${planInfo.planName} plan: payment of ${formatINR(planInfo.lastPayment.amount)} received on ${formatDate(planInfo.lastPayment.paidAt)}. Valid until ${formatDate(planInfo.periodEnd)}.`)}`}>
+                    href={`https://wa.me/?text=${encodeURIComponent(`Bookwisely ${planInfo.planName} plan: payment of ${formatINR(planInfo.lastPayment.amount)} received on ${formatDate(planInfo.lastPayment.paidAt)}. Valid until ${formatDate(planInfo.periodEnd)}.`)}`}>
                     <i className="fa-brands fa-whatsapp" /> Share receipt
                   </a>
                 </div>

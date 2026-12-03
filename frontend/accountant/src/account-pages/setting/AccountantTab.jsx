@@ -40,7 +40,7 @@ const AccountantTab = ({ API_URL }) => {
     catch { toast.error("Copy failed. Select the link and copy it manually."); }
   };
 
-  const message = fresh ? `Hello, here is a read-only view of our books on Bookwise (valid until ${formatDate(fresh.expiresAt)}):\n${fresh.link}` : "";
+  const message = fresh ? `Hello, here is a read-only view of our books on Bookwisely (valid until ${formatDate(fresh.expiresAt)}):\n${fresh.link}` : "";
 
   return (
     <section className="ac-card st-card">

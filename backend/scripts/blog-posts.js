@@ -1,10 +1,10 @@
-// Four step-by-step articles with screenshots of the real Bookwise app (all screenshots use made-up sample data).
+// Four step-by-step articles with screenshots of the real Bookwisely app (all screenshots use made-up sample data).
 // The screenshots live in frontend/accountant/public/blog-images and are served from the website itself.
 // Run `node scripts/seed-blog.js` to add them to the blog (see that file).
 
 import { MORE } from "./blog-posts-more.js";
 
-export const SITE = "https://bookwisely.netlify.app";
+export const SITE = "https://bookwisely.in";
 const img = (name, alt) => `![${alt}](${SITE}/blog-images/${name}.jpg)`;
 
 const A = "how-to-create-a-demo-account-in-bookwise";
@@ -16,19 +16,19 @@ export const POSTS = [
   // ------------------------------------------------------------------------------------------------------------------
   {
     slug: A,
-    title: "How to Try Bookwise With a Demo Account in 60 Seconds",
+    title: "How to Try Bookwisely With a Demo Account in 60 Seconds",
     excerpt: "Want to see how GST invoicing works before you type in your real business? Add a demo account in one tap: a sample customer, three items and a ready invoice, all clearly marked and removable.",
     tags: ["demo", "getting started", "guide"],
     coverImage: `${SITE}/blog-images/demo-3-pick-type.jpg`,
-    seoTitle: "Bookwise Demo Account: Try GST Invoicing in 60 Seconds",
-    seoDescription: "Step by step: add a Bookwise demo account with a sample customer, items and invoice, send it to yourself, then remove it in one tap. No real data needed.",
-    content: `Most people don't want to fill in a long form just to find out whether an invoicing app suits them. So Bookwise lets you **try everything with sample data first**. In about a minute you get a sample customer, three sample items and a finished invoice, and you can send that invoice to your own WhatsApp or email to see exactly what your customers will receive.
+    seoTitle: "Bookwisely Demo Account: Try GST Invoicing in 60 Seconds",
+    seoDescription: "Step by step: add a Bookwisely demo account with a sample customer, items and invoice, send it to yourself, then remove it in one tap. No real data needed.",
+    content: `Most people don't want to fill in a long form just to find out whether an invoicing app suits them. So Bookwisely lets you **try everything with sample data first**. In about a minute you get a sample customer, three sample items and a finished invoice, and you can send that invoice to your own WhatsApp or email to see exactly what your customers will receive.
 
 This guide walks through it with screenshots. Everything you see below uses made-up sample data.
 
 ## What the demo gives you
 
-When you add a demo account, Bookwise creates:
+When you add a demo account, Bookwisely creates:
 
 - **1 sample customer**, with a name and address
 - **3 sample items**, with realistic prices and GST rates for the type of business you pick
@@ -38,16 +38,16 @@ Every one of these is labelled "sample" so you can never confuse it with real wo
 
 ## Step 1: Open your dashboard
 
-Sign in with Google and you land on the dashboard. A short checklist, "Get started with Bookwise", shows what a new account needs: set up your company, add how customers pay you, add a customer, add what you sell, send your first invoice and turn on payment reminders. Each step takes under a minute.
+Sign in with Google and you land on the dashboard. A short checklist, "Get started with Bookwisely", shows what a new account needs: set up your company, add how customers pay you, add a customer, add what you sell, send your first invoice and turn on payment reminders. Each step takes under a minute.
 
-${img("demo-1-get-started", "The Get started with Bookwise checklist on a new dashboard")}
+${img("demo-1-get-started", "The Get started with Bookwisely checklist on a new dashboard")}
 *The checklist on a brand-new dashboard. The demo option sits at the bottom of it.*
 
 If you would rather look around first, scroll to the end of the checklist and choose **Or try it with demo data**.
 
-## Step 2: Tell Bookwise what you do
+## Step 2: Tell Bookwisely what you do
 
-A window called "Try Bookwise with demo data" opens. You have two ways to answer:
+A window called "Try Bookwisely with demo data" opens. You have two ways to answer:
 
 1. **Say it.** Tap the microphone and speak in English or Hindi, for example "I run a mobile shop" or "main restaurant chalata hoon".
 2. **Tap it.** Choose the closest match: Shop or retail, Services or freelancer, Restaurant or cafe, Wholesale or trading, Repairs or workshop, Education or coaching.
@@ -68,7 +68,7 @@ It takes a couple of seconds to add the customer, the items and the invoice.
 
 ## Step 4: Choose where to send it
 
-When the demo is ready, Bookwise shows the sample invoice and asks the useful question: **where do you want to send it?**
+When the demo is ready, Bookwisely shows the sample invoice and asks the useful question: **where do you want to send it?**
 
 - **WhatsApp**
 - **Email**
@@ -77,7 +77,7 @@ When the demo is ready, Bookwise shows the sample invoice and asks the useful qu
 ${img("demo-4-demo-ready", "Your demo is ready with options to send by WhatsApp or email")}
 *Choose how you would send a real invoice. We then show you the Share button to press.*
 
-Choose WhatsApp or Email and Bookwise takes you to the invoice list and makes the **Share** button glow, so you learn the one button you will use every day. Send it to yourself to see the message and the invoice page your customer would get.
+Choose WhatsApp or Email and Bookwisely takes you to the invoice list and makes the **Share** button glow, so you learn the one button you will use every day. Send it to yourself to see the message and the invoice page your customer would get.
 
 ## Step 5: Look around the demo invoice
 
@@ -111,22 +111,22 @@ Tap **Remove demo data** in the banner and the sample customer, items and invoic
 
 1. Remove the demo data.
 2. Set up your company details, once.
-3. Create your first real invoice with our [step-by-step guide](/blog/${B}), or save time by letting Bookwise read a WhatsApp message with [Smart fill](/blog/${C}).
+3. Create your first real invoice with our [step-by-step guide](/blog/${B}), or save time by letting Bookwisely read a WhatsApp message with [Smart fill](/blog/${C}).
 
-Ready to try it yourself? [Open Bookwise](/) and add a demo account in about a minute.
+Ready to try it yourself? [Open Bookwisely](/) and add a demo account in about a minute.
 `,
   },
 
   // ------------------------------------------------------------------------------------------------------------------
   {
     slug: B,
-    title: "How to Create a GST Invoice in Bookwise: Step-by-Step With Screenshots",
+    title: "How to Create a GST Invoice in Bookwisely: Step-by-Step With Screenshots",
     excerpt: "A complete walkthrough of making your first real GST invoice: set up your company, add a customer and items, check the CGST/SGST split, and save, with a screenshot of every step.",
     tags: ["gst", "invoicing", "guide"],
     coverImage: `${SITE}/blog-images/invoice-7-add-items.jpg`,
     seoTitle: "How to Create a GST Invoice Online: Step-by-Step Guide",
-    seoDescription: "Create a GST invoice in Bookwise step by step with screenshots: company details, customer, items with HSN and GST rates, CGST/SGST split, due date and save.",
-    content: `Making a GST invoice should not mean wrestling with a spreadsheet. In Bookwise, once your company, customers and items are saved, a new invoice takes about a minute. This guide takes you through the whole process, with a screenshot for each step.
+    seoDescription: "Create a GST invoice in Bookwisely step by step with screenshots: company details, customer, items with HSN and GST rates, CGST/SGST split, due date and save.",
+    content: `Making a GST invoice should not mean wrestling with a spreadsheet. In Bookwisely, once your company, customers and items are saved, a new invoice takes about a minute. This guide takes you through the whole process, with a screenshot for each step.
 
 The screenshots use sample data (a made-up business called Sharma Traders), so none of the names, numbers or GSTINs are real.
 
@@ -138,7 +138,7 @@ The screenshots use sample data (a made-up business called Sharma Traders), so n
 - Your customer's name and address, and their GSTIN if they have one
 - What you are selling: the item names, prices and GST rates (and HSN or SAC codes if you use them)
 
-You only enter these once. After that Bookwise remembers them.
+You only enter these once. After that Bookwisely remembers them.
 
 ## Step 1: Set up your company profile (once)
 
@@ -192,7 +192,7 @@ ${img("invoice-5-new-invoice", "The New Invoice form with customer, company, dat
 
 ## Step 5: Choose the customer
 
-Open the **Customer** list and pick your customer. Bookwise shows their address and GSTIN so you can check you picked the right one.
+Open the **Customer** list and pick your customer. Bookwisely shows their address and GSTIN so you can check you picked the right one.
 
 ${img("invoice-6-choose-customer", "A customer selected on the invoice with their address and GSTIN shown")}
 *Once you pick a customer, their address and GSTIN appear. If you billed them before, a "Repeat it" shortcut offers to copy the last invoice.*
@@ -207,7 +207,7 @@ Below the customer you will see:
 - **Due date**, set to 15 days later by default. Change it to match your terms.
 - **Place of supply**
 
-The place of supply decides the type of tax. Bookwise shows a short note underneath, for example "Same state → CGST + SGST apply". When you sell to a customer in another state, switch the place of supply and the tax changes to IGST. Our guide to [CGST, SGST and IGST](/guides/cgst-sgst-igst-explained) explains the rule in plain language.
+The place of supply decides the type of tax. Bookwisely shows a short note underneath, for example "Same state → CGST + SGST apply". When you sell to a customer in another state, switch the place of supply and the tax changes to IGST. Our guide to [CGST, SGST and IGST](/guides/cgst-sgst-igst-explained) explains the rule in plain language.
 
 ## Step 7: Add the items
 
@@ -254,7 +254,7 @@ Your invoice now appears in the Invoices list with its status: unpaid, partial, 
 
 Once your customers and items are saved, an invoice is: pick the customer, pick the items, change the quantities, save. If you would rather not type at all, read how [Smart fill creates an invoice from a WhatsApp message or a photo of a bill](/blog/${C}).
 
-Want to practise first? Add sample data with the [Bookwise demo account](/blog/${A}), then remove it in one tap. Or [open Bookwise](/) and create your first real invoice free.
+Want to practise first? Add sample data with the [Bookwisely demo account](/blog/${A}), then remove it in one tap. Or [open Bookwisely](/) and create your first real invoice free.
 `,
   },
 
@@ -262,14 +262,14 @@ Want to practise first? Add sample data with the [Bookwise demo account](/blog/$
   {
     slug: C,
     title: "Create a GST Invoice From a WhatsApp Message or Bill Photo",
-    excerpt: "Stop retyping orders. Paste a WhatsApp message, or add a photo of a handwritten list or a bill, and Bookwise's Smart fill reads out the customer, items and GST for you to check.",
+    excerpt: "Stop retyping orders. Paste a WhatsApp message, or add a photo of a handwritten list or a bill, and Bookwisely's Smart fill reads out the customer, items and GST for you to check.",
     tags: ["smart fill", "whatsapp", "guide"],
     coverImage: `${SITE}/blog-images/smartfill-2-message.jpg`,
     seoTitle: "Create a GST Invoice From a WhatsApp Message (Smart Fill)",
-    seoDescription: "Turn a WhatsApp order or a photo of a bill into a GST invoice with Bookwise Smart fill. Step by step with screenshots, tips and what to check.",
+    seoDescription: "Turn a WhatsApp order or a photo of a bill into a GST invoice with Bookwisely Smart fill. Step by step with screenshots, tips and what to check.",
     content: `Many small businesses take orders on WhatsApp: "Send 2 widgets and the consulting, bill it to Sharma Traders, due in 15 days." Then someone has to open an invoicing screen and type it all in again.
 
-**Smart fill** removes that retyping. You paste the message (or add a photo of a handwritten list or a bill) and Bookwise fills in the invoice for you. You always check it before saving.
+**Smart fill** removes that retyping. You paste the message (or add a photo of a handwritten list or a bill) and Bookwisely fills in the invoice for you. You always check it before saving.
 
 All screenshots below use sample data.
 
@@ -312,7 +312,7 @@ Press **Fill the invoice**. In a couple of seconds the form is filled in and a m
 ${img("smartfill-3-filled", "A new invoice filled in from the message, with the totals in the summary")}
 *The customer, items, GST and due date are filled in. The summary on the right shows the total.*
 
-If the customer already exists in your Parties list, Bookwise picks the matching one instead of creating a duplicate.
+If the customer already exists in your Parties list, Bookwisely picks the matching one instead of creating a duplicate.
 
 ## Step 4: Check every line
 
@@ -357,7 +357,7 @@ Because you always review the invoice before it is saved, a wrong guess never re
 
 Once you save, share the invoice by WhatsApp or email with a payment QR on it. Read [how to share an invoice and collect UPI payments](/blog/${D}).
 
-Want to see it with no risk? Add sample data with the [Bookwise demo account](/blog/${A}) and try Smart fill there, or [open Bookwise](/) and try it on a real order.
+Want to see it with no risk? Add sample data with the [Bookwisely demo account](/blog/${A}) and try Smart fill there, or [open Bookwisely](/) and try it on a real order.
 `,
   },
 
@@ -372,13 +372,13 @@ Want to see it with no risk? Add sample data with the [Bookwise demo account](/b
     seoDescription: "How to send a GST invoice on WhatsApp, add a UPI QR code and bank details, and follow up overdue payments with reminders. Step by step with screenshots.",
     content: `A GST invoice that sits unpaid is just a document. The money arrives when your customer can **see the invoice easily, pay in one tap and get a gentle nudge** if they forget.
 
-This guide covers all three, using Bookwise. Screenshots use sample data.
+This guide covers all three, using Bookwisely. Screenshots use sample data.
 
 ## Step 1: Add your UPI ID and bank details (once)
 
 Open **Company** from the left menu and scroll to the payment section. Add your **UPI ID** (it looks like name@bank) and, if you like, your **bank account details**: account name, bank, account number, IFSC and branch.
 
-Bookwise checks the format. If a UPI ID or IFSC looks wrong, it tells you before you save, which saves you from sending customers to the wrong account.
+Bookwisely checks the format. If a UPI ID or IFSC looks wrong, it tells you before you save, which saves you from sending customers to the wrong account.
 
 ${img("invoice-2-company", "The Company profile page where business details and payment details are saved")}
 *Your company details sit at the top of the page. The payment section is further down.*
@@ -445,11 +445,11 @@ On the **Premium** plan you can turn on **automatic payment reminders** in your 
 
 ## Keep going
 
-- New to Bookwise? Try it risk free with the [demo account](/blog/${A}).
+- New to Bookwisely? Try it risk free with the [demo account](/blog/${A}).
 - Haven't made an invoice yet? Follow the [step-by-step guide](/blog/${B}).
 - Save typing by creating invoices from [WhatsApp messages with Smart fill](/blog/${C}).
 
-When you are ready, [open Bookwise](/) and send your first invoice.
+When you are ready, [open Bookwisely](/) and send your first invoice.
 `,
   },
 ];

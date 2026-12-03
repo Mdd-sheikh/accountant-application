@@ -6,7 +6,7 @@ import { readMinutes, renderMarkdown, wordCount } from "../md";
 import { SAMPLE } from "../sampleArticle";
 import { SITE_URL } from "../config";
 
-const EMPTY = { title: "", slug: "", excerpt: "", content: "", coverImage: "", tags: "", seoTitle: "", seoDescription: "", authorName: "Bookwise Team", status: "draft", publishedAt: "" };
+const EMPTY = { title: "", slug: "", excerpt: "", content: "", coverImage: "", tags: "", seoTitle: "", seoDescription: "", authorName: "Bookwisely Team", status: "draft", publishedAt: "" };
 const toLocal = (d) => { if (!d) return ""; const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); };
 
 const BlogEditor = () => {

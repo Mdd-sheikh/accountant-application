@@ -46,7 +46,7 @@ export const buildDigest = async (userId, { name = "" } = {}) => {
 
   const dayLabel = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
   const lines = [
-    `Good morning${name ? `, ${name.split(" ")[0]}` : ""}! Your Bookwise summary for ${dayLabel}`,
+    `Good morning${name ? `, ${name.split(" ")[0]}` : ""}! Your Bookwisely summary for ${dayLabel}`,
     "",
     `💰 Received yesterday: ${inr(received)}${receivedCount ? ` (${receivedCount} payment${receivedCount === 1 ? "" : "s"})` : ""}`,
     `🧾 Billed yesterday: ${inr(billed)}${billedCount ? ` (${billedCount} invoice${billedCount === 1 ? "" : "s"})` : ""}`,
@@ -94,10 +94,10 @@ export const runDigests = async () => {
       if (!claimed.modifiedCount || d.empty) continue;
       await sendMail({
         to: u.email,
-        subject: `Your Bookwise summary: ${inr(d.data.outstanding)} to collect`,
+        subject: `Your Bookwisely summary: ${inr(d.data.outstanding)} to collect`,
         text: d.text,
-        html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;line-height:1.7;color:#111936">${d.text.split("\n").map((l) => `<div>${esc(l) || "&nbsp;"}</div>`).join("")}<p style="font-size:12px;color:#8b94ad;margin-top:22px">You get this because the daily summary is on in Bookwise, under Settings. Turn it off there any time.</p></div>`,
-        fromName: "Bookwise",
+        html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;line-height:1.7;color:#111936">${d.text.split("\n").map((l) => `<div>${esc(l) || "&nbsp;"}</div>`).join("")}<p style="font-size:12px;color:#8b94ad;margin-top:22px">You get this because the daily summary is on in Bookwisely, under Settings. Turn it off there any time.</p></div>`,
+        fromName: "Bookwisely",
       });
       sent += 1;
     } catch (err) {

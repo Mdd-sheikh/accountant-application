@@ -271,7 +271,7 @@ const GstFilingPage = () => {
           <tbody>{g1.hsn.map((r, i) => <tr key={i}><td>{r.hsn || <em className="gf-red">missing</em>}</td><td>{r.unit}</td><td className="num">{r2(r.qty)}</td><td className="num">{r.rate}%</td><td className="num">{formatINR(r.taxable)}</td><td className="num">{formatINR(r.igst + r.cgst + r.sgst)}</td></tr>)}</tbody></table>
       </Sec>
 
-      <p className="gf-fine">These are working figures from your Bookwise records, in a layout your accountant can use for GSTR-1 and GSTR-3B. They are not a filing: have your CA review them and file on the GST portal. Input credit assumes every purchase and expense GST amount is eligible.</p>
+      <p className="gf-fine">These are working figures from your Bookwisely records, in a layout your accountant can use for GSTR-1 and GSTR-3B. They are not a filing: have your CA review them and file on the GST portal. Input credit assumes every purchase and expense GST amount is eligible.</p>
     </div>
   );
 };

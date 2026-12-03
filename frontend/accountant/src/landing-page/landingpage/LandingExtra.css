@@ -3,7 +3,7 @@
    Uses the same `lp-` scope and tokens as LandingPage.css.
    ========================================================== */
 
-/* ---------- WHY BOOKWISE ---------- */
+/* ---------- WHY BOOKWISELY ---------- */
 .lp-why-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2vw, 26px); }
 .lp-why-card {
   padding: 28px 24px; border-radius: 20px; background: var(--lp-bg-alt);

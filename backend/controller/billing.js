@@ -79,7 +79,7 @@ export const createCheckout = async (req, res) => {
       orderId: order.id,
       amount,
       currency: "INR",
-      description: `Bookwise ${PLANS[plan].name} · ${cycle === "yearly" ? "1 year" : "1 month"}`,
+      description: `Bookwisely ${PLANS[plan].name} · ${cycle === "yearly" ? "1 year" : "1 month"}`,
       prefill: { name: req.actor?.name, email: req.actor?.email },
     });
   } catch (error) {

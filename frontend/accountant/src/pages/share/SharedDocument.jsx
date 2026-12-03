@@ -35,7 +35,7 @@ const SharedDocument = () => {
   return (
     <div className="sd">
       <header className="sd-top">
-        <img src={assests.logo} alt="Bookwise" />
+        <img src={assests.logo} alt="Bookwisely" />
         {doc && <a className="sd-btn" href={pdfUrl}><i className="fa-solid fa-download" /> Download PDF</a>}
       </header>
 
@@ -152,7 +152,7 @@ const SharedDocument = () => {
           </article>
         )}
 
-        <p className="sd-foot">Sent with Bookwise · GST invoicing for Indian businesses</p>
+        <p className="sd-foot">Sent with Bookwisely · GST invoicing for Indian businesses</p>
       </main>
     </div>
   );

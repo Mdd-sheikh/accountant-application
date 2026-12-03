@@ -1,4 +1,4 @@
-// "We miss you" emails: a friendly reminder to people who signed up but have not used Bookwise for a while.
+// "We miss you" emails: a friendly reminder to people who signed up but have not used Bookwisely for a while.
 //
 // Rules (all editable by the super admin, and the whole feature is OFF until the admin turns it on):
 //   - only account owners with an email address (not team members), never suspended accounts
@@ -100,32 +100,32 @@ const button = (href, label) => `<a href="${esc(href)}" style="display:inline-bl
 
 export const buildEmail = ({ name, hasInvoices, outstanding, openCount, site, unsubscribeUrl }) => {
   const first = esc(String(name || "there").split(" ")[0]);
-  const subject = hasInvoices ? "Your Bookwise is waiting for you" : "Your first GST invoice takes under a minute";
+  const subject = hasInvoices ? "Your Bookwisely is waiting for you" : "Your first GST invoice takes under a minute";
   const intro = hasInvoices
-    ? `It has been a little while since you last opened Bookwise.${outstanding > 0 ? ` You still have <b>${inr(outstanding)}</b> to collect across ${openCount} invoice${openCount === 1 ? "" : "s"}. A quick follow-up can bring that money in sooner.` : " Your customers, items and invoices are all still there, ready when you are."}`
-    : "You created your Bookwise account, but you have not made an invoice yet. The first one takes under a minute, and you do not have to type it all in.";
+    ? `It has been a little while since you last opened Bookwisely.${outstanding > 0 ? ` You still have <b>${inr(outstanding)}</b> to collect across ${openCount} invoice${openCount === 1 ? "" : "s"}. A quick follow-up can bring that money in sooner.` : " Your customers, items and invoices are all still there, ready when you are."}`
+    : "You created your Bookwisely account, but you have not made an invoice yet. The first one takes under a minute, and you do not have to type it all in.";
   const tips = hasInvoices
     ? ["Open <b>Follow-ups</b> to see who to chase today, with the WhatsApp message ready.", "Send a new invoice with a UPI QR code so customers can pay straight away.", "Paste a WhatsApp order and let <b>Smart fill</b> make the invoice for you."]
     : ["Try the <b>demo account</b>: one tap adds a sample customer, items and invoice you can look at and delete.", "Paste a WhatsApp order or add a photo of a bill and <b>Smart fill</b> fills in the invoice.", "Share it on WhatsApp with a UPI QR code so you get paid faster."];
   const html = `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;color:#121212;line-height:1.65">
     <div style="background:#485EB0;color:#ffffff;border-radius:16px 16px 0 0;padding:22px 28px">
-      <div style="font-size:22px;font-weight:700">Bookwise</div>
+      <div style="font-size:22px;font-weight:700">Bookwisely</div>
     </div>
     <div style="border:1px solid #e3e7f4;border-top:0;border-radius:0 0 16px 16px;padding:26px 28px">
       <p style="margin-top:0">Hi ${first},</p>
       <p>${intro}</p>
       <ul style="padding-left:20px">${tips.map((t) => `<li style="margin:6px 0">${t}</li>`).join("")}</ul>
-      <p style="margin:26px 0">${button(`${site}/503/home`, hasInvoices ? "Open Bookwise" : "Make my first invoice")}</p>
+      <p style="margin:26px 0">${button(`${site}/503/home`, hasInvoices ? "Open Bookwisely" : "Make my first invoice")}</p>
       <p style="font-size:13px;color:#5b6377">Free to start, with paid plans from ₹30 a month. Just reply to this email if you need a hand.</p>
     </div>
-    <p style="font-size:12px;color:#6b7390;text-align:center;margin-top:16px">You are receiving this because you have a Bookwise account.${unsubscribeUrl ? ` <a href="${esc(unsubscribeUrl)}" style="color:#6b7390">Unsubscribe</a>` : ""}</p>
+    <p style="font-size:12px;color:#6b7390;text-align:center;margin-top:16px">You are receiving this because you have a Bookwisely account.${unsubscribeUrl ? ` <a href="${esc(unsubscribeUrl)}" style="color:#6b7390">Unsubscribe</a>` : ""}</p>
   </div>`;
   const text = [
     `Hi ${String(name || "there").split(" ")[0]},`, "",
     intro.replace(/<[^>]+>/g, ""), "",
     ...tips.map((t) => `- ${t.replace(/<[^>]+>/g, "")}`), "",
-    `Open Bookwise: ${site}/503/home`, "",
+    `Open Bookwisely: ${site}/503/home`, "",
     "Free to start, with paid plans from ₹30 a month.",
     unsubscribeUrl ? `Unsubscribe: ${unsubscribeUrl}` : "",
   ].join("\n");
@@ -144,7 +144,7 @@ const sendOne = async (user, { site, apiBase }) => {
   const facts = await factsFor(user);
   const unsubscribeUrl = apiBase ? `${apiBase}/api/public/unsubscribe/${unsubscribeToken(user._id)}` : "";
   const mail = buildEmail({ name: user.name, ...facts, site, unsubscribeUrl });
-  await sendMail({ to: user.email, subject: mail.subject, html: mail.html, text: mail.text, fromName: "Bookwise" });
+  await sendMail({ to: user.email, subject: mail.subject, html: mail.html, text: mail.text, fromName: "Bookwisely" });
 };
 
 /**
@@ -158,7 +158,7 @@ export const runWinback = async ({ max = 40, force = false, apiBase = "", siteHi
   const hour = istHour();
   if (!force && (hour < 10 || hour >= 20)) return { eligible: 0, sent: 0, failed: 0 };
 
-  const site = siteOrigin(siteHint) || "https://bookwisely.netlify.app";
+  const site = siteOrigin(siteHint) || "https://bookwisely.in";
   const due = await UserRegister.find(filterFor(s)).sort({ lastSeenAt: 1 }).limit(max).select("name email nudgeCount lastNudgeAt");
   let sent = 0, failed = 0;
   for (const u of due) {
@@ -181,8 +181,8 @@ export const runWinback = async ({ max = 40, force = false, apiBase = "", siteHi
 
 /** A sample email sent only to the address you give, changing nothing. */
 export const sendWinbackTest = async ({ to, variant = "new", apiBase = "", siteHint = "" }) => {
-  const site = siteOrigin(siteHint) || "https://bookwisely.netlify.app";
+  const site = siteOrigin(siteHint) || "https://bookwisely.in";
   const hasInvoices = variant === "active";
   const mail = buildEmail({ name: "Anil Sharma", hasInvoices, outstanding: hasInvoices ? 12500 : 0, openCount: hasInvoices ? 3 : 0, site, unsubscribeUrl: apiBase ? `${apiBase}/api/public/unsubscribe/test` : "" });
-  await sendMail({ to, subject: `[Test] ${mail.subject}`, html: mail.html, text: mail.text, fromName: "Bookwise" });
+  await sendMail({ to, subject: `[Test] ${mail.subject}`, html: mail.html, text: mail.text, fromName: "Bookwisely" });
 };

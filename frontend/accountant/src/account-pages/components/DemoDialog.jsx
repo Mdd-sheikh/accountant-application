@@ -102,14 +102,14 @@ const DemoDialog = () => {
   if (!open) return null;
 
   return createPortal(
-    <div className="dm-backdrop" role="dialog" aria-modal="true" aria-label="Try Bookwise with demo data" onMouseDown={(e) => e.target === e.currentTarget && close()}>
+    <div className="dm-backdrop" role="dialog" aria-modal="true" aria-label="Try Bookwisely with demo data" onMouseDown={(e) => e.target === e.currentTarget && close()}>
       <div className="dm-card">
         {stage !== "working" && <button type="button" className="dm-x" onClick={close} aria-label="Close"><i className="fa-solid fa-xmark" /></button>}
 
         {stage === "choose" && (
           <>
             <div className="dm-hero"><i className="fa-solid fa-flask-vial" /></div>
-            <h2>Try Bookwise with demo data</h2>
+            <h2>Try Bookwisely with demo data</h2>
             <p className="dm-lead">Tell us what you do and we'll set up a sample customer, items and a ready invoice in one tap. You can send it to yourself and delete it all afterwards.</p>
 
             {Recognition && (

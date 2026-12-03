@@ -16,7 +16,7 @@ const save = (filename, json) => {
  * Prepare the JSON files for the government portals:
  *  - e-invoice (IRP) — to generate the IRN
  *  - e-way bill — bulk upload format
- * Bookwise does not submit anything itself.
+ * Bookwisely does not submit anything itself.
  */
 const ComplianceModal = ({ open, onClose, invoice }) => {
   const { API_URL } = useContext(Context);
@@ -49,7 +49,7 @@ const ComplianceModal = ({ open, onClose, invoice }) => {
 
       <p className="cm-note">
         {tab === "einvoice"
-          ? "Creates the JSON that the e-invoice portal (IRP) accepts to issue an IRN for this B2B invoice. Upload it on the portal — Bookwise does not submit anything for you."
+          ? "Creates the JSON that the e-invoice portal (IRP) accepts to issue an IRN for this B2B invoice. Upload it on the portal — Bookwisely does not submit anything for you."
           : "Creates the bulk-upload JSON for the e-way bill portal. Fill in the transport details first. Upload it on the portal to get the e-way bill number."}
       </p>
 

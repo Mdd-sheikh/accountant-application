@@ -25,7 +25,7 @@ const Billing = () => {
   const { setShowLoginPopUp, plans: livePlans } = useContext(Context)
   const plans = buildPlans(livePlans?.length ? livePlans : FALLBACK_PLANS)
   usePageMeta({
-    title: `Bookwise Pricing: GST Billing Software From ₹${plans[1].price}/Month`,
+    title: `Bookwisely Pricing: GST Billing Software From ₹${plans[1].price}/Month`,
     description: `Free plan to start, Standard at ₹${plans[1].price} a month and Premium at ₹${plans[2].price} a month. GST invoices, WhatsApp sharing, UPI QR and more. No hidden fees.`,
     path: '/billing',
   })

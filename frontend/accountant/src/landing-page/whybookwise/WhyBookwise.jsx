@@ -10,7 +10,7 @@ const pillars = [
   {
     icon: "fa-bolt",
     title: "Invoices in seconds",
-    text: "Paste a WhatsApp order, snap a bill or just speak. Bookwise fills in the customer, items and tax, and you only review.",
+    text: "Paste a WhatsApp order, snap a bill or just speak. Bookwisely fills in the customer, items and tax, and you only review.",
   },
   {
     icon: "fa-hand-holding-dollar",
@@ -28,10 +28,10 @@ const WhyBookwise = () => (
   <section id="why" className="lp-section">
     <div className="lp-container">
       <Reveal className="lp-section-head">
-        <span className="lp-eyebrow">Why Bookwise</span>
+        <span className="lp-eyebrow">Why Bookwisely</span>
         <h2>Billing software that works the way Indian businesses do</h2>
         <p>
-          Most billing tools are built around forms and spreadsheets. Bookwise is built around how you
+          Most billing tools are built around forms and spreadsheets. Bookwisely is built around how you
           actually work: orders on WhatsApp, bills on paper, and GST that has to be right.
         </p>
       </Reveal>

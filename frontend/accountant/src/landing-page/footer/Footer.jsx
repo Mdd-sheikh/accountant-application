@@ -27,7 +27,7 @@ const Footer = () => {
 
                     {/* BRAND */}
                     <div className="footer-brand">
-                        <img src={assests.logo} alt="Bookwise Logo" className="footer-logo" />
+                        <img src={assests.logo} alt="Bookwisely Logo" className="footer-logo" />
 
                         <p className="footer-tagline">
                             The modern invoice billing platform built for businesses who
@@ -80,7 +80,7 @@ const Footer = () => {
 
                 {/* BOTTOM */}
                 <div className="footer-bottom">
-                    <span>© {new Date().getFullYear()} Bookwise. All rights reserved.</span>
+                    <span>© {new Date().getFullYear()} Bookwisely. All rights reserved.</span>
                     <span className="footer-made">Made with <i className="fa-solid fa-heart" aria-label="love" /> in India</span>
                 </div>
 

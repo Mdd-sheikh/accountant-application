@@ -3,7 +3,7 @@ import api, { errorText } from "../api";
 import { ErrorNote, Modal, ResultDialog, Skeleton, Stat, useLoad, useToast } from "../components/ui";
 import { num } from "../format";
 
-/** "We miss you" emails: a friendly nudge to people who signed up but have not used Bookwise for a while. */
+/** "We miss you" emails: a friendly nudge to people who signed up but have not used Bookwisely for a while. */
 const Winback = () => {
   const toast = useToast();
   const { data, loading, error, reload } = useLoad(() => api.get("/winback").then((r) => r.data), []);
@@ -51,7 +51,7 @@ const Winback = () => {
       <div className="page-head">
         <div>
           <h1>Win-back emails</h1>
-          <p>Remind people who signed up but have not used Bookwise lately. Every email has a one-click unsubscribe link, and nobody is emailed again after using it.</p>
+          <p>Remind people who signed up but have not used Bookwisely lately. Every email has a one-click unsubscribe link, and nobody is emailed again after using it.</p>
           <span className={`badge ${live ? "solid" : "soft"}`}>{live ? "Automatic: ON" : "Automatic: OFF"}</span>
         </div>
       </div>

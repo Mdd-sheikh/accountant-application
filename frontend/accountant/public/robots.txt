@@ -2,6 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /503/
 
-Sitemap: https://bookwisely.netlify.app/sitemap.xml
+Sitemap: https://bookwisely.in/sitemap.xml
 
-# AI-readable summaries: https://bookwisely.netlify.app/llms.txt and https://bookwisely.netlify.app/llms-full.txt
+# AI-readable summaries: https://bookwisely.in/llms.txt and https://bookwisely.in/llms-full.txt

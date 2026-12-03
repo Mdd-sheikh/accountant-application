@@ -10,7 +10,7 @@ const postSchema = new mongoose.Schema({
   tags: [{ type: String, trim: true, maxlength: 30 }],
   status: { type: String, enum: ["draft", "published"], default: "draft", index: true },
   publishedAt: Date,
-  authorName: { type: String, default: "Bookwise Team" },
+  authorName: { type: String, default: "Bookwisely Team" },
   seoTitle: { type: String, trim: true, maxlength: 70, default: "" },
   seoDescription: { type: String, trim: true, maxlength: 170, default: "" },
   readMinutes: { type: Number, default: 1 },
