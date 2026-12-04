@@ -1,7 +1,9 @@
 // Search landing pages: each answers one thing people type into Google, using only what Bookwisely really does.
 // Tokens in the text are filled in from the live plan prices: {std} = Standard monthly price, {prem} = Premium monthly price.
 
-export const TOPICS = [
+import { MORE_TOPICS } from "./topics-more";
+
+const BASE_TOPICS = [
   {
     slug: "free-gst-billing-software",
     path: "/free-gst-billing-software",
@@ -216,5 +218,7 @@ export const TOPICS = [
     ],
   },
 ];
+
+export const TOPICS = [...BASE_TOPICS, ...MORE_TOPICS].map((t) => ({ ...t, glance: t.slug === "bookwisely-invoice" || t.slug === "bookwisely-login" }));
 
 export const topicBySlug = (slug) => TOPICS.find((t) => t.slug === slug);

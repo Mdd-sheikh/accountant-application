@@ -65,6 +65,12 @@ const Footer = () => {
                             <li><Link to="/guides">Guides</Link></li>
                             <li><Link to="/blog">Blog</Link></li>
                             <li><Link to="/resources">Resources</Link></li>
+                            <li><Link to="/gst-invoice-format">GST invoice format</Link></li>
+                            <li><Link to="/gst-bill-maker-online">GST bill maker online</Link></li>
+                            <li><Link to="/gst-billing-software-for-small-business">Billing software for small business</Link></li>
+                            <li><Link to="/invoice-app-for-android-iphone">Invoice app for Android and iPhone</Link></li>
+                            <li><Link to="/voice-invoice-app">Voice invoice app</Link></li>
+                            <li><Link to="/bookwisely-login">Bookwisely login</Link></li>
                         </ul>
                     </nav>
 

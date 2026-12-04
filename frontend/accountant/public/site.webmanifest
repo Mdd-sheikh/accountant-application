@@ -1,0 +1,13 @@
+{
+  "name": "Bookwisely",
+  "short_name": "Bookwisely",
+  "description": "GST billing and invoicing software for small businesses and freelancers in India.",
+  "start_url": "/503/home",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#485EB0",
+  "icons": [
+    { "src": "/bookwise-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

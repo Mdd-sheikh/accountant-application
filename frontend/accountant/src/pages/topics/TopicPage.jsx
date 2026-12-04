@@ -6,6 +6,7 @@ import "./topic.css";
 import Landing_navbar from "../../landing-page/navbar/Landing_navbar";
 import Footer from "../../landing-page/footer/Footer";
 import PageHero from "../../landing-page/shared/PageHero";
+import AtAGlance from "../../components/AtAGlance";
 import usePageMeta from "../../landing-page/shared/usePageMeta";
 import { Context } from "../../context/Context";
 import { SITE } from "../../config/siteConfig";
@@ -67,10 +68,12 @@ const TopicPage = ({ topic }) => {
       <main className="lp">
         <PageHero eyebrow={topic.eyebrow} title={topic.h1} lead={fill(topic.lead)}>
           <div className="tp-cta">
-            <button type="button" className="lp-btn lp-btn-primary lp-btn-lg" onClick={() => setShowLoginPopUp(true)}>Start for free</button>
+            <button type="button" className="lp-btn lp-btn-primary lp-btn-lg" onClick={() => setShowLoginPopUp(true)}>{topic.ctaLabel || "Start for free"}</button>
             <Link to="/billing" className="lp-btn lp-btn-ghost lp-btn-lg">See pricing</Link>
           </div>
         </PageHero>
+
+        {topic.glance && <AtAGlance />}
 
         {topic.sections.map((s, i) => (
           <section key={s.title} className={`lp-section ${i % 2 ? "lp-section-alt" : ""}`}>
