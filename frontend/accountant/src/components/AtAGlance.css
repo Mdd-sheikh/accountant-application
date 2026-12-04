@@ -43,3 +43,45 @@
 @media (max-width: 960px) { .aag-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .aag-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .aag-grid, .aag-two, .aag-links { grid-template-columns: 1fr; } .aag-quote { padding-left: 16px; } }
 @media (prefers-reduced-motion: reduce) { .aag-card, .aag-ico, .aag-links a, .aag-links a i { transition: none; } .aag-card:hover { transform: none; } }
+
+/* ---------- the scroll clock ---------- */
+.ck { --ck: rgba(18, 18, 18, 0.42); display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: clamp(24px, 4vw, 56px); align-items: center; margin: clamp(32px, 4vw, 52px) 0 0; }
+.ck.is-blue { --ck: #485EB0; }                                   /* past 50% of the scroll: the normal brand blue */
+.ck-dialwrap { text-align: center; }
+.ck-dial { width: min(340px, 82vw); height: auto; overflow: visible; filter: drop-shadow(0 18px 30px rgba(72, 94, 176, 0.18)); }
+.ck-face { fill: #fff; stroke: rgba(72, 94, 176, 0.16); stroke-width: 1.5; }
+.ck-track { fill: none; stroke: rgba(72, 94, 176, 0.12); stroke-width: 14; }
+.ck-open { fill: none; stroke: rgba(72, 94, 176, 0.3); stroke-width: 14; stroke-linecap: butt; }
+.ck-arc { fill: none; stroke: var(--ck); stroke-width: 14; stroke-linecap: round; transition: stroke 0.6s ease; }
+.ck-tick { stroke: rgba(18, 18, 18, 0.28); stroke-width: 1.6; stroke-linecap: round; }
+.ck-major { stroke: rgba(18, 18, 18, 0.6); stroke-width: 2.4; }
+.ck-label { font-size: 13px; font-weight: 700; fill: rgba(18, 18, 18, 0.55); text-anchor: middle; font-family: inherit; }
+.ck-hand line { stroke: var(--ck); stroke-width: 4; stroke-linecap: round; transition: stroke 0.6s ease; }
+.ck-hand circle { fill: var(--ck); transition: fill 0.6s ease; }
+.ck-hub { fill: #fff; stroke: var(--ck); stroke-width: 4; transition: stroke 0.6s ease; }
+.ck-clockline { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 14px 0 0; }
+.ck-time { font-size: 30px; font-weight: 800; line-height: 1; color: #121212; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.ck-state { padding: 4px 12px; border-radius: 99px; font-size: 12.5px; font-weight: 700; background: #fff; border: 1px solid rgba(72, 94, 176, 0.3); color: #485EB0; min-width: 62px; }
+.ck-dot { fill: #fff; stroke: rgba(18, 18, 18, 0.4); stroke-width: 3; transition: fill 0.4s, stroke 0.4s; }
+.ck-dot.is-lit { fill: #485EB0; stroke: #fff; filter: drop-shadow(0 0 6px rgba(72, 94, 176, 0.7)); }
+.ck-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; margin: 12px 0 2px; font-size: 13px; color: rgba(18, 18, 18, 0.7); }
+.ck-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.ck-pill { display: inline-block; width: 22px; height: 10px; border-radius: 99px; border: 1.5px solid rgba(18, 18, 18, 0.4); }
+.ck-pill-open { background: rgba(72, 94, 176, 0.3); border-color: rgba(72, 94, 176, 0.3); }
+.ck-cap { margin: 0; font-size: 12px; color: rgba(18, 18, 18, 0.55); }
+
+.ck-side h3 { margin: 6px 0 8px; font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -0.015em; line-height: 1.2; color: #121212; }
+.ck-side > p { margin: 0 0 20px; font-size: 16px; line-height: 1.65; color: rgba(18, 18, 18, 0.75); max-width: 560px; }
+.ck-events { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ck-event { border-top: 3px solid rgba(18, 18, 18, 0.22); padding: 14px 4px 0; opacity: 0.55; transition: opacity 0.5s, border-color 0.5s, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.ck-event.is-lit { opacity: 1; border-color: #485EB0; transform: translateY(-3px); }
+.ck-when { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ck-when b { font-size: 15px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; color: #121212; }
+.ck-when span { padding: 2px 10px; border-radius: 99px; background: #fff; border: 1px solid rgba(72, 94, 176, 0.25); font-size: 11.5px; font-weight: 600; color: #485EB0; }
+.ck-event h4 { margin: 0 0 6px; font-size: 17px; line-height: 1.3; color: #121212; }
+.ck-event p { margin: 0; font-size: 14px; line-height: 1.6; color: rgba(18, 18, 18, 0.72); }
+.ck-foot { display: block; margin-top: 16px; font-size: 12px; color: rgba(18, 18, 18, 0.55); }
+
+@media (max-width: 860px) { .ck { grid-template-columns: 1fr; } .ck-side { text-align: left; } }
+@media (max-width: 560px) { .ck-events { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .ck-arc, .ck-hand line, .ck-hand circle, .ck-hub, .ck-dot, .ck-event { transition: none; } }

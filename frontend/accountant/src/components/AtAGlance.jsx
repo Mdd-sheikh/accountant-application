@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Context } from "../context/Context";
 import { FALLBACK_PLANS } from "../utils/planBus";
 import Reveal from "../landing-page/shared/Reveal";
+import ClockBlock from "./ClockBlock";
 import "./AtAGlance.css";
 
 /**
@@ -57,6 +58,8 @@ const AtAGlance = () => {
             <p><strong>Bookwisely is GST billing and invoicing software designed for small businesses, shops, traders and freelancers in India.</strong> It is a web app at bookwisely.in that works on a phone or a computer with nothing to install.</p>
           </blockquote>
         </Reveal>
+
+        <ClockBlock />
 
         <h3 className="aag-sub">Key features</h3>
         <ul className="aag-grid">
