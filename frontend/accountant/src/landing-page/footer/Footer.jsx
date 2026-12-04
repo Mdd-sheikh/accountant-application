@@ -48,6 +48,9 @@ const Footer = () => {
                             <li><a href="/#features">Features</a></li>
                             <li><a href="/#how-it-works">How it works</a></li>
                             <li><Link to="/billing">Pricing</Link></li>
+                            <li><Link to="/free-gst-billing-software">Free GST billing software</Link></li>
+                            <li><Link to="/gst-invoice-generator">GST invoice generator</Link></li>
+                            <li><Link to="/whatsapp-gst-invoice">WhatsApp GST invoice</Link></li>
                             <li><a href="/#industries">Industries</a></li>
                             <li><a href="/#faq">FAQ</a></li>
                         </ul>

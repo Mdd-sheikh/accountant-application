@@ -48,6 +48,8 @@ const Guides = lazy(() => import('./pages/guides/Guides'));
 const GuideArticle = lazy(() => import('./pages/guides/GuideArticle'));
 const Blog = lazy(() => import('./pages/blog/Blog'));
 const BlogPost = lazy(() => import('./pages/blog/BlogPost'));
+const TopicPage = lazy(() => import('./pages/topics/TopicPage'));
+import { TOPICS } from './content/topics';
 import AnnouncementBar from './components/AnnouncementBar';
 
 
@@ -92,6 +94,9 @@ const App = () => {
         <Route path="/guides/:slug" element={<GuideArticle />} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
+
+        {/* Search landing pages (free GST billing software, GST invoice generator, ...) */}
+        {TOPICS.map((t) => <Route key={t.slug} path={t.path} element={<TopicPage topic={t} />} />)}
 
         {/* 🔐 Private Routes */}
         <Route

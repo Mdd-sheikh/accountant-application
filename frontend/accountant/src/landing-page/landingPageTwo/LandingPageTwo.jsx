@@ -49,7 +49,7 @@ const LandingPageTwo = () => {
 
             <div className="lp-container lp-hero-inner">
                 {/* LEFT */}
-                <motion.div className="lp-hero-left" variants={container} initial="hidden" animate="show">
+                <motion.div className="lp-hero-left" variants={container} initial={false} animate="show">   {/* shown straight away: text that starts invisible makes the page look slow */}
                     <motion.div className="lp-badge" variants={rise}>
                         <span className="lp-badge-dot" />
                         New: create invoices from a message, a photo or your voice

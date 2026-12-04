@@ -1,0 +1,14 @@
+/* search landing pages: readable long-form text on the existing page shell */
+.tp-prose { max-width: 780px; }
+.tp-prose h2 { margin: 0 0 14px; }
+.tp-prose p { line-height: 1.75; margin: 0 0 14px; color: #121212; }
+.tp-prose ul { padding-left: 22px; margin: 0 0 8px; }
+.tp-prose li { line-height: 1.7; margin-bottom: 8px; color: #121212; }
+.tp-steps { padding-left: 22px; margin: 0; }
+.tp-steps li { line-height: 1.7; margin-bottom: 10px; color: #121212; }
+.tp-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
+.tp-faq { border: 1px solid rgba(72, 94, 176, 0.18); border-radius: 12px; padding: 4px 16px; margin-bottom: 10px; background: #fff; }
+.tp-faq summary { cursor: pointer; font-weight: 600; padding: 12px 0; color: #121212; }
+.tp-faq p { margin: 0 0 14px; }
+.tp-links a { color: #485EB0; font-weight: 600; }
+.tp-final { margin-top: 22px; }
