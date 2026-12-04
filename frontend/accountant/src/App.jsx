@@ -40,6 +40,7 @@ const Ledger = lazy(() => import('./account-pages/ledger/Ledger'));
 const BillingPage = lazy(() => import('./account-pages/billing/Billing'));
 const UpgradeModal = lazy(() => import('./account-pages/billing/UpgradeModal'));
 const Insights = lazy(() => import('./account-pages/insights/Insights'));
+import './account-pages/account-ui.css';
 const Privacy = lazy(() => import('./pages/legal/Privacy'));
 const Terms = lazy(() => import('./pages/legal/Terms'));
 const Contact = lazy(() => import('./pages/legal/Contact'));

@@ -1,5 +1,4 @@
 import React, { useContext, useEffect } from "react";
-import "../account-ui.css";
 import "./Dashboard.css";
 import { assests } from "../../assets/assests";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
