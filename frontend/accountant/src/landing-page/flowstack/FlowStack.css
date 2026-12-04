@@ -1,0 +1,86 @@
+/* "Six jobs done": layered cards that light up one by one as you scroll. Brand colours only: #485EB0 and white. */
+.fs { --fs-bg: #485EB0; --fs-card-w: 260px; --fs-card-h: 150px; --fs-gap: 70px; position: relative; background: var(--fs-bg); color: #fff; }
+.fs-scroll { height: calc(100vh + 330vh); }                       /* the scroll distance the animation runs over */
+.fs-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 28px 0 24px; }
+.fs-scroll .fs-stage { position: sticky; top: 0; height: 100vh; min-height: 600px; padding-top: 96px; box-sizing: border-box; }   /* clear of the fixed navbar */
+
+.fs-top { text-align: center; max-width: 720px; }
+.fs-top h2 { margin: 0 0 10px; color: #fff; font-size: clamp(28px, 4vw, 46px); letter-spacing: -0.02em; line-height: 1.1; }
+.fs-top p { margin: 0 auto; max-width: 560px; color: rgba(255, 255, 255, 0.82); font-size: clamp(14px, 1.5vw, 17px); line-height: 1.6; }
+
+/* ---------- the world: the stack in the middle, step texts on both sides ---------- */
+.fs-world { position: relative; width: min(940px, 94vw); height: calc((var(--fs-gap) * 5 + var(--fs-card-h)) * var(--s, 1)); margin-top: 6px; }
+.fs-stack { position: absolute; left: 50%; top: 0; width: var(--fs-card-w); height: calc(var(--fs-gap) * 5 + var(--fs-card-h)); transform: translateX(-50%) scale(var(--s, 1)); transform-origin: top center; perspective: 1400px; perspective-origin: 50% 40%; }
+.fs-card { position: absolute; left: 0; top: calc(var(--i) * var(--fs-gap)); width: var(--fs-card-w); height: var(--fs-card-h); border-radius: 20px; border: 1.5px solid rgba(255, 255, 255, 0.4); background: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.07)); box-shadow: 0 14px 26px rgba(10, 18, 56, 0.28);
+  transform: rotateX(58deg) rotateZ(-28deg); transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s, border-color 0.5s, background 0.5s; z-index: calc(10 + var(--i)); will-change: transform; display: grid; place-items: center; }
+.fs-card.is-done { border-color: rgba(255, 255, 255, 0.75); }
+.fs-card.is-active { transform: rotateX(0) rotateZ(0) scale(1.22); z-index: 40; border-color: #fff; background: linear-gradient(160deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.12)); box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.14), 0 26px 50px rgba(10, 18, 56, 0.45); }
+.fs-tick { position: absolute; top: -9px; right: -9px; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: #485EB0; display: grid; place-items: center; font-size: 12px; opacity: 0; transform: scale(0.4); transition: opacity 0.35s, transform 0.35s; }
+.fs-card.is-active.is-done .fs-tick, .fs-static .fs-card.is-done .fs-tick { opacity: 1; transform: scale(1); }
+
+/* ---------- what is drawn on each card ---------- */
+.fs-face { width: 68%; height: 66%; border-radius: 10px; background: #fff; box-shadow: 0 4px 14px rgba(10, 18, 56, 0.25); padding: 9px; display: flex; color: #121212; }
+.fs-ui { width: 100%; display: flex; flex-direction: column; gap: 7px; justify-content: center; font-size: 8.5px; line-height: 1.2; }
+.fs-ui i { display: block; height: 6px; border-radius: 3px; background: rgba(72, 94, 176, 0.2); }
+.fs-bubble { display: flex; flex-direction: column; gap: 5px; padding: 7px; border-radius: 8px 8px 8px 2px; background: rgba(72, 94, 176, 0.1); }
+.fs-bubble-out { border-radius: 8px 8px 2px 8px; background: #485EB0; }
+.fs-bubble-out i { background: rgba(255, 255, 255, 0.7); }
+.fs-chips { display: flex; gap: 6px; }
+.fs-chips span { flex: 1; height: 22px; border-radius: 6px; background: #485EB0; color: #fff; display: grid; place-items: center; font-size: 10px; }
+.fs-ui-rows > div { display: flex; justify-content: space-between; gap: 6px; padding: 2px 0; border-bottom: 1px solid rgba(72, 94, 176, 0.14); }
+.fs-ui-rows b { font-weight: 600; } .fs-ui-rows em { font-style: normal; color: #485EB0; font-weight: 700; }
+.fs-sum { border-bottom: 0 !important; margin-top: 2px; } .fs-sum b, .fs-sum em { font-size: 9.5px; }
+.fs-head { display: flex; align-items: center; gap: 6px; } .fs-head i { flex: 1; height: 7px; background: rgba(72, 94, 176, 0.34); }
+.fs-logo { width: 16px; height: 16px; border-radius: 4px; background: #485EB0; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 9px; }
+.fs-lines { display: flex; flex-direction: column; gap: 5px; }
+.fs-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; } .fs-foot i { flex: 1; }
+.fs-pill { padding: 3px 7px; border-radius: 99px; background: #485EB0; color: #fff; font-weight: 700; font-size: 8.5px; }
+.fs-share { flex-direction: row; align-items: center; gap: 9px; } .fs-share .fs-bubble { flex: 1; }
+.fs-qr { flex: none; width: 34px; height: 34px; border-radius: 4px; border: 2px solid #485EB0; background: repeating-conic-gradient(#485EB0 0 25%, #fff 0 50%) 0 0 / 7px 7px; }
+.fs-bar { height: 8px; border-radius: 4px; background: rgba(72, 94, 176, 0.18); overflow: hidden; } .fs-bar i { width: 62%; height: 100%; border-radius: 4px; background: #485EB0; }
+.fs-chart { flex-direction: row; align-items: flex-end; gap: 6px; padding-top: 6px; } .fs-chart i { flex: 1; border-radius: 3px 3px 0 0; background: rgba(72, 94, 176, 0.3); } .fs-chart i:last-child { background: #485EB0; }
+
+/* ---------- the six step texts, level with their cards, alternating sides ---------- */
+.fs-steps { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
+.fs-steps li { position: absolute; top: calc((var(--i) * var(--fs-gap) + var(--fs-card-h) / 2) * var(--s, 1)); width: 290px; transform: translateY(-50%); opacity: 0.5; transition: opacity 0.4s; }
+.fs-steps li.l { right: calc(50% + 190px * var(--s, 1) + 56px); text-align: right; }
+.fs-steps li.r { left: calc(50% + 190px * var(--s, 1) + 56px); text-align: left; }
+.fs-steps li.is-active, .fs-steps li.is-done { opacity: 1; }
+.fs-steps li::after { content: ""; position: absolute; top: 50%; width: 46px; height: 1px; background: rgba(255, 255, 255, 0.45); }
+.fs-steps li.l::after { right: -52px; } .fs-steps li.r::after { left: -52px; }
+.fs-num { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.7); }
+.fs-steps h3 { margin: 2px 0 3px; font-size: 17px; color: #fff; display: flex; align-items: center; gap: 8px; }
+.fs-steps li.l h3 { justify-content: flex-end; }
+.fs-steps p { margin: 0; font-size: 13px; line-height: 1.45; color: rgba(255, 255, 255, 0.85); }
+.fs-check { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #fff; color: #485EB0; font-size: 9px; opacity: 0; transform: scale(0.5); transition: opacity 0.3s, transform 0.3s; }
+.fs-steps li.is-done .fs-check { opacity: 1; transform: scale(1); }
+.fs-steps li.is-active h3 { text-shadow: 0 0 18px rgba(255, 255, 255, 0.5); }
+
+.fs-count { margin: 4px 0 0; display: flex; align-items: baseline; gap: 8px; letter-spacing: 0.1em; }
+.fs-count span { font-size: 11px; font-weight: 700; text-transform: uppercase; color: rgba(255, 255, 255, 0.75); }
+.fs-count b { font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.fs-count em { font-style: normal; font-size: 34px; line-height: 1; color: rgba(255, 255, 255, 0.5); }
+
+/* ---------- the call to action under the section ---------- */
+.fs-cta { background: #485EB0; color: #fff; padding: 0 0 clamp(44px, 6vw, 72px); }
+.fs-cta-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-top: 32px; border-top: 1px solid rgba(255, 255, 255, 0.28); }
+.fs-cta h3 { margin: 0; color: #fff; font-size: clamp(24px, 3.2vw, 36px); letter-spacing: -0.02em; line-height: 1.15; }
+.fs-btn { border: 0; cursor: pointer; font: inherit; font-weight: 700; padding: 14px 26px; border-radius: 12px; background: #fff; color: #485EB0; }
+.fs-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.fs-note { margin: 18px auto 0; max-width: 1180px; padding: 0 20px; font-size: 12.5px; color: rgba(255, 255, 255, 0.75); }
+
+/* ---------- phones and reduced motion: a still stack with the six steps listed under it ---------- */
+.fs-static .fs-stage { padding: clamp(56px, 8vw, 96px) 0 24px; }
+.fs-static .fs-world { height: auto; width: min(560px, 92vw); }
+.fs-static .fs-stack { position: relative; left: auto; top: auto; transform: scale(0.82); transform-origin: top center; margin: 0 auto -40px; }
+.fs-static .fs-card { transform: rotateX(58deg) rotateZ(-28deg); }
+.fs-static .fs-steps { position: static; display: grid; gap: 18px; margin-top: 26px; }
+.fs-static .fs-steps li { position: relative; top: auto; right: auto; left: auto; width: auto; transform: none; opacity: 1; text-align: left; padding-left: 52px; }
+.fs-static .fs-steps li::after { display: none; }
+.fs-static .fs-num { position: absolute; left: 0; top: 2px; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.6); display: grid; place-items: center; font-size: 12px; letter-spacing: 0; }
+.fs-static .fs-steps h3, .fs-static .fs-steps li.l h3 { justify-content: flex-start; }
+.fs-static .fs-check { opacity: 1; transform: none; }
+.fs-static .fs-count { margin-top: 18px; }
+.fs-static .fs-tick { display: none; }
+
+@media (prefers-reduced-motion: reduce) { .fs-card, .fs-tick, .fs-check, .fs-steps li { transition: none; } }

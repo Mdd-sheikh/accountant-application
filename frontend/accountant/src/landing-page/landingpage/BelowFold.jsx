@@ -10,6 +10,7 @@ import Comparison from '../comparison/Comparison'
 import Pricing from '../pricing/Pricing'
 import Footer from '../footer/Footer'
 import AtAGlance from '../../components/AtAGlance'
+import FlowStack from '../flowstack/FlowStack'
 
 /**
  * Everything under the first screen of the home page. It loads as its own chunk so the first screen
@@ -29,6 +30,7 @@ const BelowFold = () => {
                 <LandingPageThree />
                 <WhyBookwise />
                 <LandingPageFive />
+                <FlowStack />
                 <InvoiceTemplates />
                 <HowItWorks />
                 <Comparison />
