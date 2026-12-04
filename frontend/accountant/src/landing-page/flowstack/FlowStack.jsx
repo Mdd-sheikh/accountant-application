@@ -5,7 +5,8 @@ import "./FlowStack.css";
 /**
  * "Six jobs done from one message": a stack of six layered cards. As the page scrolls, each card in turn lifts out
  * of the stack, lies flat and lights up while its step is described, and a counter shows how many jobs are done.
- * On phones, and for people who ask for less motion, it is a still stack with the six steps listed below it.
+ * On desktop, hovering a card opens it too. On phones the same scroll opening runs, with the step text in a caption under
+ * the stack. For people who ask for less motion it is a still stack with the six steps listed below it.
  */
 
 const Chat = () => (
@@ -70,19 +71,20 @@ const N = STEPS.length;
 const FlowStack = () => {
   const { setShowLoginPopUp } = useContext(Context);
   const ref = useRef(null);
-  const [mode, setMode] = useState("static");        // "scroll" on wide screens, "static" otherwise
+  const [mode, setMode] = useState("static");        // "scroll" normally, "static" for people who ask for less motion
+  const [compact, setCompact] = useState(false);       // phones and small tablets: smaller stack, step text in a caption underneath
   const [pos, setPos] = useState({ active: -1, checked: false, allDone: false });
+  const [hover, setHover] = useState(-1);              // the card the mouse is over (desktop)
   const [scale, setScale] = useState(1);
 
-  // wide screen and normal motion: scroll-driven. Phones and reduced motion: still.
   useEffect(() => {
-    const wide = window.matchMedia("(min-width: 900px)");
+    const narrow = window.matchMedia("(max-width: 899px)");
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const decide = () => setMode(wide.matches && !calm.matches ? "scroll" : "static");
+    const decide = () => { setMode(calm.matches ? "static" : "scroll"); setCompact(narrow.matches); };
     decide();
-    wide.addEventListener("change", decide);
+    narrow.addEventListener("change", decide);
     calm.addEventListener("change", decide);
-    return () => { wide.removeEventListener("change", decide); calm.removeEventListener("change", decide); };
+    return () => { narrow.removeEventListener("change", decide); calm.removeEventListener("change", decide); };
   }, []);
 
   useEffect(() => {
@@ -99,7 +101,9 @@ const FlowStack = () => {
       const checked = active !== -1 && f - Math.floor(f) > 0.5;      // a step is ticked once it has been in the spotlight a moment
       // only update when something visible changes, so scrolling stays cheap
       setPos((p) => (p.active === active && p.checked === checked && p.allDone === allDone ? p : { active, checked, allDone }));
-      setScale(Math.max(0.55, Math.min(1, (window.innerHeight - 320) / 500)));
+      // fit the stack to the screen height: the header and the counter (and on phones the caption) need room too
+      const [room, stackH] = window.matchMedia("(max-width: 899px)").matches ? [400, 354] : [320, 500];
+      setScale(Math.max(0.55, Math.min(1, (window.innerHeight - room) / stackH)));
     };
     window.addEventListener("scroll", calc, { passive: true });
     window.addEventListener("resize", calc);
@@ -110,10 +114,11 @@ const FlowStack = () => {
   const finished = mode === "static" || pos.allDone;
   const isDone = (i) => finished || (pos.active !== -1 && (i < pos.active || (i === pos.active && pos.checked)));
   const done = STEPS.filter((_, i) => isDone(i)).length;
+  const shown = hover >= 0 && !compact ? hover : pos.active;      // hovering a card opens it, like scrolling to it does
 
   return (
     <>
-      <section ref={ref} id="six-jobs" className={`fs fs-${mode}`} aria-labelledby="fs-title">
+      <section ref={ref} id="six-jobs" className={`fs fs-${mode}${compact ? " fs-compact" : ""}`} aria-labelledby="fs-title">
         <div className="fs-stage">
           <div className="lp-container fs-top">
             <h2 id="fs-title">Six jobs done from one message.</h2>
@@ -123,7 +128,8 @@ const FlowStack = () => {
           <div className="fs-world" style={{ "--s": scale }}>
             <div className="fs-stack" aria-hidden="true">
               {STEPS.map(({ Face }, i) => (
-                <div key={i} className={`fs-card ${pos.active === i ? "is-active" : ""} ${isDone(i) ? "is-done" : ""}`} style={{ "--i": i }}>
+                <div key={i} className={`fs-card ${shown === i ? "is-active" : ""} ${isDone(i) ? "is-done" : ""}`} style={{ "--i": i }}
+                  onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(-1)}>
                   <div className="fs-face"><Face /></div>
                   <span className="fs-tick"><i className="fa-solid fa-check" /></span>
                 </div>
@@ -132,13 +138,14 @@ const FlowStack = () => {
 
             <ol className="fs-steps">
               {STEPS.map((s, i) => (
-                <li key={s.title} className={`${i % 2 ? "r" : "l"} ${pos.active === i ? "is-active" : ""} ${isDone(i) ? "is-done" : ""}`} style={{ "--i": i }}>
+                <li key={s.title} className={`${i % 2 ? "r" : "l"} ${shown === i ? "is-active" : ""} ${isDone(i) ? "is-done" : ""}`} style={{ "--i": i }}>
                   <span className="fs-num">{String(i + 1).padStart(2, "0")}</span>
                   <h3>{s.title} <span className="fs-check" aria-label={isDone(i) ? "done" : undefined}><i className="fa-solid fa-check" /></span></h3>
                   <p>{s.text}</p>
                 </li>
               ))}
             </ol>
+            <p className={`fs-hint ${pos.active === -1 && hover < 0 ? "on" : ""}`} aria-hidden="true">{pos.allDone ? "All six jobs are done." : "Scroll to watch the six jobs get done."}</p>
           </div>
 
           <p className="fs-count" aria-live="polite"><span>Done</span> <b>{done}</b> <em>/ {N}</em></p>
