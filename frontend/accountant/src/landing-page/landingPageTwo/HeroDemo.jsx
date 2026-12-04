@@ -9,7 +9,7 @@ import "./HeroDemo.css";
  *   SNAP   the owner photographs a handwritten list
  *   PASTE  the owner pastes a WhatsApp order
  * Each one: invoice builds in the app chat → owner cheers → invoice is sent → the customer walks in,
- * pays in one tap and is happy → the customer texts a friend "try Bookwise" → the friend joins → CTA.
+ * pays in one tap and is happy → the customer texts a friend "try Bookwisely" → the friend joins → CTA.
  *
  * Everything on screen is derived from ONE clock (`t`, in ms) so pause, replay and scrubbing just work.
  */
@@ -164,8 +164,8 @@ const HeroDemo = () => {
     <div className="cdw">
       <div className="cd">
         <p className="cd-sr">
-          Animated story. A shop owner makes an invoice in the Bookwise app by {a.key === "voice" ? "speaking" : a.key === "photo" ? "photographing a handwritten list" : "pasting a WhatsApp message"}.
-          The invoice is sent, the customer pays in one tap, and then tells a friend to try Bookwise.
+          Animated story. A shop owner makes an invoice in the Bookwisely app by {a.key === "voice" ? "speaking" : a.key === "photo" ? "photographing a handwritten list" : "pasting a WhatsApp message"}.
+          The invoice is sent, the customer pays in one tap, and then tells a friend to try Bookwisely.
         </p>
         <div className="cd-sky" aria-hidden="true"><span className="cd-cloud c1" /><span className="cd-cloud c2" /></div>
         <div className="cd-ground" aria-hidden="true" />
@@ -201,7 +201,7 @@ const HeroDemo = () => {
                 <div className={`cd-off ${owner.awake ? "gone" : ""}`}><span>B</span></div>
 
                 <div className="cd-appbar">
-                  <span className="cd-logo">B</span><strong>Bookwise</strong>
+                  <span className="cd-logo">B</span><strong>Bookwisely</strong>
                   <em><i className="fa-solid fa-wand-magic-sparkles" /> Smart Fill</em>
                 </div>
 
@@ -282,7 +282,7 @@ const HeroDemo = () => {
               <div className="cd-screen sh">
                 <div className="sh-time">9:41</div>
                 <div className={`sh-card ${phase >= 6 ? "in" : ""} ${paid ? "paid" : ""}`}>
-                  <small><i className="fa-solid fa-file-invoice-dollar" /> New invoice · Bookwise</small>
+                  <small><i className="fa-solid fa-file-invoice-dollar" /> New invoice · Bookwisely</small>
                   <strong>{a.total}</strong>
                   <span>INV-0042 · due in 15 days</span>
                   <div className="sh-btn">{paid ? <><i className="fa-solid fa-circle-check" /> Paid</> : "Pay now"}</div>
@@ -302,15 +302,15 @@ const HeroDemo = () => {
 
         {/* happy customer tells others, owner agrees */}
         <div className={`cd-talk s ${phase === 7 && t >= T.bubS ? "on" : ""}`} aria-hidden="true">So easy! I paid in one tap.</div>
-        <div className={`cd-talk o ${phase === 7 && t >= T.bubO ? "on" : ""}`} aria-hidden="true">Made it in seconds with Bookwise.</div>
+        <div className={`cd-talk o ${phase === 7 && t >= T.bubO ? "on" : ""}`} aria-hidden="true">Made it in seconds with Bookwisely.</div>
 
         {/* the customer texts a friend, the friend joins */}
         <div className={`cd-share ${phase === 8 ? "on" : ""}`} aria-hidden="true">
           <div className="cd-share-h"><span>R</span><div><strong>Friend</strong><small>online</small></div></div>
           <div className="cd-share-b">
-            {shareStep >= 1 && <p className="me">Try Bookwise! Make invoices by voice, photo or message.</p>}
+            {shareStep >= 1 && <p className="me">Try Bookwisely! Make invoices by voice, photo or message.</p>}
             {shareStep >= 2 && <p className="fr">Whoa, that's smart. Signing up now!</p>}
-            {shareStep >= 3 && <p className="sys"><i className="fa-solid fa-circle-check" /> Your friend joined Bookwise</p>}
+            {shareStep >= 3 && <p className="sys"><i className="fa-solid fa-circle-check" /> Your friend joined Bookwisely</p>}
           </div>
         </div>
         {phase === 8 && shareStep >= 3 && (

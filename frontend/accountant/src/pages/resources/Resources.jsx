@@ -10,7 +10,7 @@ import { Context } from '../../context/Context'
 import usePageMeta from '../../landing-page/shared/usePageMeta'
 import { SITE } from '../../config/siteConfig'
 
-// Nodes that orbit the Bookwise logo in the hero visual.
+// Nodes that orbit the Bookwisely logo in the hero visual.
 const orbit = [
   { icon: 'fa-solid fa-file-pdf', color: '#485EB0' },
   { icon: 'fa-brands fa-stripe-s', color: '#485EB0' },
@@ -37,7 +37,11 @@ const Resources = () => {
   const { setShowLoginPopUp } = useContext(Context)
   usePageMeta({
     title: 'Bookwisely Integrations and Resources for GST Billing',
+<<<<<<< HEAD
     description: 'See how Bookwise works with WhatsApp, UPI, email and the tools you already use, plus resources to help you run GST billing for your business.',
+=======
+    description: 'See how Bookwisely works with WhatsApp, UPI, email and the tools you already use, plus resources to help you run GST billing for your business.',
+>>>>>>> 96cfc3bd4246e3a78c6dcdc5182e6e2c016e52f6
     path: '/resources',
   })
   const [tab, setTab] = useState('All')
@@ -53,7 +57,7 @@ const Resources = () => {
         <PageHero
           eyebrow="Integrations"
           title="Plays well with your stack"
-          lead="Connect Bookwise to the tools you already rely on — GST lookup and PDF export today, payments and messaging next."
+          lead="Connect Bookwisely to the tools you already rely on — GST lookup and PDF export today, payments and messaging next."
         >
           <div className="lp-orbit-wrap" style={{ marginTop: 48 }}>
             <div className="lp-orbit">

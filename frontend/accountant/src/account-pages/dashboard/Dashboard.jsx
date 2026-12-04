@@ -67,7 +67,11 @@ const Dashboard = () => {
                 {/* BRAND */}
                 <div className="sidebar-top">
                     <NavLink to="/503/home" className="sidebar-brand" title="Dashboard">
+<<<<<<< HEAD
                         <img src={assests.logo} width="64" height="64" alt="Bookwise" />
+=======
+                        <img src={assests.logo} alt="Bookwisely" />
+>>>>>>> 96cfc3bd4246e3a78c6dcdc5182e6e2c016e52f6
                     </NavLink>
                     <button className="collapse-btn" onClick={() => setCollapse(!collapse)} aria-label="Toggle sidebar">
                         <i className="fa-solid fa-angles-left" />

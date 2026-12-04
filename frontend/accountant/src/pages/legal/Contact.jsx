@@ -28,7 +28,7 @@ const Contact = () => (
 
     <h2>What to include</h2>
     <ul>
-      <li>The email address of your Bookwise account.</li>
+      <li>The email address of your Bookwisely account.</li>
       <li>A short description of what happened and what you expected.</li>
       <li>A screenshot if something looks wrong (please hide sensitive data).</li>
     </ul>

@@ -17,7 +17,7 @@ const values = [
 
 const About = () => {
   const { setShowLoginPopUp } = useContext(Context)
-  usePageMeta({ title: `About ${SITE.name} | Free GST Invoicing for India`, description: 'Bookwise is a GST invoicing tool built for Indian businesses and freelancers. Learn about our mission, vision and what makes us different.', path: '/about' })
+  usePageMeta({ title: `About ${SITE.name} | Free GST Invoicing for India`, description: 'Bookwisely is a GST invoicing tool built for Indian businesses and freelancers. Learn about our mission, vision and what makes us different.', path: '/about' })
 
   return (
     <>
@@ -26,7 +26,7 @@ const About = () => {
         <PageHero
           eyebrow="About us"
           title="Where simplicity meets smart finance"
-          lead="At Bookwise we believe accounting should be simple, smart and stress-free — from GST billing to financial tracking, in one platform."
+          lead="At Bookwisely we believe accounting should be simple, smart and stress-free — from GST billing to financial tracking, in one platform."
         >
         </PageHero>
 
@@ -34,7 +34,7 @@ const About = () => {
         <section className="lp-section lp-section-alt">
           <div className="lp-container">
             <Reveal className="lp-section-head">
-              <span className="lp-eyebrow">Why Bookwise</span>
+              <span className="lp-eyebrow">Why Bookwisely</span>
               <h2>What makes us different</h2>
             </Reveal>
             <div className="lp-grid-3">
@@ -56,7 +56,7 @@ const About = () => {
           <div className="lp-container">
             <Reveal className="lp-section-head">
               <span className="lp-eyebrow">Our story</span>
-              <h2>Grow faster with Bookwise</h2>
+              <h2>Grow faster with Bookwisely</h2>
             </Reveal>
             <div className="lp-mission">
               <Reveal>

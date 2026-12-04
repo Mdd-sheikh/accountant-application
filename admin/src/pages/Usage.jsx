@@ -14,7 +14,7 @@ const Usage = () => {
 
   return (
     <>
-      <div className="page-head"><div><h1>Usage & growth</h1><p>How people actually use Bookwise, where they get stuck, and who needs a nudge.</p></div></div>
+      <div className="page-head"><div><h1>Usage & growth</h1><p>How people actually use Bookwisely, where they get stuck, and who needs a nudge.</p></div></div>
 
       <div className="grid g4">
         <Stat icon="fa-bolt" label="Active today" value={num(u.active.today)} sub="people who used the app today" />

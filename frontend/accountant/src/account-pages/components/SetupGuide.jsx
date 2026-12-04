@@ -139,10 +139,10 @@ const SetupGuide = () => {
   // ---------- welcome ----------
   if (phase === "welcome") {
     return createPortal(
-      <div className="sg-backdrop" role="dialog" aria-modal="true" aria-label="Welcome to Bookwise">
+      <div className="sg-backdrop" role="dialog" aria-modal="true" aria-label="Welcome to Bookwisely">
         <div className="sg-welcome">
           <div className="sg-hero"><i className="fa-solid fa-rocket" /></div>
-          <h2>Welcome to Bookwise 👋</h2>
+          <h2>Welcome to Bookwisely 👋</h2>
           <p>Let's get you ready to send your first invoice. It takes about 3 minutes, and we'll show you exactly where to click.</p>
           <ol className="sg-roadmap">
             {STEPS.map((s) => <li key={s.key}><i className={`fa-solid ${s.icon}`} /> {s.title}</li>)}

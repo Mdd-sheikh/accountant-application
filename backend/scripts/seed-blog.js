@@ -29,7 +29,7 @@ for (const [i, p] of POSTS.entries()) {
     readMinutes: Math.max(1, Math.ceil(words(p.content) / 200)),
     status: draft ? "draft" : "published",
     publishedAt: new Date(base - (POSTS.length - 1 - i) * 60 * 60 * 1000),   // later articles in the list are the newest
-    authorName: "Bookwise Team",
+    authorName: "Bookwisely Team",
   };
   await Post.findOneAndUpdate({ slug: p.slug }, doc, { upsert: true, new: true, setDefaultsOnInsert: true });
   console.log(`${draft ? "saved draft " : "published   "} /blog/${p.slug}`);

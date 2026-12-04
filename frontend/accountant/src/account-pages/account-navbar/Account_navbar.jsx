@@ -51,7 +51,7 @@ const Account_navbar = () => {
     const askLock = useFeature('ask')
     const box = useRef(null)
 
-    const title = pathname.includes('/edit/') ? 'Edit document' : (titles.find(([p]) => pathname.startsWith(p)) || [null, 'Bookwise'])[1]
+    const title = pathname.includes('/edit/') ? 'Edit document' : (titles.find(([p]) => pathname.startsWith(p)) || [null, 'Bookwisely'])[1]
     const name = userinformation?.name || 'Account'
     const initial = name.trim().charAt(0).toUpperCase() || 'A'
 

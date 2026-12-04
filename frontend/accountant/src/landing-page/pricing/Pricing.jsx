@@ -5,7 +5,7 @@ import { Context } from "../../context/Context";
 import { FALLBACK_PLANS, planFeatures, bestYearlySaving, yearlySavingFor } from "../../utils/planBus";
 
 const blurb = {
-  free: "Try Bookwise with your first invoices.",
+  free: "Try Bookwisely with your first invoices.",
   standard: "For growing businesses: GST filing, insights, team and your own invoice design.",
   premium: "Everything, plus Ask your books, bank import, accountant access and voice.",
 };

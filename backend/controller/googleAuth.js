@@ -56,7 +56,7 @@ export const GoogleLogin = async (req, res) => {
         await user.save();
       } else {
         user = await UserRegister.create({
-          name: String(payload.name || email.split("@")[0]).trim().slice(0, 80) || "Bookwise user",
+          name: String(payload.name || email.split("@")[0]).trim().slice(0, 80) || "Bookwisely user",
           email,
           googleId: payload.sub,
         });

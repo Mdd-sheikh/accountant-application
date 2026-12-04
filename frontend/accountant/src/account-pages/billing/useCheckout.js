@@ -38,7 +38,7 @@ const useCheckout = ({ onPaid } = {}) => {
           amount: order.amount,
           currency: order.currency,
           order_id: order.orderId,
-          name: "Bookwise",
+          name: "Bookwisely",
           description: order.description,
           prefill: order.prefill,
           theme: { color: "#485EB0" },

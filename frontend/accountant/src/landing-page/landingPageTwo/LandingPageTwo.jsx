@@ -76,7 +76,7 @@ const LandingPageTwo = () => {
                     </motion.h1>
 
                     <motion.p className="lp-hero-desc" variants={rise}>
-                        Bookwise is GST billing built for Indian businesses. Paste a WhatsApp
+                        Bookwisely is GST billing built for Indian businesses. Paste a WhatsApp
                         order, snap a bill or just speak, and get a ready-to-send invoice. Then
                         track payments, spot late payers and manage your books in one workspace.
                     </motion.p>

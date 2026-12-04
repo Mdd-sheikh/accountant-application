@@ -255,7 +255,7 @@ const ShareModal = ({ open, onClose, kind, item, label }) => {
           <div className="sh-mail">
             <div>
               <b><i className="fa-solid fa-paper-plane" /> Send by email</b>
-              <small>{mailReady === false ? "Email sending isn't set up on the server yet — use WhatsApp or the link instead." : "Sent from Bookwise with the PDF attached."}</small>
+              <small>{mailReady === false ? "Email sending isn't set up on the server yet — use WhatsApp or the link instead." : "Sent from Bookwisely with the PDF attached."}</small>
             </div>
             <div className="sh-mail-btns">
               <button className="ac-btn ac-btn-primary ac-btn-sm" onClick={() => sendMail("send")} disabled={!mailReady || !!mailing}>

@@ -76,7 +76,7 @@ const GettingStarted = () => {
     <section className="ac-card gs">
       <div className="gs-head">
         <div>
-          <h2>Get started with Bookwise</h2>
+          <h2>Get started with Bookwisely</h2>
           <p>{doneCount} of {steps.length} done. Each step takes under a minute.</p>
         </div>
         <button type="button" className="gs-x" onClick={dismiss} aria-label="Hide this checklist" title="Hide"><i className="fa-solid fa-xmark" /></button>

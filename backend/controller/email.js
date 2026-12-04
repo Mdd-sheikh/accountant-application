@@ -36,7 +36,7 @@ export const sendInvoiceEmail = async ({ userId, doc, kind, to, message, templat
   const type = kind === "invoice" ? "invoice" : doc.type;
   const meta = DOC_TYPES[type];
   const number = kind === "invoice" ? doc.invoiceNumber : doc.docNumber;
-  const company = doc.company?.name || "Bookwise";
+  const company = doc.company?.name || "Bookwisely";
 
   if (!doc.shareToken) {
     doc.shareToken = newShareToken();
@@ -70,7 +70,7 @@ export const sendInvoiceEmail = async ({ userId, doc, kind, to, message, templat
       ${link ? `<p><a href="${esc(link)}" style="background:#2a6ef5;color:#fff;padding:11px 20px;border-radius:8px;text-decoration:none;display:inline-block">View ${esc(meta.label.toLowerCase())}</a></p>` : ""}
       <p style="color:#4b5675">Thank you,<br>${esc(company)}</p>
       <hr style="border:0;border-top:1px solid #e6eaf3;margin:22px 0">
-      <p style="font-size:12px;color:#8b94ad">Sent with Bookwise</p>
+      <p style="font-size:12px;color:#8b94ad">Sent with Bookwisely</p>
     </div>`;
 
   const pdf = await renderPDF(doc, type);

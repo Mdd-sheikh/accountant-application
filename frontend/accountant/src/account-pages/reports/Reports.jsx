@@ -203,7 +203,7 @@ const Reports = () => {
                 </tbody>
               </table>
             </div>
-            <p className="rp-note">Indicative summary from your Bookwise data. File returns using your GST portal figures and confirm with your accountant.</p>
+            <p className="rp-note">Indicative summary from your Bookwisely data. File returns using your GST portal figures and confirm with your accountant.</p>
           </>
         )}
 

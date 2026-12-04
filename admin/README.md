@@ -1,7 +1,7 @@
-# Bookwise Admin (super admin dashboard)
+# Bookwisely Admin (super admin dashboard)
 
 A separate web app for the site owner: see revenue (today, this week, this month, this financial year), how people use
-Bookwise, manage users and their plans, change prices and limits, write blog articles and publish them to the website,
+Bookwisely, manage users and their plans, change prices and limits, write blog articles and publish them to the website,
 post an announcement bar, and check that every service is healthy. Same look as the main app (white and `#485EB0`).
 
 ## Sign-in (separate from customer accounts)

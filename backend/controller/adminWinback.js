@@ -49,5 +49,5 @@ export const unsubscribe = async (req, res) => {
 <body style="font-family:Arial,sans-serif;background:#f6f7fb;margin:0;min-height:100vh;display:grid;place-items:center;color:#121212"><div style="background:#fff;border-radius:16px;padding:32px;max-width:420px;margin:16px;text-align:center;box-shadow:0 2px 10px rgba(72,94,176,.12)"><h1 style="font-size:22px;margin:0 0 10px">${title}</h1><p style="color:#444;line-height:1.6">${body}</p></div></body></html>`);
   if (!id) return page("Link not valid", "This unsubscribe link looks incomplete. Please use the link in the latest email.");
   try { await UserRegister.updateOne({ _id: id }, { $set: { marketingOptOut: true } }); } catch { /* an unknown id still shows the same page */ }
-  page("You are unsubscribed", "You will not get these reminder emails from Bookwise any more. You can still use your account as normal.");
+  page("You are unsubscribed", "You will not get these reminder emails from Bookwisely any more. You can still use your account as normal.");
 };
