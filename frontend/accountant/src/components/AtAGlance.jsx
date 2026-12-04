@@ -40,7 +40,8 @@ const follow = (e) => {
   el.style.setProperty("--my", `${e.clientY - r.top}px`);
 };
 
-const AtAGlance = () => {
+/** `definition={false}` leaves out the one-sentence definition (the home page does not show it; other pages do). */
+const AtAGlance = ({ definition = true }) => {
   const { rawPlans } = useContext(Context);
   const plans = rawPlans?.length ? rawPlans : FALLBACK_PLANS;
   const rupees = (key) => `₹${(plans.find((p) => p.key === key) || FALLBACK_PLANS.find((p) => p.key === key)).price.monthly}`;
@@ -53,11 +54,11 @@ const AtAGlance = () => {
           <h2 id="glance-title">Bookwisely at a glance</h2>
         </Reveal>
 
-        <Reveal>
+        {definition && <Reveal>
           <blockquote className="aag-quote">
             <p><strong>Bookwisely is GST billing and invoicing software designed for small businesses, shops, traders and freelancers in India.</strong> It is a web app at bookwisely.in that works on a phone or a computer with nothing to install.</p>
           </blockquote>
-        </Reveal>
+        </Reveal>}
 
         <ClockBlock />
 

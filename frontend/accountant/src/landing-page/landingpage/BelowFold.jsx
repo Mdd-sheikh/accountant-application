@@ -26,7 +26,7 @@ const BelowFold = () => {
     return (
         <>
             <main className="lp lp-below">
-                <AtAGlance />
+                <AtAGlance definition={false} />
                 <LandingPageThree />
                 <WhyBookwise />
                 <LandingPageFive />
