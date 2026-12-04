@@ -7,6 +7,8 @@ const billingOrderSchema = new mongoose.Schema({
     cycle: { type: String, enum: ["monthly", "yearly"], required: true },
     amount: { type: Number, required: true },                 // paise
     razorpayOrderId: { type: String, required: true, unique: true },
+    couponCode: { type: String, default: null },              // set when a discount code was applied
+    discount: { type: Number, default: 0 },                   // paise taken off the plan price
     status: { type: String, enum: ["created", "paid"], default: "created" },
     paymentId: String,
     paidAt: Date,

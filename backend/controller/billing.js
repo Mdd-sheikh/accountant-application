@@ -6,6 +6,8 @@ import { PLANS, PLAN_ORDER, CYCLES, getPlanState, isEnforced, periodEnd } from "
 import { checkMail } from "../utils/mailer.js";
 import { checkAI } from "../utils/ai.js";
 import { whatsappConfigured } from "../utils/whatsapp.js";
+import { Coupon } from "../models/coupon.js";
+import { checkCoupon } from "../utils/coupons.js";
 import { notifySubscriptionPaid } from "../utils/subscriptionNotify.js";
 import { checkCredentials, createOrder, razorpayConfigured, razorpayKeyId, verifyPaymentSignature, verifyWebhookSignature } from "../utils/razorpay.js";
 
@@ -62,16 +64,27 @@ export const createCheckout = async (req, res) => {
     if (!CYCLES.includes(cycle)) return fail(res, 400, "Choose monthly or yearly billing");
 
     const rupees = PLANS[plan].price[cycle];
-    const amount = Math.round(rupees * 100);                 // paise
-    if (!(amount >= 100)) return fail(res, 400, "This plan has no price set");
+    if (!(Math.round(rupees * 100) >= 100)) return fail(res, 400, "This plan has no price set");
+
+    // an optional coupon: the discount is worked out here, never taken from the request
+    let amount = Math.round(rupees * 100);                   // paise
+    let couponCode = null;
+    let discount = 0;
+    if (req.body.coupon) {
+      const r = await checkCoupon({ code: req.body.coupon, userId: req.user._id, plan, cycle, price: rupees });
+      if (r.error) return fail(res, 400, r.error);
+      couponCode = r.coupon.code;
+      discount = r.discount * 100;
+      amount -= discount;
+    }
 
     const order = await createOrder({
       amount,
       receipt: `bw_${String(req.user._id).slice(-8)}_${Date.now()}`.slice(0, 40),
-      notes: { userId: String(req.user._id), plan, cycle },
+      notes: { userId: String(req.user._id), plan, cycle, ...(couponCode ? { coupon: couponCode } : {}) },
     });
 
-    await BillingOrder.create({ userId: req.user._id, plan, cycle, amount, razorpayOrderId: order.id });
+    await BillingOrder.create({ userId: req.user._id, plan, cycle, amount, couponCode, discount, razorpayOrderId: order.id });
 
     res.status(201).json({
       success: true,
@@ -101,6 +114,21 @@ export const createCheckout = async (req, res) => {
   }
 };
 
+// ============ POST /api/billing/coupon  { code, plan, cycle } ============
+// Lets the "Apply" button show the new price before the person pays.
+export const checkCouponCode = async (req, res) => {
+  try {
+    const { code, plan, cycle } = req.body;
+    if (!["standard", "premium"].includes(plan) || !CYCLES.includes(cycle)) return fail(res, 400, "Choose a plan and billing period first");
+    const r = await checkCoupon({ code, userId: req.user._id, plan, cycle, price: PLANS[plan].price[cycle] });
+    if (r.error) return fail(res, 400, r.error);
+    res.status(200).json({
+      success: true, code: r.coupon.code, description: r.coupon.description,
+      original: r.original, discount: r.discount, final: r.final,
+    });
+  } catch (error) { console.error("COUPON CHECK ERROR 👉", error.message); fail(res, 500, "Could not check the coupon"); }
+};
+
 // Marks an order paid and extends the subscription. Safe to call twice (browser + webhook).
 export const activateOrder = async (order, paymentId) => {
   if (order.status === "paid") return false;
@@ -125,6 +153,7 @@ export const activateOrder = async (order, paymentId) => {
   sub.plan = order.plan;
   sub.cycle = order.cycle;
   sub.currentPeriodEnd = periodEnd(start, order.cycle);
+  if (claimed.couponCode) Coupon.updateOne({ code: claimed.couponCode }, { $inc: { usedCount: 1 } }).catch((e) => console.error("COUPON COUNT ERROR 👉", e.message));
   sub.payments.push({ orderId: order.razorpayOrderId, paymentId, plan: order.plan, cycle: order.cycle, amount: order.amount });
   await sub.save();
 

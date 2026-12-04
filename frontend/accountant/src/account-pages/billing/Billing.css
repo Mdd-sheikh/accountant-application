@@ -130,3 +130,12 @@
 .bl-tools li.on { color: var(--ac-ink); background: rgba(72,94,176,0.05); border-color: rgba(72,94,176,0.28); } .bl-tools li.on i { color: #485EB0; }
 .bl-tools li span { flex: 1; min-width: 0; }
 .bl-tools li em { font-style: normal; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: rgba(72,94,176,0.1); color: #121212; }
+
+/* ---------- coupon box ---------- */
+.cp-box { margin: 10px 0 14px; display: grid; justify-items: center; gap: 6px; }
+.cp-form { display: flex; gap: 8px; width: 100%; max-width: 380px; }
+.cp-form input { flex: 1; min-width: 0; min-height: 40px; padding: 0 12px; border: 1.5px solid rgba(72,94,176,0.3); border-radius: 10px; font: inherit; text-transform: uppercase; letter-spacing: .04em; }
+.cp-form input:focus { outline: 2px solid #485EB0; outline-offset: 1px; }
+.cp-ok { margin: 0; font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.cp-err { margin: 0; font-size: 13px; color: #b3261e; }
+.cp-was { opacity: .55; margin-right: 6px; font-size: 15px; }

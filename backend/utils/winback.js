@@ -117,7 +117,7 @@ export const buildEmail = ({ name, hasInvoices, outstanding, openCount, site, un
       <p>${intro}</p>
       <ul style="padding-left:20px">${tips.map((t) => `<li style="margin:6px 0">${t}</li>`).join("")}</ul>
       <p style="margin:26px 0">${button(`${site}/503/home`, hasInvoices ? "Open Bookwise" : "Make my first invoice")}</p>
-      <p style="font-size:13px;color:#5b6377">Free to start, with paid plans from ₹30 a month. Just reply to this email if you need a hand.</p>
+      <p style="font-size:13px;color:#5b6377">Free to start, with paid plans from ₹75 a month. Just reply to this email if you need a hand.</p>
     </div>
     <p style="font-size:12px;color:#6b7390;text-align:center;margin-top:16px">You are receiving this because you have a Bookwise account.${unsubscribeUrl ? ` <a href="${esc(unsubscribeUrl)}" style="color:#6b7390">Unsubscribe</a>` : ""}</p>
   </div>`;
@@ -126,7 +126,7 @@ export const buildEmail = ({ name, hasInvoices, outstanding, openCount, site, un
     intro.replace(/<[^>]+>/g, ""), "",
     ...tips.map((t) => `- ${t.replace(/<[^>]+>/g, "")}`), "",
     `Open Bookwise: ${site}/503/home`, "",
-    "Free to start, with paid plans from ₹30 a month.",
+    "Free to start, with paid plans from ₹75 a month.",
     unsubscribeUrl ? `Unsubscribe: ${unsubscribeUrl}` : "",
   ].join("\n");
   return { subject, html, text };
@@ -158,7 +158,7 @@ export const runWinback = async ({ max = 40, force = false, apiBase = "", siteHi
   const hour = istHour();
   if (!force && (hour < 10 || hour >= 20)) return { eligible: 0, sent: 0, failed: 0 };
 
-  const site = siteOrigin(siteHint) || "https://bookwisely.netlify.app";
+  const site = siteOrigin(siteHint) || "https://bookwisely.in";
   const due = await UserRegister.find(filterFor(s)).sort({ lastSeenAt: 1 }).limit(max).select("name email nudgeCount lastNudgeAt");
   let sent = 0, failed = 0;
   for (const u of due) {
@@ -181,7 +181,7 @@ export const runWinback = async ({ max = 40, force = false, apiBase = "", siteHi
 
 /** A sample email sent only to the address you give, changing nothing. */
 export const sendWinbackTest = async ({ to, variant = "new", apiBase = "", siteHint = "" }) => {
-  const site = siteOrigin(siteHint) || "https://bookwisely.netlify.app";
+  const site = siteOrigin(siteHint) || "https://bookwisely.in";
   const hasInvoices = variant === "active";
   const mail = buildEmail({ name: "Anil Sharma", hasInvoices, outstanding: hasInvoices ? 12500 : 0, openCount: hasInvoices ? 3 : 0, site, unsubscribeUrl: apiBase ? `${apiBase}/api/public/unsubscribe/test` : "" });
   await sendMail({ to, subject: `[Test] ${mail.subject}`, html: mail.html, text: mail.text, fromName: "Bookwise" });

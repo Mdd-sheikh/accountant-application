@@ -22,6 +22,7 @@ const GROUPS = [
   ] },
   { label: "Control", items: [
     { to: "/plans", label: "Plans & features", icon: "fa-sliders" },
+    { to: "/coupons", label: "Coupons", icon: "fa-ticket" },
     { to: "/system", label: "System health", icon: "fa-heart-pulse" },
     { to: "/audit", label: "Audit log", icon: "fa-list-check" },
   ] },

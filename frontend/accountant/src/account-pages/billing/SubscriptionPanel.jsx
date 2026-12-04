@@ -3,6 +3,7 @@ import axios from "axios";
 import "./Billing.css";
 import { Context } from "../../context/Context";
 import useCheckout from "./useCheckout";
+import CouponBox, { useCoupon } from "./CouponBox";
 import { PLAN_ORDER, planFeatures, bestYearlySaving, yearlySavingFor } from "../../utils/planBus";
 import { FEATURE_LABELS, FEATURE_MIN, planIncludes, planNameFor } from "../../utils/useFeature";
 import { toast } from "react-toastify";
@@ -28,7 +29,8 @@ const SubscriptionPanel = () => {
   useEffect(() => { loadHistory(); }, [loadHistory]);
   useEffect(() => { loadAllData(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const { start, busy } = useCheckout({ onPaid: () => loadHistory() });
+  const { start, busy } = useCheckout({ onPaid: () => { loadHistory(); coupon.clear(); } });
+  const coupon = useCoupon(plans, cycle);
 
   // owner-only: asks the server whether Razorpay accepts its keys
   const [checking, setChecking] = useState(false);
@@ -183,29 +185,36 @@ const SubscriptionPanel = () => {
         </div>
       </div>
 
+      {planInfo && canPay && paymentsOn && <CouponBox coupon={coupon} disabled={!!busy} />}
+
       <div className="bl-plans">
         {plans.map((p) => {
           const isCurrent = !!planInfo && p.key === current && (p.key === "free" || planInfo.active);
           const lower = !!planInfo && planInfo.active && PLAN_ORDER.indexOf(p.key) < PLAN_ORDER.indexOf(current);
           const price = p.price[cycle];
+          const off = coupon.results[p.key];
+          const hasOff = !!off && !off.error;
+          const payPrice = hasOff ? off.final : price;
           const key = `${p.key}:${cycle}`;
           return (
             <article key={p.key} className={`bl-plan ${p.key === "standard" ? "pop" : ""} ${isCurrent ? "cur" : ""}`}>
               {p.key === "standard" && <span className="up-tag">Most popular</span>}
               {isCurrent && <span className="bl-cur-tag">Your plan</span>}
               <h3>{p.name}</h3>
-              <div className="up-price"><b>{price === 0 ? "Free" : `₹${price}`}</b>{price > 0 && <span>/{cycle === "yearly" ? "year" : "month"}</span>}</div>
+              <div className="up-price">{hasOff && <s className="cp-was">₹{price}</s>}<b>{price === 0 ? "Free" : `₹${payPrice}`}</b>{price > 0 && <span>/{cycle === "yearly" ? "year" : "month"}</span>}</div>
+              {hasOff && <small className="bl-save">Coupon {coupon.code} saves ₹{off.discount}</small>}
+              {coupon.code && off?.error && <small className="cp-err">{off.error}</small>}
               {price > 0 && cycle === "yearly" && (yearlySavingFor(p) > 0 ? <small className="bl-save">₹{yearlySavingFor(p)} saved vs paying monthly</small> : <small className="bl-save">₹{Math.round(price / 12)} a month, billed once a year</small>)}
               <ul>{planFeatures(p).map((f) => <li key={f}><i className="fa-solid fa-check" />{f}</li>)}</ul>
               {p.key === "free" ? (
                 <button className="ac-btn ac-btn-ghost" disabled>{isCurrent ? "Your current plan" : "Included for everyone"}</button>
               ) : (
-                <button className={`ac-btn ${isCurrent ? "ac-btn-ghost" : "ac-btn-primary"}`} disabled={!canPay || !paymentsOn || !!busy || lower} onClick={() => start(p.key, cycle)}>
+                <button className={`ac-btn ${isCurrent ? "ac-btn-ghost" : "ac-btn-primary"}`} disabled={!canPay || !paymentsOn || !!busy || lower} onClick={() => start(p.key, cycle, coupon.codeFor(p.key))}>
                   {busy === key ? "Opening payment…"
                     : !planInfo ? "Unavailable right now"
-                    : isCurrent ? `Renew ${p.name} · ₹${price}`
+                    : isCurrent ? `Renew ${p.name} · ₹${payPrice}`
                     : lower ? "Included in your plan"
-                    : `Buy ${p.name} · ₹${price}`}
+                    : `Buy ${p.name} · ₹${payPrice}`}
                 </button>
               )}
             </article>

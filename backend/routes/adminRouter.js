@@ -10,6 +10,7 @@ import {
   listSubscriptions, listPayments, listActivity, listAudit, getPlanSettings, savePlanSettings, resetPlans,
   getAnnouncement, saveAnnouncement, systemStatus, reloadSettings,
 } from "../controller/adminData.js";
+import { listCoupons, createCoupon, updateCoupon, deleteCoupon } from "../controller/adminCoupons.js";
 import { getWinbackInfo, saveWinbackSettings, testWinback, sendWinbackNow } from "../controller/adminWinback.js";
 import { adminListPosts, adminGetPost, adminSavePost, adminDeletePost, adminUploadImage } from "../controller/blog.js";
 
@@ -46,6 +47,11 @@ router.get("/audit", listAudit);
 router.get("/plans", getPlanSettings);
 router.put("/plans", savePlanSettings);
 router.post("/plans/reset", resetPlans);
+
+router.get("/coupons", listCoupons);
+router.post("/coupons", createCoupon);
+router.put("/coupons/:id", updateCoupon);
+router.delete("/coupons/:id", deleteCoupon);
 
 router.get("/winback", getWinbackInfo);
 router.put("/winback", saveWinbackSettings);
