@@ -55,6 +55,7 @@ const BASE_TOPICS = [
     links: [
       { to: "/billing", label: "Compare plans and prices" },
       { to: "/gst-invoice-generator", label: "GST invoice generator" },
+      { to: "/blog/free-gst-billing-software-for-pc-and-mobile", label: "Free GST billing software: 8 things to check before you choose" },
       { to: "/blog/how-to-create-a-demo-account-in-bookwise", label: "Try the demo account" },
     ],
   },
