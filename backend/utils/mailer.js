@@ -2,7 +2,7 @@ import nodemailer from "nodemailer";
 
 // Email is optional: it works once these variables are set on the server.
 //   SMTP_HOST, SMTP_PORT (default 587), SMTP_USER, SMTP_PASS
-//   MAIL_FROM (optional, e.g. "Bookwisely <billing@yourdomain.com>")
+//   MAIL_FROM (optional, e.g. "Bookwise <billing@yourdomain.com>")
 //   FRONTEND_URL (optional, the public site address used in share links)
 
 export const mailConfigured = () =>

@@ -69,11 +69,7 @@ const Landing_navbar = ({ setShowLoginPopUp }) => {
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
         <NavLink to="/" className="nav-logo" onClick={() => setIsMobile(false)}>
-<<<<<<< HEAD
-          <img src={assests.logo} width="64" height="64" alt="Bookwise" />
-=======
-          <img src={assests.logo} alt="Bookwisely" />
->>>>>>> 96cfc3bd4246e3a78c6dcdc5182e6e2c016e52f6
+          <img src={assests.logo} width="64" height="64" alt="Bookwisely" />
         </NavLink>
 
         {/* DESKTOP MENU */}

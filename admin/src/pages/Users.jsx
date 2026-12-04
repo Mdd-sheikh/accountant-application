@@ -64,7 +64,7 @@ export const UserDrawer = ({ id, onClose, onChanged }) => {
           </div></div>
 
           <div className="card">
-            <h3 style={{ marginBottom: 10 }}>How they use Bookwisely</h3>
+            <h3 style={{ marginBottom: 10 }}>How they use Bookwise</h3>
             <div className="chips">
               {[["Invoices", data.usage.invoices], ["Customers", data.usage.customers], ["Items", data.usage.items], ["Expenses", data.usage.expenses], ["Purchases", data.usage.purchases], ["Team members", data.team.length]].map(([k, v]) => (
                 <span key={k} className="badge">{k}: <b>{num(v)}</b></span>

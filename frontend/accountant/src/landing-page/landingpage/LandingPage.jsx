@@ -19,13 +19,8 @@ import usePageMeta from '../shared/usePageMeta'
 const LandingPage = () => {
     const { setShowLoginPopUp } = useContext(Context)
     usePageMeta({
-<<<<<<< HEAD
         title: 'Bookwisely: GST Billing Software & Invoice Generator for India',
-        description: 'Bookwisely (Bookwise) is GST billing software. Create GST invoices in under a minute from a WhatsApp message, a bill photo or your voice. Free to start, plans from ₹75 a month.',
-=======
-        title: 'GST Billing Software & Invoice Generator for India | Bookwisely',
-        description: 'Create GST invoices in under a minute from a WhatsApp message, a bill photo or your voice. Free to start, plans from ₹30 a month. Built for Indian small businesses.',
->>>>>>> 96cfc3bd4246e3a78c6dcdc5182e6e2c016e52f6
+        description: 'Bookwisely (Bookwisely) is GST billing software. Create GST invoices in under a minute from a WhatsApp message, a bill photo or your voice. Free to start, plans from ₹75 a month.',
         path: '/',
     })
 

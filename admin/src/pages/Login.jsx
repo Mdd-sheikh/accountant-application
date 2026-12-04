@@ -24,7 +24,7 @@ const Login = () => {
     <div className="login">
       <form className="card login-card" onSubmit={submit}>
         <div>
-          <img src="/bookwise-logo.svg" alt="Bookwisely" />
+          <img src="/bookwise-logo.svg" alt="Bookwise" />
           <h1 style={{ marginTop: 14 }}>Super admin</h1>
           <p className="muted" style={{ marginTop: 4 }}>Sign in to manage users, plans, revenue and the blog.</p>
         </div>

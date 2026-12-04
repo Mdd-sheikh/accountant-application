@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<<<<<<< HEAD
   <url>
     <loc>https://bookwisely.in/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.5</priority>
+    <priority>1.0</priority>
   </url>
   <url>
     <loc>https://bookwisely.in/gst_billing</loc>
@@ -163,33 +162,4 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
-=======
-  <url><loc>https://bookwisely.in/</loc></url>
-  <url><loc>https://bookwisely.in/gst_billing</loc></url>
-  <url><loc>https://bookwisely.in/accounting</loc></url>
-  <url><loc>https://bookwisely.in/billing</loc></url>
-  <url><loc>https://bookwisely.in/resources</loc></url>
-  <url><loc>https://bookwisely.in/guides</loc></url>
-  <url><loc>https://bookwisely.in/blog</loc></url>
-  <url><loc>https://bookwisely.in/blog/how-to-create-a-demo-account-in-bookwise</loc></url>
-  <url><loc>https://bookwisely.in/blog/how-to-create-a-gst-invoice-in-bookwise-step-by-step</loc></url>
-  <url><loc>https://bookwisely.in/blog/create-gst-invoice-from-whatsapp-message-smart-fill</loc></url>
-  <url><loc>https://bookwisely.in/blog/share-gst-invoice-collect-upi-payment-follow-up</loc></url>
-  <url><loc>https://bookwisely.in/blog/create-gst-invoice-by-speaking-hindi-english</loc></url>
-  <url><loc>https://bookwisely.in/blog/create-gst-invoice-from-photo-of-a-bill</loc></url>
-  <url><loc>https://bookwisely.in/blog/how-to-add-team-members-in-bookwise</loc></url>
-  <url><loc>https://bookwisely.in/blog/bookwise-team-roles-and-activity-log-explained</loc></url>
-  <url><loc>https://bookwisely.in/blog/how-to-give-your-accountant-access-to-your-books</loc></url>
-  <url><loc>https://bookwisely.in/blog/bookwise-premium-plan-features-and-price</loc></url>
-  <url><loc>https://bookwisely.in/blog/gst-invoicing-software-from-30-rupees-a-month</loc></url>
-  <url><loc>https://bookwisely.in/about</loc></url>
-  <url><loc>https://bookwisely.in/contact</loc></url>
-  <url><loc>https://bookwisely.in/privacy-policy</loc></url>
-  <url><loc>https://bookwisely.in/terms-of-service</loc></url>
-  <url><loc>https://bookwisely.in/guides/what-is-a-gst-invoice</loc></url>
-  <url><loc>https://bookwisely.in/guides/cgst-sgst-igst-explained</loc></url>
-  <url><loc>https://bookwisely.in/guides/hsn-and-sac-codes</loc></url>
-  <url><loc>https://bookwisely.in/guides/gst-invoice-numbering-rules</loc></url>
-  <url><loc>https://bookwisely.in/guides/create-gst-invoice-with-bookwise</loc></url>
->>>>>>> 96cfc3bd4246e3a78c6dcdc5182e6e2c016e52f6
 </urlset>

@@ -6,7 +6,7 @@ export const SAMPLE = {
   slug: "how-to-create-a-gst-invoice-in-under-a-minute",
   excerpt: "A GST invoice doesn't have to be slow or stressful. Here is what a valid invoice needs, how to make one in about a minute, and the seven mistakes that cause the most trouble.",
   tags: "gst, invoicing, guide",
-  seoTitle: "How to Create a GST Invoice in Under a Minute | Bookwisely",
+  seoTitle: "How to Create a GST Invoice in Under a Minute | Bookwise",
   seoDescription: "What a valid GST invoice must contain, how to create one in about a minute from a WhatsApp message, and 7 common GST invoice mistakes to avoid.",
   content: `If you run a business in India, you create invoices all the time. Done by hand or in a spreadsheet, each one can take ten minutes, and one wrong field can mean a rejected claim or an awkward call with your customer.
 
@@ -34,7 +34,7 @@ When you sell **within the same state**, the tax is split into CGST and SGST, ha
 
 You don't need to type everything in again for every sale:
 
-1. **Start from what you already have.** A customer sends an order on WhatsApp? Paste the message into Bookwisely, or snap a photo of the paper bill. It picks out the customer, items, prices and GST for you to check.
+1. **Start from what you already have.** A customer sends an order on WhatsApp? Paste the message into Bookwise, or snap a photo of the paper bill. It picks out the customer, items, prices and GST for you to check.
 2. **Pick your customer and items.** They are saved after the first time, so regular customers take two taps.
 3. **Check the tax.** The right split is worked out from your state and the place of supply.
 4. **Send it.** Share the PDF on WhatsApp or email in one tap, with a payment link and UPI QR so you get paid faster.

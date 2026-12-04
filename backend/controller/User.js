@@ -274,7 +274,7 @@ export const ForgotPassword = async (req, res) => {
                 const link = `${origin}/reset-password/${token}`;
                 await sendMail({
                     to: user.email,
-                    subject: "Reset your Bookwisely password",
+                    subject: "Reset your Bookwise password",
                     text: `Hello ${user.name},\n\nUse this link to choose a new password (valid for one hour):\n${link}\n\nIf you did not ask for this, you can ignore this email.`,
                     html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#111936;line-height:1.6">
                       <p>Hello ${String(user.name).replace(/</g, "&lt;")},</p>

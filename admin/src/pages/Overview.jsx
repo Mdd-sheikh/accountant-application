@@ -27,7 +27,7 @@ const Overview = () => {
 
   return (
     <>
-      <div className="page-head"><div><h1>Overview</h1><p>How Bookwisely is doing, right now.</p></div></div>
+      <div className="page-head"><div><h1>Overview</h1><p>How Bookwise is doing, right now.</p></div></div>
 
       {alerts.length > 0 && (
         <div className="grid" style={{ gap: 10 }}>

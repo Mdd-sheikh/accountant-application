@@ -45,7 +45,7 @@ const Layout = () => {
       <aside className={`side ${open ? "open" : ""}`} aria-label="Admin menu">
         <div className="side-top">
           <img src="/bookwise-logo.svg" alt="" />
-          <div><b>Bookwisely</b><small>Super admin</small></div>
+          <div><b>Bookwise</b><small>Super admin</small></div>
         </div>
         <nav className="nav">
           {GROUPS.map((g) => (

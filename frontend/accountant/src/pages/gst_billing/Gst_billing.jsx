@@ -25,11 +25,7 @@ const Gst_billing = () => {
   const { setShowLoginPopUp } = useContext(Context)
   usePageMeta({
     title: 'GST Billing Software Features: Invoices, GST Filing, Reminders | Bookwisely',
-<<<<<<< HEAD
-    description: 'GST tax invoices with CGST, SGST and IGST, PDF download, UPI payment QR, payment reminders, GST filing helper, team access and more. See every Bookwise feature.',
-=======
     description: 'GST tax invoices with CGST, SGST and IGST, PDF download, UPI payment QR, payment reminders, GST filing helper, team access and more. See every Bookwisely feature.',
->>>>>>> 96cfc3bd4246e3a78c6dcdc5182e6e2c016e52f6
     path: '/gst_billing',
   })
 

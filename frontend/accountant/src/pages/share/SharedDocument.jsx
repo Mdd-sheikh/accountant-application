@@ -35,11 +35,7 @@ const SharedDocument = () => {
   return (
     <div className="sd">
       <header className="sd-top">
-<<<<<<< HEAD
-        <img src={assests.logo} width="64" height="64" alt="Bookwise" />
-=======
-        <img src={assests.logo} alt="Bookwisely" />
->>>>>>> 96cfc3bd4246e3a78c6dcdc5182e6e2c016e52f6
+        <img src={assests.logo} width="64" height="64" alt="Bookwisely" />
         {doc && <a className="sd-btn" href={pdfUrl}><i className="fa-solid fa-download" /> Download PDF</a>}
       </header>
 

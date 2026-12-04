@@ -34,7 +34,7 @@ const emailHtml = (user, r, link) => `
       <div style="font-size:24px;font-weight:700;margin-top:4px">Thank you, ${esc(user.name)}!</div>
     </div>
     <div style="border:1px solid #e6eaf3;border-top:0;border-radius:0 0 16px 16px;padding:24px 28px">
-      <p>Your <b>Bookwisely ${esc(r.planName)}</b> plan is now active.</p>
+      <p>Your <b>Bookwise ${esc(r.planName)}</b> plan is now active.</p>
       <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px">
         <tr><td style="padding:9px 0;color:#8b94ad">Plan</td><td style="text-align:right"><b>${esc(r.planName)} · ${r.cycle === "yearly" ? "1 year" : "1 month"}</b></td></tr>
         <tr><td style="padding:9px 0;color:#8b94ad;border-top:1px solid #eef1f8">Amount paid</td><td style="text-align:right;border-top:1px solid #eef1f8"><b>${inr(r.amount)}</b></td></tr>
@@ -46,7 +46,7 @@ const emailHtml = (user, r, link) => `
       ${link ? `<p style="text-align:center;margin:22px 0 6px"><a href="${esc(link)}" style="background:#2a6ef5;color:#fff;padding:12px 26px;border-radius:10px;text-decoration:none;display:inline-block;font-weight:700">View my subscription</a></p>` : ""}
       <p style="color:#8b94ad;font-size:13px;margin-top:22px">Keep this email as your payment receipt. We'll remind you before your plan ends — renewing early adds time after the current end date, so you never lose any.</p>
     </div>
-    <p style="text-align:center;color:#8b94ad;font-size:12px;margin-top:14px">Sent by Bookwisely</p>
+    <p style="text-align:center;color:#8b94ad;font-size:12px;margin-top:14px">Sent by Bookwise</p>
   </div>`;
 
 /**
@@ -75,16 +75,16 @@ export const notifySubscriptionPaid = async ({ order, paymentId, sub }) => {
       const origin = siteOrigin("");
       await sendMail({
         to: user.email,
-        subject: `Payment received — Bookwisely ${receipt.planName} plan`,
+        subject: `Payment received — Bookwise ${receipt.planName} plan`,
         text: [
           `Hello ${user.name},`, "",
-          `We received your payment of ${inr(receipt.amount)} for the Bookwisely ${receipt.planName} plan (${receipt.cycle}).`,
+          `We received your payment of ${inr(receipt.amount)} for the Bookwise ${receipt.planName} plan (${receipt.cycle}).`,
           `Plan started: ${receipt.startedOn ? day(receipt.startedOn) : "-"}`,
           `Valid until: ${receipt.expiresOn ? day(receipt.expiresOn) : "-"}`,
           `Payment ID: ${paymentId}`, "", "Thank you!",
         ].join("\n"),
         html: emailHtml(user, receipt, origin ? `${origin}/503/billing` : ""),
-        fromName: "Bookwisely",
+        fromName: "Bookwise",
       });
       result.email = "sent";
       result.emailTo = maskEmail(user.email);
@@ -113,9 +113,9 @@ export const notifySubscriptionPaid = async ({ order, paymentId, sub }) => {
 // ---------- expiry reminders ----------
 const expiryCopy = (plan, date, stage) =>
   stage.name === "expired"
-    ? { subject: `Your Bookwisely ${plan} plan has expired`, head: "Your plan has expired", body: `Your ${plan} plan ended on ${date}, so the Free limits apply again. Renew any time to get your limits back.` }
+    ? { subject: `Your Bookwise ${plan} plan has expired`, head: "Your plan has expired", body: `Your ${plan} plan ended on ${date}, so the Free limits apply again. Renew any time to get your limits back.` }
     : {
-        subject: stage.name === "tomorrow" ? `Your Bookwisely ${plan} plan ends tomorrow` : `Your Bookwisely ${plan} plan ends in ${stage.daysLeft} days`,
+        subject: stage.name === "tomorrow" ? `Your Bookwise ${plan} plan ends tomorrow` : `Your Bookwise ${plan} plan ends in ${stage.daysLeft} days`,
         head: stage.name === "tomorrow" ? "Your plan ends tomorrow" : `Your plan ends in ${stage.daysLeft} days`,
         body: `Your ${plan} plan is valid until ${date}. Renew before then and the extra time is added after your current end date, so you lose nothing.`,
       };
@@ -141,7 +141,7 @@ export const notifySubscriptionExpiry = async ({ user, sub, stage }) => {
             <p>Hello ${esc(user.name)},</p><p>${esc(c.body)}</p>
             ${link ? `<p style="text-align:center;margin:22px 0 6px"><a href="${esc(link)}" style="background:#2a6ef5;color:#fff;padding:12px 26px;border-radius:10px;text-decoration:none;display:inline-block;font-weight:700">Renew my plan</a></p>` : ""}
           </div></div>`,
-        fromName: "Bookwisely",
+        fromName: "Bookwise",
       });
       result.email = "sent";
     } catch (err) {

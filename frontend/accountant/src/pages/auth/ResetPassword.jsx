@@ -38,11 +38,7 @@ const ResetPassword = () => {
   return (
     <div className="rp-page">
       <div className="rp-card">
-<<<<<<< HEAD
-        <img src={assests.logo} width="64" height="64" alt="Bookwise" />
-=======
-        <img src={assests.logo} alt="Bookwisely" />
->>>>>>> 96cfc3bd4246e3a78c6dcdc5182e6e2c016e52f6
+        <img src={assests.logo} width="64" height="64" alt="Bookwisely" />
         {done ? (
           <>
             <div className="rp-ok"><i className="fa-solid fa-circle-check" /></div>

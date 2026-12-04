@@ -1,6 +1,6 @@
 // Portal-ready JSON for e-invoicing (IRP schema 1.1) and e-way bills (bulk upload).
 //
-// Bookwisely does NOT talk to the government systems: these files are prepared so
+// Bookwise does NOT talk to the government systems: these files are prepared so
 // they can be uploaded on the e-invoice (IRP) or e-way bill portal, which then
 // issue the IRN / e-way bill number. Always review the warnings before uploading.
 
@@ -12,7 +12,7 @@ import { round2, toNum } from "../utils/invoiceStatus.js";
 
 const GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
-// Bookwisely unit -> government UQC
+// Bookwise unit -> government UQC
 const UQC = {
   PCS: "PCS", NOS: "NOS", KG: "KGS", KGS: "KGS", GM: "GMS", LTR: "LTR", MTR: "MTR", BOX: "BOX",
   BAG: "BAG", BAL: "BAL", SET: "SET", HRS: "OTH", OTH: "OTH",

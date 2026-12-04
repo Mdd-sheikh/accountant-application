@@ -10,7 +10,7 @@
 // The template body must have exactly four variables, in this order:
 //   {{1}} customer name   {{2}} plan name   {{3}} amount paid   {{4}} valid-until date
 // Suggested text (category: Utility):
-//   "Hi {{1}}, we received your Bookwisely {{2}} plan payment of {{3}}. Your plan is active until {{4}}. Thank you!"
+//   "Hi {{1}}, we received your Bookwise {{2}} plan payment of {{3}}. Your plan is active until {{4}}. Thank you!"
 
 import axios from "axios";
 
@@ -21,7 +21,7 @@ export const whatsappConfigured = () =>
 
 // Expiry reminder template (optional): WHATSAPP_EXPIRY_TEMPLATE with three variables:
 //   {{1}} customer name   {{2}} plan name   {{3}} expiry date
-//   "Hi {{1}}, your Bookwisely {{2}} plan ends on {{3}}. Renew in Plan & billing to keep your limits. Thank you!"
+//   "Hi {{1}}, your Bookwise {{2}} plan ends on {{3}}. Renew in Plan & billing to keep your limits. Thank you!"
 export const whatsappExpiryConfigured = () =>
   !!(clean(process.env.WHATSAPP_TOKEN) && clean(process.env.WHATSAPP_PHONE_NUMBER_ID) && clean(process.env.WHATSAPP_EXPIRY_TEMPLATE));
 
