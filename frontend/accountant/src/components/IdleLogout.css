@@ -1,0 +1,12 @@
+/* the "still there?" warning shown before an idle sign-out */
+.idl-back { position: fixed; inset: 0; z-index: 3500; display: grid; place-items: center; padding: 20px; background: rgba(18, 18, 18, 0.55); backdrop-filter: blur(3px); }
+.idl-card { width: min(420px, 100%); background: #fff; border-radius: 18px; padding: 28px 26px 24px; text-align: center; box-shadow: 0 24px 60px rgba(18, 18, 18, 0.35); color: #121212; }
+.idl-ico { display: inline-grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: rgba(72, 94, 176, 0.1); color: #485EB0; font-size: 22px; margin-bottom: 12px; }
+.idl-card h2 { margin: 0 0 8px; font-size: 22px; color: #121212; }
+.idl-card p { margin: 0 0 20px; line-height: 1.6; color: rgba(18, 18, 18, 0.75); font-size: 15px; }
+.idl-card b { font-variant-numeric: tabular-nums; color: #485EB0; }
+.idl-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.idl-actions button { font: inherit; font-weight: 700; padding: 11px 20px; border-radius: 11px; cursor: pointer; border: 1.5px solid #485EB0; }
+.idl-primary { background: #485EB0; color: #fff; }
+.idl-ghost { background: #fff; color: #485EB0; }
+.idl-actions button:focus-visible { outline: 3px solid rgba(72, 94, 176, 0.4); outline-offset: 2px; }

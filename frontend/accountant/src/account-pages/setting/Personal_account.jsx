@@ -9,6 +9,7 @@ import Modal from "../components/Modal";
 import useRole from "../../utils/useRole";
 import { apiError, authHeaders, formatDate } from "../../utils/format";
 import { isPlanError } from "../../utils/planBus";
+import { IDLE_OPTIONS, IDLE_WARN_SECONDS, getIdleMinutes, setIdleMinutes, idleLabel } from "../../utils/idleSettings";
 import SubscriptionPanel from "../billing/SubscriptionPanel";
 import DigestTab from "./DigestTab";
 import AccountantTab from "./AccountantTab";
@@ -481,7 +482,66 @@ const ActivityTab = ({ API_URL }) => {
 };
 
 /* --------------------------------------------------------------- security */
-const SecurityTab = ({ API_URL }) => {
+const SecurityTab = ({ API_URL }) => (
+  <>
+    <PasswordCard API_URL={API_URL} />
+    <SessionsCard API_URL={API_URL} />
+  </>
+);
+
+/** Automatic sign-out when this device is left alone, and signing out every other device. */
+const SessionsCard = ({ API_URL }) => {
+  const [idle, setIdle] = useState(getIdleMinutes);
+  const [ask, setAsk] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const pick = (e) => {
+    const n = parseInt(e.target.value, 10);
+    setIdle(n);
+    setIdleMinutes(n);
+    toast.success(n ? `This device will sign out after ${idleLabel(n)} of inactivity.` : "Automatic sign-out is off on this device.");
+  };
+
+  const others = async () => {
+    setBusy(true);
+    try {
+      const { data } = await axios.post(`${API_URL}/user/logout-others`, {}, authHeaders());
+      if (data.token) localStorage.setItem("token", data.token);            // this device stays signed in with a fresh sign-in
+      toast.success(data.message || "All your other devices were signed out.");
+      setAsk(false);
+    } catch (err) { toast.error(apiError(err)); } finally { setBusy(false); }
+  };
+
+  return (
+    <section className="ac-card st-card">
+      <h2>Sessions and privacy</h2>
+      <p className="st-sub">Keep your books private if a device is left open, shared or lost.</p>
+
+      <div className="st-row">
+        <label htmlFor="st-idle"><b>Sign out automatically when I am away</b></label>
+        <select id="st-idle" className="ac-select" style={{ maxWidth: 280 }} value={idle} onChange={pick}>
+          {IDLE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
+        <small>Applies to this device only. You get a {IDLE_WARN_SECONDS}-second warning first, so nothing is lost by accident.</small>
+      </div>
+
+      <div className="st-row">
+        <b>Sign out other devices</b>
+        <small>Signs you out on every other phone, computer and browser. You stay signed in here. Changing your password does this too.</small>
+        {ask ? (
+          <div className="st-actions">
+            <button className="ac-btn ac-btn-primary" onClick={others} disabled={busy}>{busy ? "Signing out…" : "Yes, sign them out"}</button>
+            <button className="ac-btn ac-btn-ghost" onClick={() => setAsk(false)} disabled={busy}>Cancel</button>
+          </div>
+        ) : (
+          <div className="st-actions"><button className="ac-btn ac-btn-ghost" onClick={() => setAsk(true)}><i className="fa-solid fa-right-from-bracket" /> Sign out other devices</button></div>
+        )}
+      </div>
+    </section>
+  );
+};
+
+const PasswordCard = ({ API_URL }) => {
   const [f, setF] = useState({ currentPassword: "", newPassword: "", confirm: "" });
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
@@ -501,8 +561,9 @@ const SecurityTab = ({ API_URL }) => {
     if (f.newPassword !== f.confirm) return toast.error("The two new passwords do not match");
     setBusy(true);
     try {
-      await axios.put(`${API_URL}/user/password`, { currentPassword: f.currentPassword, newPassword: f.newPassword }, authHeaders());
-      toast.success("Password changed");
+      const { data } = await axios.put(`${API_URL}/user/password`, { currentPassword: f.currentPassword, newPassword: f.newPassword }, authHeaders());
+      if (data.token) localStorage.setItem("token", data.token);            // other devices are signed out; this one keeps going
+      toast.success(data.message || "Password changed");
       setF({ currentPassword: "", newPassword: "", confirm: "" });
     } catch (err) { toast.error(apiError(err)); } finally { setBusy(false); }
   };

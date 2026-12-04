@@ -1,4 +1,5 @@
 import axios from "axios";
+import { toast } from "react-toastify";
 import { createContext, useState, useEffect, useMemo } from "react";
 import { emitUpgrade, FALLBACK_PLANS, isPlanError, onUpgrade } from "../utils/planBus";
 
@@ -109,11 +110,26 @@ const ContextProvider = ({ children }) => {
             (r) => r,
             (err) => {
                 if (isPlanError(err)) emitUpgrade(err.response.data);
+                // the sign-in is no longer valid (it ran out, or it was signed out from another device): start again, with a reason
+                if (err.response?.status === 401 && err.response?.data?.code === "AUTH" && localStorage.getItem("token")) {
+                    const said = String(err.response.data.message || "");
+                    localStorage.removeItem("token");
+                    try { sessionStorage.setItem("bw_notice", /signed out/i.test(said) ? said : "Your session ended. Please sign in again."); } catch { /* ignore */ }
+                    window.location.href = "/";
+                }
                 return Promise.reject(err);
             }
         );
         const off = onUpgrade((data) => setUpgrade({ open: true, data }));
         return () => { axios.interceptors.response.eject(id); off(); };
+    }, []);
+
+    // show why we were sent back to the start (set when a sign-in stopped working)
+    useEffect(() => {
+        try {
+            const notice = sessionStorage.getItem("bw_notice");
+            if (notice) { sessionStorage.removeItem("bw_notice"); toast.info(notice, { autoClose: 9000 }); }
+        } catch { /* ignore */ }
     }, []);
 
     // prices and limits come from the server so they are changed in one place

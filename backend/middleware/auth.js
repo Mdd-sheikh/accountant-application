@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import { UserRegister } from "../models/User.js";
+import { tokenIsCurrent } from "../utils/session.js";
 
 /**
  * Verifies the token and loads who is calling.
@@ -28,6 +29,10 @@ const auth = async (req, res, next) => {
         const actor = await UserRegister.findById(decoded.userId).select("-password");
         if (!actor) {
             return res.status(401).json({ success: false, code: "AUTH", message: "User not found" });
+        }
+        // signed out on purpose from another device (or the password changed since): this token no longer counts
+        if (!tokenIsCurrent(decoded, actor)) {
+            return res.status(401).json({ success: false, code: "AUTH", message: "You were signed out of this device. Please sign in again." });
         }
         if (actor.suspended) {
             return res.status(403).json({ success: false, code: "SUSPENDED", message: "This account has been suspended. Please contact support." });

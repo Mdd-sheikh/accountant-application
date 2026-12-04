@@ -1,5 +1,5 @@
 import express from 'express'
-import { GetUser, Login, Registration, UpdateProfile, ChangePassword, UpdateAvatar, RemoveAvatar, ForgotPassword, ResetPassword } from '../controller/User.js'
+import { GetUser, Login, Registration, UpdateProfile, ChangePassword, UpdateAvatar, RemoveAvatar, ForgotPassword, ResetPassword, LogoutOthers } from '../controller/User.js'
 import { linkStatus, createLink, revokeLink } from '../controller/accountant.js'
 import { createDemo, removeDemo } from '../controller/demo.js'
 import { GoogleLogin, GoogleConfig } from '../controller/googleAuth.js'
@@ -31,6 +31,7 @@ router.post("/google", rateLimit({ windowMs: 60 * 60 * 1000, max: 60 }), GoogleL
 router.get("/profile", auth, GetUser)
 router.put("/profile", auth, UpdateProfile)
 router.put("/password", auth, ChangePassword)
+router.post("/logout-others", auth, rateLimit({ windowMs: 60 * 60 * 1000, max: 20 }), LogoutOthers)
 router.post("/demo", auth, rateLimit({ windowMs: 60 * 60 * 1000, max: 10 }), createDemo)
 router.delete("/demo", auth, removeDemo)
 router.get("/accountant-link", auth, linkStatus)

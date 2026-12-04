@@ -7,6 +7,7 @@ import validator from 'validator'
 import crypto from "crypto";
 import { mailConfigured, sendMail } from "../utils/mailer.js";
 import { siteOrigin } from "../utils/origin.js";
+import { signUserToken } from "../utils/session.js";
 
 
 
@@ -54,11 +55,7 @@ export const Registration = async (req, res) => {
         });
 
         // Token
-        const token = jwt.sign(
-            { userId: newUser._id },
-            process.env.JWT_SECRET,
-            { expiresIn: "1d" }
-        );
+        const token = signUserToken(newUser, "1d");
 
         res.status(201).json({
             message: "User registered successfully",
@@ -117,11 +114,7 @@ export const Login = async (req, res) => {
             });
         }
 
-        const token = jwt.sign(
-            { userId: user._id },
-            process.env.JWT_SECRET,
-            { expiresIn: "7h" }
-        );
+        const token = signUserToken(user, "7h");
 
         res.status(200).json({
             message: "Login successful",
@@ -226,6 +219,17 @@ export const RemoveAvatar = async (req, res) => {
     }
 };
 
+// sign every OTHER device out (this one stays signed in with a fresh token)
+export const LogoutOthers = async (req, res) => {
+    try {
+        const user = await UserRegister.findByIdAndUpdate(req.actor._id, { $inc: { tokenVersion: 1 } }, { new: true }).select("tokenVersion");
+        if (!user) return res.status(404).json({ success: false, message: "Account not found" });
+        res.status(200).json({ success: true, message: "All your other devices were signed out.", token: signUserToken(user, "7h") });
+    } catch (error) {
+        res.status(500).json({ success: false, message: "Something went wrong" });
+    }
+};
+
 // change own password
 export const ChangePassword = async (req, res) => {
     try {
@@ -241,8 +245,9 @@ export const ChangePassword = async (req, res) => {
         if (!ok) return res.status(401).json({ success: false, message: "Your current password is not correct" });
 
         user.password = await bcrypt.hash(newPassword, 10);
+        user.tokenVersion = (user.tokenVersion || 0) + 1;      // every older sign-in stops working
         await user.save();
-        res.status(200).json({ success: true, message: "Password changed" });
+        res.status(200).json({ success: true, message: "Password changed. Your other devices were signed out.", token: signUserToken(user, "7h") });
     } catch (error) {
         res.status(500).json({ success: false, message: "Something went wrong" });
     }
@@ -308,6 +313,7 @@ export const ResetPassword = async (req, res) => {
         }
 
         user.password = await bcrypt.hash(newPassword, 10);
+        user.tokenVersion = (user.tokenVersion || 0) + 1;      // whoever had the old password is signed out everywhere
         user.resetTokenHash = undefined;
         user.resetExpires = undefined;
         await user.save();

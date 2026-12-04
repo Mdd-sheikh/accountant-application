@@ -49,6 +49,7 @@ const GuideArticle = lazy(() => import('./pages/guides/GuideArticle'));
 const Blog = lazy(() => import('./pages/blog/Blog'));
 const BlogPost = lazy(() => import('./pages/blog/BlogPost'));
 const TopicPage = lazy(() => import('./pages/topics/TopicPage'));
+const IdleLogout = lazy(() => import('./components/IdleLogout'));
 import { TOPICS } from './content/topics';
 import AnnouncementBar from './components/AnnouncementBar';
 
@@ -106,6 +107,7 @@ const App = () => {
               <div className={`main-account ${collapse ? "is-collapsed" : ""}`}>
                 <Dashboard />
                 <UpgradeModal />
+                <IdleLogout />
                 <SetupGuide />
                 <DemoDialog />
                 <div className="account-main">

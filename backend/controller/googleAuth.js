@@ -7,6 +7,7 @@
 import jwt from "jsonwebtoken";
 import { OAuth2Client } from "google-auth-library";
 import { UserRegister } from "../models/User.js";
+import { signUserToken } from "../utils/session.js";
 
 const clientId = () => String(process.env.GOOGLE_CLIENT_ID || "").trim().replace(/^["']+|["']+$/g, "").trim();
 export const googleConfigured = () => !!clientId();
@@ -66,7 +67,7 @@ export const GoogleLogin = async (req, res) => {
 
     if (user.active === false) return fail(res, 403, "Your access has been switched off by the account owner");
 
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: created ? "1d" : "7h" });
+    const token = signUserToken(user, created ? "1d" : "7h");
     res.status(created ? 201 : 200).json({
       success: true,
       message: created ? "User registered successfully" : "Login successful",

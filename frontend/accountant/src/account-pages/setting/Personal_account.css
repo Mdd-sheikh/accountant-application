@@ -118,3 +118,9 @@
 .ca-create { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .ca-create label { font-size: 14px; font-weight: 600; }
 .ca-create .ac-select { width: auto; }
+
+/* sessions and privacy */
+.st-row { display: grid; gap: 8px; padding: 16px 0; border-top: 1px solid var(--ac-line); }
+.st-row:first-of-type { border-top: 0; }
+.st-row small { color: var(--ac-muted); font-size: 13px; line-height: 1.55; max-width: 560px; }
+.st-row .st-actions { justify-content: flex-start; margin-top: 4px; gap: 10px; flex-wrap: wrap; }
