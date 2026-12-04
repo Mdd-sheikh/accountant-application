@@ -36,7 +36,7 @@ const tabs = ['All', 'Live', 'Coming soon'];
 const Resources = () => {
   const { setShowLoginPopUp } = useContext(Context)
   usePageMeta({
-    title: 'Bookwise Integrations and Resources for GST Billing',
+    title: 'Bookwisely Integrations and Resources for GST Billing',
     description: 'See how Bookwise works with WhatsApp, UPI, email and the tools you already use, plus resources to help you run GST billing for your business.',
     path: '/resources',
   })

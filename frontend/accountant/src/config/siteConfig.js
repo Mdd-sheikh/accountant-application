@@ -1,9 +1,9 @@
 // Single place for public-site facts. Update these before applying to AdSense —
 // the contact email must be a real, monitored inbox.
 export const SITE = {
-  name: "Bookwise",
-  url: "https://bookwisely.netlify.app",
+  name: "Bookwisely",
+  url: "https://bookwisely.in",
   contactEmail: "support@bookwise.in",
-  lastUpdated: "1 December 2026",
+  lastUpdated: "4 December 2026",
   location: "India",
 };

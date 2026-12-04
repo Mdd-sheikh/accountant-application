@@ -19,7 +19,7 @@ const steps = [
 const Accounting = () => {
   const { setShowLoginPopUp } = useContext(Context)
   usePageMeta({
-    title: 'How to Create a GST Invoice Online in 4 Easy Steps | Bookwise',
+    title: 'How to Create a GST Invoice Online in 4 Easy Steps | Bookwisely',
     description: 'Set up your business, add customers and items, and create a professional GST invoice with PDF download in minutes. See how Bookwise works, step by step.',
     path: '/accounting',
   })
