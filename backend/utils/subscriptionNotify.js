@@ -10,7 +10,9 @@ import { siteOrigin } from "./origin.js";
 import { PLANS } from "./plans.js";
 
 const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr = (n, currency = "INR") => currency === "USD"
+  ? `US$${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  : `₹${Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const day = (d) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 const maskEmail = (e) => String(e).replace(/^(.).*(@.*)$/, "$1•••$2");
 
@@ -22,6 +24,7 @@ export const buildReceipt = (order, paymentId, sub) => ({
   planName: PLANS[order.plan]?.name || order.plan,
   cycle: order.cycle,
   amount: order.amount / 100,
+  currency: order.currency || "INR",
   paidAt: sub?.payments?.[sub.payments.length - 1]?.paidAt || new Date(),
   startedOn: sub?.currentPeriodStart,
   expiresOn: sub?.currentPeriodEnd,
@@ -37,7 +40,7 @@ const emailHtml = (user, r, link) => `
       <p>Your <b>Bookwise ${esc(r.planName)}</b> plan is now active.</p>
       <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px">
         <tr><td style="padding:9px 0;color:#8b94ad">Plan</td><td style="text-align:right"><b>${esc(r.planName)} · ${r.cycle === "yearly" ? "1 year" : "1 month"}</b></td></tr>
-        <tr><td style="padding:9px 0;color:#8b94ad;border-top:1px solid #eef1f8">Amount paid</td><td style="text-align:right;border-top:1px solid #eef1f8"><b>${inr(r.amount)}</b></td></tr>
+        <tr><td style="padding:9px 0;color:#8b94ad;border-top:1px solid #eef1f8">Amount paid</td><td style="text-align:right;border-top:1px solid #eef1f8"><b>${inr(r.amount, r.currency)}</b></td></tr>
         <tr><td style="padding:9px 0;color:#8b94ad;border-top:1px solid #eef1f8">Payment date</td><td style="text-align:right;border-top:1px solid #eef1f8">${day(r.paidAt)}</td></tr>
         <tr><td style="padding:9px 0;color:#8b94ad;border-top:1px solid #eef1f8">Plan started</td><td style="text-align:right;border-top:1px solid #eef1f8">${r.startedOn ? day(r.startedOn) : "—"}</td></tr>
         <tr><td style="padding:9px 0;color:#8b94ad;border-top:1px solid #eef1f8">Valid until</td><td style="text-align:right;border-top:1px solid #eef1f8"><b style="color:#0fa876">${r.expiresOn ? day(r.expiresOn) : "—"}</b></td></tr>
@@ -78,7 +81,7 @@ export const notifySubscriptionPaid = async ({ order, paymentId, sub }) => {
         subject: `Payment received — Bookwise ${receipt.planName} plan`,
         text: [
           `Hello ${user.name},`, "",
-          `We received your payment of ${inr(receipt.amount)} for the Bookwise ${receipt.planName} plan (${receipt.cycle}).`,
+          `We received your payment of ${inr(receipt.amount, receipt.currency)} for the Bookwise ${receipt.planName} plan (${receipt.cycle}).`,
           `Plan started: ${receipt.startedOn ? day(receipt.startedOn) : "-"}`,
           `Valid until: ${receipt.expiresOn ? day(receipt.expiresOn) : "-"}`,
           `Payment ID: ${paymentId}`, "", "Thank you!",
@@ -101,7 +104,7 @@ export const notifySubscriptionPaid = async ({ order, paymentId, sub }) => {
     else {
       const r = await sendTemplate({
         to,
-        params: [user.name, receipt.planName, inr(receipt.amount), receipt.expiresOn ? day(receipt.expiresOn) : "-"],
+        params: [user.name, receipt.planName, inr(receipt.amount, receipt.currency), receipt.expiresOn ? day(receipt.expiresOn) : "-"],
       });
       result.whatsapp = r.ok ? "sent" : "failed";
       if (r.ok) result.whatsappTo = maskPhone(to);

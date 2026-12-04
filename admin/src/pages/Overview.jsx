@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import api from "../api";
 import { BarChart, LineChart } from "../components/Charts";
 import { Empty, ErrorNote, Skeleton, Stat, useLoad } from "../components/ui";
-import { ago, date, money, num, pct, shortDay } from "../format";
+import { ago, date, money, moneyIn, num, pct, shortDay } from "../format";
 
 const compact = (n) => (n >= 100000 ? `₹${(n / 100000).toFixed(1)}L` : n >= 1000 ? `₹${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : `₹${Math.round(n)}`);
 
@@ -84,7 +84,7 @@ const Overview = () => {
         <div className="card">
           <div className="card-head"><h2>Latest payments</h2></div>
           {recentPayments.length === 0 ? <Empty icon="fa-receipt" text="No payments yet." /> : (
-            <ul className="timeline">{recentPayments.map((p, i) => <li key={i}><div><b>{money(p.amount)}</b> · {p.name || "—"}<small>{p.plan} {p.cycle} · {ago(p.paidAt)}</small></div></li>)}</ul>
+            <ul className="timeline">{recentPayments.map((p, i) => <li key={i}><div><b>{p.currency === "USD" ? moneyIn(p.amount, "USD") : money(p.amount)}</b> · {p.name || "—"}<small>{p.plan} {p.cycle} · {ago(p.paidAt)}</small></div></li>)}</ul>
           )}
         </div>
         <div className="card">

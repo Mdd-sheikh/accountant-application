@@ -5,19 +5,28 @@ import BillingOrder from "../models/billingOrder.js";
 
 export const normalizeCode = (c) => String(c || "").trim().toUpperCase().replace(/\s+/g, "");
 
-/** Rupees off `rupees` for this coupon. Never takes the price below ₹1 (the smallest amount Razorpay accepts). */
-export const discountFor = (coupon, rupees) => {
-  let off = coupon.type === "percent" ? (rupees * coupon.value) / 100 : coupon.value;
-  if (coupon.type === "percent" && coupon.maxDiscount) off = Math.min(off, coupon.maxDiscount);
+/**
+ * Whole rupees (or dollars) off `price` for this coupon. Never takes the price below 1 (₹1 or $1).
+ * A flat coupon is in rupees; for a US$ payment it needs its own dollar amount (valueUsd), else it does not apply.
+ * A maximum discount is a rupee cap, so it only applies to rupee payments.
+ */
+export const discountFor = (coupon, price, currency = "INR") => {
+  let off;
+  if (coupon.type === "percent") {
+    off = (price * coupon.value) / 100;
+    if (coupon.maxDiscount && currency === "INR") off = Math.min(off, coupon.maxDiscount);
+  } else {
+    off = currency === "USD" ? (coupon.valueUsd || 0) : coupon.value;
+  }
   off = Math.round(off);
-  return Math.max(0, Math.min(off, rupees - 1));
+  return Math.max(0, Math.min(off, price - 1));
 };
 
 /**
  * Checks a code for this user, plan and billing cycle.
  * Returns { coupon, original, discount, final } (rupees) or { error }.
  */
-export const checkCoupon = async ({ code, userId, plan, cycle, price }) => {
+export const checkCoupon = async ({ code, userId, plan, cycle, price, currency = "INR" }) => {
   const c = normalizeCode(code);
   if (!c) return { error: "Enter a coupon code" };
   const coupon = await Coupon.findOne({ code: c });
@@ -35,7 +44,9 @@ export const checkCoupon = async ({ code, userId, plan, cycle, price }) => {
     if (used >= coupon.perUserLimit) return { error: "You have already used this coupon" };
   }
 
-  const discount = discountFor(coupon, price);
+  if (currency === "USD" && coupon.type === "flat" && !coupon.valueUsd) return { error: "This coupon is for payments in Indian rupees only" };
+
+  const discount = discountFor(coupon, price, currency);
   if (discount <= 0) return { error: "This coupon does not reduce the price of this plan" };
-  return { coupon, original: price, discount, final: price - discount };
+  return { coupon, original: price, discount, final: price - discount, currency };
 };

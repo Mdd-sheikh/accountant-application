@@ -1,0 +1,9 @@
+/* rupee / dollar choice shown above the plan cards */
+.cs-wrap { display: grid; justify-items: center; gap: 6px; margin: 4px 0 14px; }
+.cs { display: inline-flex; padding: 3px; gap: 2px; border-radius: 99px; background: rgba(72, 94, 176, 0.07); }
+.cs button { border: 0; background: transparent; color: #121212; font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 99px; cursor: pointer; white-space: nowrap; }
+.cs button.on { background: #485EB0; color: #fff; }
+.cs button:focus-visible { outline: 2px solid #485EB0; outline-offset: 2px; }
+.cs-note { margin: 4px 0 14px; text-align: center; font-size: 13px; color: rgba(18, 18, 18, 0.7); }
+.cs-note i { margin-right: 6px; color: #485EB0; }
+@media (max-width: 480px) { .cs button { padding: 7px 10px; font-size: 12px; } }

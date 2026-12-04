@@ -47,7 +47,7 @@ const istMonth = (t) => istDay(t).slice(0, 7);
 const loadPayments = async (since) => {
   const rows = await Subscription.aggregate([
     { $unwind: "$payments" },
-    { $match: { "payments.paidAt": { $gte: since }, "payments.source": { $ne: "admin" }, "payments.amount": { $gt: 0 } } },
+    { $match: { "payments.paidAt": { $gte: since }, "payments.source": { $ne: "admin" }, "payments.amount": { $gt: 0 }, "payments.currency": { $ne: "USD" } } },
     { $project: { _id: 0, userId: 1, plan: "$payments.plan", cycle: "$payments.cycle", amount: "$payments.amount", paidAt: "$payments.paidAt", paymentId: "$payments.paymentId" } },
   ]);
   return rows;
@@ -85,18 +85,33 @@ export const revenueSummary = async () => {
   });
 
   // MRR: what the active paid subscriptions are worth per month
-  const active = await Subscription.find({ plan: { $ne: "free" }, currentPeriodEnd: { $gt: p.now } }).select("plan cycle").lean();
+  const active = await Subscription.aggregate([
+    { $match: { plan: { $ne: "free" }, currentPeriodEnd: { $gt: p.now } } },
+    { $project: { plan: 1, cycle: 1, currency: { $ifNull: [{ $arrayElemAt: ["$payments.currency", -1] }, "INR"] } } },
+  ]);
   const mrr = active.reduce((s, a) => {
-    const price = PLANS[a.plan]?.price;
+    const price = a.currency === "USD" ? null : PLANS[a.plan]?.price;       // dollar subscribers are not part of the rupee MRR
     if (!price) return s;
     return s + (a.cycle === "yearly" ? price.yearly / 12 : price.monthly);
   }, 0);
 
   const allTime = await Subscription.aggregate([
     { $unwind: "$payments" },
-    { $match: { "payments.source": { $ne: "admin" }, "payments.amount": { $gt: 0 } } },
+    { $match: { "payments.source": { $ne: "admin" }, "payments.amount": { $gt: 0 }, "payments.currency": { $ne: "USD" } } },
     { $group: { _id: null, total: { $sum: "$payments.amount" }, n: { $sum: 1 } } },
   ]);
+
+  // payments from outside India are in US dollars: kept apart, never added to the rupee totals
+  const usdRows = await Subscription.aggregate([
+    { $unwind: "$payments" },
+    { $match: { "payments.source": { $ne: "admin" }, "payments.amount": { $gt: 0 }, "payments.currency": "USD" } },
+    { $project: { _id: 0, amount: "$payments.amount", paidAt: "$payments.paidAt" } },
+  ]);
+  const usd = {
+    allTime: usdRows.reduce((s, x) => s + x.amount, 0) / 100,
+    month: usdRows.filter((x) => x.paidAt >= p.month).reduce((s, x) => s + x.amount, 0) / 100,
+    count: usdRows.length,
+  };
 
   return {
     labels: { fy: `FY ${fyYear}-${String(fyYear + 1).slice(2)}` },
@@ -105,7 +120,7 @@ export const revenueSummary = async () => {
     fy: sum(p.fy), allTime: rupees(allTime[0]?.total), allTimeCount: allTime[0]?.n || 0,
     counts: { today: count(p.today), week: count(p.week), month: count(p.month), fy: count(p.fy) },
     mrr: Math.round(mrr), arr: Math.round(mrr * 12), activeSubscribers: active.length,
-    daily, monthly, byPlan: Object.values(byPlan),
+    daily, monthly, byPlan: Object.values(byPlan), usd,
   };
 };
 
@@ -207,7 +222,7 @@ export const getOverview = async (req, res) => {
       UserRegister.find(OWNERS).sort({ createdAt: -1 }).limit(8).select("name email createdAt").lean(),
       Subscription.aggregate([{ $unwind: "$payments" }, { $match: { "payments.source": { $ne: "admin" }, "payments.amount": { $gt: 0 } } }, { $sort: { "payments.paidAt": -1 } }, { $limit: 8 },
         { $lookup: { from: "user_registrations", localField: "userId", foreignField: "_id", as: "u" } },
-        { $project: { _id: 0, plan: "$payments.plan", cycle: "$payments.cycle", amount: "$payments.amount", paidAt: "$payments.paidAt", name: { $arrayElemAt: ["$u.name", 0] }, email: { $arrayElemAt: ["$u.email", 0] } } }]),
+        { $project: { _id: 0, plan: "$payments.plan", cycle: "$payments.cycle", amount: "$payments.amount", currency: { $ifNull: ["$payments.currency", "INR"] }, paidAt: "$payments.paidAt", name: { $arrayElemAt: ["$u.name", 0] }, email: { $arrayElemAt: ["$u.email", 0] } } }]),
       Activity.find().sort({ createdAt: -1 }).limit(10).lean(),
     ]);
     const paidBy = Object.fromEntries(paidActive.map((x) => [x._id, x.n]));

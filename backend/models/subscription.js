@@ -22,7 +22,8 @@ const subscriptionSchema = new mongoose.Schema({
         paymentId: String,
         plan: String,
         cycle: String,
-        amount: Number,            // paise
+        amount: Number,            // paise (INR) or cents (USD)
+        currency: { type: String, default: "INR" },
         paidAt: { type: Date, default: Date.now },
         source: String,            // "admin" = plan set by the super admin (not money received)
         note: String,

@@ -7,30 +7,57 @@ import { razorpayConfigured } from "./razorpay.js";
 
 // ───────────────────────── edit prices and limits here ─────────────────────────
 // price: rupees, charged once per billing period (the yearly price is what is charged for 12 months)
+// priceUsd: the same in US dollars, for customers outside India (paid by card through Razorpay International)
 // invoiceLimit: null = unlimited.  invoicePeriod: "lifetime" counts every invoice ever,
 //               "month" counts invoices in the current monthly window of a paid plan.
 export const PLANS = {
   free: {
     key: "free", name: "Free",
     price: { monthly: 0, yearly: 0 },
+    priceUsd: { monthly: 0, yearly: 0 },
     invoiceLimit: 10, invoicePeriod: "lifetime",
     teamMembers: 0, recurring: false, ai: false, voice: false, advanced: false,
   },
   standard: {
     key: "standard", name: "Standard",
     price: { monthly: 75, yearly: 750 },
+    priceUsd: { monthly: 2, yearly: 20 },
     invoiceLimit: 100, invoicePeriod: "month",
     teamMembers: 2, recurring: true, ai: true, voice: false, advanced: false,
   },
   premium: {
     key: "premium", name: "Premium",
     price: { monthly: 150, yearly: 1500 },
+    priceUsd: { monthly: 4, yearly: 40 },
     invoiceLimit: null, invoicePeriod: "month",
     teamMembers: 10, recurring: true, ai: true, voice: true, advanced: true,
   },
 };
 
 export const PLAN_ORDER = ["free", "standard", "premium"];
+
+// Customers in India pay in rupees (UPI, cards, net banking). Everyone else pays in US dollars by card.
+export const CURRENCIES = ["INR", "USD"];
+
+/** Price of a plan for one billing period, in whole rupees or whole dollars. */
+export const priceFor = (planKey, cycle, currency = "INR") =>
+  currency === "USD" ? PLANS[planKey].priceUsd[cycle] : PLANS[planKey].price[cycle];
+
+/** Two-letter country code of the visitor, when the hosting network tells us (null when unknown). */
+export const countryOf = (req) => {
+  const c = String(req.headers["cf-ipcountry"] || req.headers["x-vercel-ip-country"] || req.headers["x-country-code"] || "").trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(c) && c !== "XX" && c !== "T1" ? c : null;
+};
+
+/**
+ * Which currency a checkout uses. A visitor we can place outside India always pays in dollars (so the lower
+ * rupee price is not used from abroad). When the country is unknown the visitor's own choice is used.
+ */
+export const resolveCurrency = (req, wanted) => {
+  const c = countryOf(req);
+  if (c && c !== "IN") return "USD";
+  return wanted === "USD" ? "USD" : "INR";
+};
 
 // Tools that are locked on lower plans. FEATURE_MIN is the cheapest plan that includes each one; change it here.
 export const ADVANCED = {
@@ -142,7 +169,7 @@ export const getPlanState = async (userId, now = new Date()) => {
     endedPlan: sub && sub.plan !== "free" && !paidActive ? sub.plan : null,       // the plan that ran out
     daysLeft: paidActive ? Math.max(0, Math.ceil((sub.currentPeriodEnd - now) / 86400000)) : null,
     lastPayment: sub?.payments?.length
-      ? { paidAt: sub.payments[sub.payments.length - 1].paidAt, amount: sub.payments[sub.payments.length - 1].amount / 100, plan: sub.payments[sub.payments.length - 1].plan, cycle: sub.payments[sub.payments.length - 1].cycle }
+      ? { paidAt: sub.payments[sub.payments.length - 1].paidAt, amount: sub.payments[sub.payments.length - 1].amount / 100, currency: sub.payments[sub.payments.length - 1].currency || "INR", plan: sub.payments[sub.payments.length - 1].plan, cycle: sub.payments[sub.payments.length - 1].cycle }
       : null,
     invoices: {
       used,

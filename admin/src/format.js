@@ -3,6 +3,10 @@ const inr2 = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR"
 
 export const money = (n) => inr.format(Number(n) || 0);
 export const money2 = (n) => inr2.format(Number(n) || 0);
+
+const usd2 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** An amount in the currency it was paid in (payments from outside India are in US dollars). */
+export const moneyIn = (n, currency = "INR") => (currency === "USD" ? usd2.format(Number(n) || 0) : inr2.format(Number(n) || 0));
 export const num = (n) => Number(n || 0).toLocaleString("en-IN");
 
 export const date = (d) => (d ? new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");

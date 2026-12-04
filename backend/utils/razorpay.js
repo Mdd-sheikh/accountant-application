@@ -22,14 +22,14 @@ export const razorpayMode = () => (keyId().startsWith("rzp_live_") ? "live" : ke
 const basic = () => ({ username: keyId(), password: keySecret() });
 
 /**
- * amount in paise. On failure the Error carries providerStatus / reason for the logs;
+ * amount in the smallest unit (paise for INR, cents for USD). On failure the Error carries providerStatus / reason for the logs;
  * the HTTP status of Razorpay is never passed on to the browser as our own status.
  */
-export const createOrder = async ({ amount, receipt, notes }) => {
+export const createOrder = async ({ amount, currency = "INR", receipt, notes }) => {
   try {
     const { data } = await axios.post(
       "https://api.razorpay.com/v1/orders",
-      { amount, currency: "INR", receipt, notes },
+      { amount, currency, receipt, notes },
       { auth: basic(), timeout: 15000 }
     );
     return data;

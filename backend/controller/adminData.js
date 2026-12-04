@@ -117,7 +117,7 @@ export const getUser = async (req, res) => {
       success: true,
       user: { ...user, team: undefined },
       plan: planOf(sub, now),
-      subscription: sub ? { plan: sub.plan, cycle: sub.cycle, start: sub.currentPeriodStart, end: sub.currentPeriodEnd, active: planOf(sub, now) !== "free", payments: [...(sub.payments || [])].reverse().slice(0, 20).map((p) => ({ ...p, amount: (p.amount || 0) / 100 })) } : null,
+      subscription: sub ? { plan: sub.plan, cycle: sub.cycle, start: sub.currentPeriodStart, end: sub.currentPeriodEnd, active: planOf(sub, now) !== "free", payments: [...(sub.payments || [])].reverse().slice(0, 20).map((p) => ({ ...p, amount: (p.amount || 0) / 100, currency: p.currency || "INR" })) } : null,
       company, team,
       usage: { invoices: counts[0], customers: counts[1], items: counts[2], expenses: counts[3], purchases: counts[4] },
       activity: activity.map((a) => ({ _id: a._id, action: a.action, detail: a.detail, actorName: a.actorName, createdAt: a.createdAt })),
@@ -221,7 +221,7 @@ export const listSubscriptions = async (req, res) => {
         const u = by.get(String(s.userId)); const last = (s.payments || []).slice(-1)[0];
         return { id: s._id, userId: s.userId, name: u?.name || "Deleted user", email: u?.email || "", plan: s.plan, cycle: s.cycle, start: s.currentPeriodStart, end: s.currentPeriodEnd,
           daysLeft: Math.ceil((new Date(s.currentPeriodEnd) - now) / 86400000), active: new Date(s.currentPeriodEnd) > now,
-          lastPayment: last ? { amount: (last.amount || 0) / 100, paidAt: last.paidAt, source: last.source || "razorpay" } : null };
+          lastPayment: last ? { amount: (last.amount || 0) / 100, currency: last.currency || "INR", paidAt: last.paidAt, source: last.source || "razorpay" } : null };
       }),
     });
   } catch (error) { console.error("ADMIN SUBS ERROR 👉", error.message); fail(res, 500, "Could not load subscriptions"); }
@@ -238,12 +238,15 @@ export const listPayments = async (req, res) => {
     const [rows, totals] = await Promise.all([
       Subscription.aggregate([...base, { $sort: { "payments.paidAt": -1 } }, { $skip: (pg - 1) * limit }, { $limit: limit },
         { $lookup: { from: "user_registrations", localField: "userId", foreignField: "_id", as: "u" } },
-        { $project: { _id: 0, userId: 1, plan: "$payments.plan", cycle: "$payments.cycle", amount: "$payments.amount", paidAt: "$payments.paidAt", paymentId: "$payments.paymentId", orderId: "$payments.orderId",
+        { $project: { _id: 0, userId: 1, plan: "$payments.plan", cycle: "$payments.cycle", amount: "$payments.amount", currency: { $ifNull: ["$payments.currency", "INR"] }, paidAt: "$payments.paidAt", paymentId: "$payments.paymentId", orderId: "$payments.orderId",
           name: { $arrayElemAt: ["$u.name", 0] }, email: { $arrayElemAt: ["$u.email", 0] } } }]),
-      Subscription.aggregate([...base, { $group: { _id: null, total: { $sum: "$payments.amount" }, n: { $sum: 1 } } }]),
+      Subscription.aggregate([...base, { $group: { _id: { $ifNull: ["$payments.currency", "INR"] }, total: { $sum: "$payments.amount" }, n: { $sum: 1 } } }]),
     ]);
-    const total = totals[0]?.n || 0;
-    res.status(200).json({ success: true, total, page: pg, pages: Math.max(1, Math.ceil(total / limit)), sum: (totals[0]?.total || 0) / 100,
+    // totals are kept per currency so rupees and dollars are never added together
+    const by = Object.fromEntries(totals.map((t) => [t._id, t]));
+    const total = totals.reduce((s, t) => s + t.n, 0);
+    res.status(200).json({ success: true, total, page: pg, pages: Math.max(1, Math.ceil(total / limit)),
+      sum: (by.INR?.total || 0) / 100, sumUsd: (by.USD?.total || 0) / 100,
       payments: rows.map((r) => ({ ...r, amount: (r.amount || 0) / 100 })) });
   } catch (error) { console.error("ADMIN PAYMENTS ERROR 👉", error.message); fail(res, 500, "Could not load payments"); }
 };

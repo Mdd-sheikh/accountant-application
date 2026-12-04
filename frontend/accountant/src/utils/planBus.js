@@ -17,9 +17,9 @@ export const PLAN_ORDER = ["free", "standard", "premium"];
 
 // Shown until the server answers (and for older servers). Keep in step with backend/utils/plans.js.
 export const FALLBACK_PLANS = [
-  { key: "free", name: "Free", price: { monthly: 0, yearly: 0 }, invoiceLimit: 10, invoicePeriod: "lifetime", teamMembers: 0, recurring: false, ai: false, voice: false, advanced: false },
-  { key: "standard", name: "Standard", price: { monthly: 75, yearly: 750 }, invoiceLimit: 100, invoicePeriod: "month", teamMembers: 2, recurring: true, ai: true, voice: false, advanced: false },
-  { key: "premium", name: "Premium", price: { monthly: 150, yearly: 1500 }, invoiceLimit: null, invoicePeriod: "month", teamMembers: 10, recurring: true, ai: true, voice: true, advanced: true },
+  { key: "free", name: "Free", price: { monthly: 0, yearly: 0 }, priceUsd: { monthly: 0, yearly: 0 }, invoiceLimit: 10, invoicePeriod: "lifetime", teamMembers: 0, recurring: false, ai: false, voice: false, advanced: false },
+  { key: "standard", name: "Standard", price: { monthly: 75, yearly: 750 }, priceUsd: { monthly: 2, yearly: 20 }, invoiceLimit: 100, invoicePeriod: "month", teamMembers: 2, recurring: true, ai: true, voice: false, advanced: false },
+  { key: "premium", name: "Premium", price: { monthly: 150, yearly: 1500 }, priceUsd: { monthly: 4, yearly: 40 }, invoiceLimit: null, invoicePeriod: "month", teamMembers: 10, recurring: true, ai: true, voice: true, advanced: true },
 ].filter(Boolean);
 
 /** What paying yearly saves compared with 12 monthly payments, for one plan (0 when it saves nothing). */

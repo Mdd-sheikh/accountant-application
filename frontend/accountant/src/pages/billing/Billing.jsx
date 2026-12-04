@@ -8,6 +8,8 @@ import PageHero from '../../landing-page/shared/PageHero'
 import Reveal from '../../landing-page/shared/Reveal'
 import { Context } from '../../context/Context'
 import usePageMeta from '../../landing-page/shared/usePageMeta'
+import CurrencySwitch from '../../components/CurrencySwitch'
+import { currencySymbol } from '../../utils/format'
 import { FALLBACK_PLANS, planFeatures } from '../../utils/planBus'
 
 const PLAN_CARDS = [
@@ -22,11 +24,13 @@ const buildPlans = (source) => PLAN_CARDS.map((c) => {
 });
 
 const Billing = () => {
-  const { setShowLoginPopUp, plans: livePlans } = useContext(Context)
+  const { setShowLoginPopUp, plans: livePlans, rawPlans, currency } = useContext(Context)
+  const sym = currencySymbol(currency)
   const plans = buildPlans(livePlans?.length ? livePlans : FALLBACK_PLANS)
+  const inrPlans = buildPlans(rawPlans?.length ? rawPlans : FALLBACK_PLANS)       // page title and description always quote rupees
   usePageMeta({
-    title: `Bookwisely Pricing: GST Billing Software From ₹${plans[1].price}/Month`,
-    description: `Free plan to start, Standard at ₹${plans[1].price} a month and Premium at ₹${plans[2].price} a month. GST invoices, WhatsApp sharing, UPI QR and more. No hidden fees.`,
+    title: `Bookwisely Pricing: GST Billing Software From ₹${inrPlans[1].price}/Month`,
+    description: `Free plan to start, Standard at ₹${inrPlans[1].price} a month and Premium at ₹${inrPlans[2].price} a month. GST invoices, WhatsApp sharing, UPI QR and more. No hidden fees.`,
     path: '/billing',
   })
 
@@ -37,11 +41,12 @@ const Billing = () => {
         <PageHero
           eyebrow="Pricing"
           title="Transparent. Simple. Fair."
-          lead={`Start free, upgrade when you're ready. Standard is ₹${plans[1].price} a month and Premium ₹${plans[2].price} a month, or pay yearly for ₹${plans[1].yearly} and ₹${plans[2].yearly}. No hidden fees, no lock-in.`}
+          lead={`Start free, upgrade when you're ready. Standard is ${sym}${plans[1].price} a month and Premium ${sym}${plans[2].price} a month, or pay yearly for ${sym}${plans[1].yearly} and ${sym}${plans[2].yearly}. No hidden fees, no lock-in.`}
         />
 
         <section id="pricing" className="lp-section" style={{ paddingTop: 24 }}>
           <div className="lp-container">
+            <CurrencySwitch />
             <div className="lp-pricing">
               {plans.map((p, i) => (
                 <Reveal key={p.name} delay={i * 0.12}>
@@ -50,10 +55,10 @@ const Billing = () => {
                     <div className="lp-plan-name">{p.name}</div>
                     <p className="lp-plan-desc">{p.desc}</p>
                     <div className="lp-plan-price">
-                      <sup>₹</sup>{p.price}
+                      <sup>{sym}</sup>{p.price}
                     </div>
                     <div className="lp-plan-period">{p.price === 0 ? 'free forever' : 'per month'}</div>
-                    {p.yearly > 0 && <div className="lp-plan-yearly">or ₹{p.yearly} per year</div>}
+                    {p.yearly > 0 && <div className="lp-plan-yearly">or {sym}{p.yearly} per year</div>}
                     <hr />
                     <ul>
                       {p.features.map((f) => (
@@ -75,7 +80,7 @@ const Billing = () => {
 
             <p className="lp-pricing-note">
               <i className="fa-solid fa-shield-halved" />
-              Prices are in Indian rupees. Choose monthly or yearly billing at checkout, and pay securely with UPI, cards or net banking.
+              {currency === 'USD' ? 'Prices are in US dollars, for customers outside India. Pay securely by international credit or debit card.' : 'Prices are in Indian rupees. Choose monthly or yearly billing at checkout, and pay securely with UPI, cards or net banking.'}
             </p>
           </div>
         </section>

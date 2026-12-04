@@ -9,7 +9,7 @@ import { apiError, authHeaders } from "../../utils/format";
  * when the order is created; the price shown here is only a preview.
  */
 export const useCoupon = (plans, cycle) => {
-  const { API_URL } = useContext(Context);
+  const { API_URL, currency } = useContext(Context);
   const [input, setInput] = useState("");
   const [code, setCode] = useState("");           // the code that was applied
   const [results, setResults] = useState({});     // plan key -> { final, discount } | { error }
@@ -22,12 +22,12 @@ export const useCoupon = (plans, cycle) => {
     const out = {};
     await Promise.all(paid.map(async (plan) => {
       try {
-        const { data } = await axios.post(`${API_URL}/billing/coupon`, { code: c, plan, cycle }, authHeaders());
+        const { data } = await axios.post(`${API_URL}/billing/coupon`, { code: c, plan, cycle, currency }, authHeaders());
         out[plan] = { final: data.final, discount: data.discount, description: data.description };
       } catch (err) { out[plan] = { error: apiError(err, "Could not check the coupon") }; }
     }));
     return out;
-  }, [API_URL, cycle, paid.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [API_URL, cycle, currency, paid.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const apply = async () => {
     const c = input.trim().toUpperCase();
@@ -48,7 +48,7 @@ export const useCoupon = (plans, cycle) => {
     let alive = true;
     check(code).then((out) => alive && setResults(out));
     return () => { alive = false; };
-  }, [cycle]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [cycle, currency]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** The code to send with an order for this plan (only when it really applies to it). */
   const codeFor = (plan) => (code && results[plan] && !results[plan].error ? code : undefined);

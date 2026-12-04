@@ -1,5 +1,5 @@
 import axios from "axios";
-import { createContext, useState, useEffect } from "react";
+import { createContext, useState, useEffect, useMemo } from "react";
 import { emitUpgrade, FALLBACK_PLANS, isPlanError, onUpgrade } from "../utils/planBus";
 
 
@@ -86,7 +86,19 @@ const ContextProvider = ({ children }) => {
     // ---- plans & upgrade popup ----
     const [planLoaded, setPlanLoaded] = useState(false);     // has the plan lookup finished (even if it failed)?
     const [planInfo, setPlanInfo] = useState(null);          // this account's plan + usage (null = not available)
-    const [plans, setPlans] = useState(FALLBACK_PLANS);
+    const [rawPlans, setPlans] = useState(FALLBACK_PLANS);       // every plan with both its rupee and its dollar price
+
+    // ---- currency: rupees in India, US dollars everywhere else ----
+    // The server says which country a visitor is in when it can. From outside India the price is always in dollars.
+    // Otherwise the visitor picks (rupees until they choose), and the choice is remembered.
+    const [country, setCountry] = useState(null);
+    const [picked, setPicked] = useState(() => { try { return localStorage.getItem("bw_currency") === "USD" ? "USD" : "INR"; } catch { return "INR"; } });
+    const currencyAvailable = rawPlans.every((p) => p.key === "free" || p.priceUsd);      // an older server has no dollar prices
+    const currencyLocked = currencyAvailable && !!country && country !== "IN";
+    const currency = currencyAvailable && (currencyLocked || picked === "USD") ? "USD" : "INR";
+    const setCurrency = (c) => { setPicked(c); try { localStorage.setItem("bw_currency", c); } catch { /* private mode */ } };
+    // screens read `plans` and always get the price in the chosen currency
+    const plans = useMemo(() => rawPlans.map((p) => (currency === "USD" && p.priceUsd ? { ...p, price: p.priceUsd } : p)), [rawPlans, currency]);
     const [upgrade, setUpgrade] = useState({ open: false, data: null });
     const openUpgrade = (data = {}) => setUpgrade({ open: true, data });
     const closeUpgrade = () => setUpgrade({ open: false, data: null });
@@ -107,7 +119,7 @@ const ContextProvider = ({ children }) => {
     // prices and limits come from the server so they are changed in one place
     useEffect(() => {
         axios.get(`${API_URL}/billing/plans`)
-            .then((r) => { if (Array.isArray(r.data?.plans)) setPlans(r.data.plans); })
+            .then((r) => { if (Array.isArray(r.data?.plans)) setPlans(r.data.plans); setCountry(r.data?.country || null); })
             .catch(() => { /* older server: keep the built-in copy */ });
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
     
@@ -213,7 +225,8 @@ const ContextProvider = ({ children }) => {
         animation, setanimation,
         userinformation, setUserinformation,
         loadAllData,
-        planInfo, planLoaded, plans, upgrade, openUpgrade, closeUpgrade
+        planInfo, planLoaded, plans, rawPlans, upgrade, openUpgrade, closeUpgrade,
+        currency, setCurrency, currencyLocked, currencyAvailable
 
     }
 

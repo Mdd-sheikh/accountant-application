@@ -31,11 +31,12 @@ const clean = (b) => {
   if (b.type === "percent" && value > 100) return { error: "A percentage discount cannot be more than 100." };
 
   const maxDiscount = b.type === "percent" ? optInt(b.maxDiscount, 1, 10_000_000) : null;
+  const valueUsd = b.type === "flat" ? optInt(b.valueUsd, 1, 100_000) : null;
   const maxUses = optInt(b.maxUses, 1, 10_000_000);
   const perUserLimit = optInt(b.perUserLimit ?? 1, 0, 1000);
   const validFrom = optDate(b.validFrom);
   const validUntil = optDate(b.validUntil);
-  if ([maxDiscount, maxUses, perUserLimit].some(Number.isNaN)) return { error: "Limits must be whole numbers." };
+  if ([maxDiscount, maxUses, perUserLimit, valueUsd].some(Number.isNaN)) return { error: "Limits must be whole numbers." };
   if ([validFrom, validUntil].some((d) => typeof d === "number")) return { error: "Check the start and end dates." };
   if (validFrom && validUntil && validUntil < validFrom) return { error: "The end date is before the start date." };
 
@@ -44,7 +45,7 @@ const clean = (b) => {
 
   return {
     value: {
-      code, type: b.type, value, maxDiscount, maxUses, perUserLimit: perUserLimit ?? 1, validFrom, validUntil, plans, cycles,
+      code, type: b.type, value, valueUsd, maxDiscount, maxUses, perUserLimit: perUserLimit ?? 1, validFrom, validUntil, plans, cycles,
       description: String(b.description || "").trim().slice(0, 200),
       active: b.active !== false,
     },

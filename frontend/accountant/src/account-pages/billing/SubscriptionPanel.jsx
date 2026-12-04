@@ -4,10 +4,11 @@ import "./Billing.css";
 import { Context } from "../../context/Context";
 import useCheckout from "./useCheckout";
 import CouponBox, { useCoupon } from "./CouponBox";
+import CurrencySwitch from "../../components/CurrencySwitch";
 import { PLAN_ORDER, planFeatures, bestYearlySaving, yearlySavingFor } from "../../utils/planBus";
 import { FEATURE_LABELS, FEATURE_MIN, planIncludes, planNameFor } from "../../utils/useFeature";
 import { toast } from "react-toastify";
-import { authHeaders, formatDate, formatINR } from "../../utils/format";
+import { authHeaders, formatDate, formatMoney, currencySymbol } from "../../utils/format";
 import useRole from "../../utils/useRole";
 
 /**
@@ -16,7 +17,8 @@ import useRole from "../../utils/useRole";
  *   your plan with its start date, expiry date and days left · usage · every plan with a Buy button · payment history
  */
 const SubscriptionPanel = () => {
-  const { API_URL, planInfo, planLoaded, plans, loadAllData } = useContext(Context);
+  const { API_URL, planInfo, planLoaded, plans, loadAllData, currency } = useContext(Context);
+  const sym = currencySymbol(currency);
   const { isManager } = useRole();
   const [cycle, setCycle] = useState("monthly");
   const [history, setHistory] = useState([]);
@@ -121,10 +123,10 @@ const SubscriptionPanel = () => {
               {planInfo.lastPayment && (
                 <div>
                   <span>Last payment</span>
-                  <b>{formatINR(planInfo.lastPayment.amount)}</b>
+                  <b>{formatMoney(planInfo.lastPayment.amount, planInfo.lastPayment.currency)}</b>
                   <small>{formatDate(planInfo.lastPayment.paidAt)}</small>
                   <a className="up-link" target="_blank" rel="noopener noreferrer"
-                    href={`https://wa.me/?text=${encodeURIComponent(`Bookwisely ${planInfo.planName} plan: payment of ${formatINR(planInfo.lastPayment.amount)} received on ${formatDate(planInfo.lastPayment.paidAt)}. Valid until ${formatDate(planInfo.periodEnd)}.`)}`}>
+                    href={`https://wa.me/?text=${encodeURIComponent(`Bookwisely ${planInfo.planName} plan: payment of ${formatMoney(planInfo.lastPayment.amount, planInfo.lastPayment.currency)} received on ${formatDate(planInfo.lastPayment.paidAt)}. Valid until ${formatDate(planInfo.periodEnd)}.`)}`}>
                     <i className="fa-brands fa-whatsapp" /> Share receipt
                   </a>
                 </div>
@@ -185,6 +187,7 @@ const SubscriptionPanel = () => {
         </div>
       </div>
 
+      <CurrencySwitch />
       {planInfo && canPay && paymentsOn && <CouponBox coupon={coupon} disabled={!!busy} />}
 
       <div className="bl-plans">
@@ -201,10 +204,10 @@ const SubscriptionPanel = () => {
               {p.key === "standard" && <span className="up-tag">Most popular</span>}
               {isCurrent && <span className="bl-cur-tag">Your plan</span>}
               <h3>{p.name}</h3>
-              <div className="up-price">{hasOff && <s className="cp-was">₹{price}</s>}<b>{price === 0 ? "Free" : `₹${payPrice}`}</b>{price > 0 && <span>/{cycle === "yearly" ? "year" : "month"}</span>}</div>
-              {hasOff && <small className="bl-save">Coupon {coupon.code} saves ₹{off.discount}</small>}
+              <div className="up-price">{hasOff && <s className="cp-was">{sym}{price}</s>}<b>{price === 0 ? "Free" : `${sym}${payPrice}`}</b>{price > 0 && <span>/{cycle === "yearly" ? "year" : "month"}</span>}</div>
+              {hasOff && <small className="bl-save">Coupon {coupon.code} saves {sym}{off.discount}</small>}
               {coupon.code && off?.error && <small className="cp-err">{off.error}</small>}
-              {price > 0 && cycle === "yearly" && (yearlySavingFor(p) > 0 ? <small className="bl-save">₹{yearlySavingFor(p)} saved vs paying monthly</small> : <small className="bl-save">₹{Math.round(price / 12)} a month, billed once a year</small>)}
+              {price > 0 && cycle === "yearly" && (yearlySavingFor(p) > 0 ? <small className="bl-save">{sym}{yearlySavingFor(p)} saved vs paying monthly</small> : <small className="bl-save">{sym}{Math.round(price / 12)} a month, billed once a year</small>)}
               <ul>{planFeatures(p).map((f) => <li key={f}><i className="fa-solid fa-check" />{f}</li>)}</ul>
               {p.key === "free" ? (
                 <button className="ac-btn ac-btn-ghost" disabled>{isCurrent ? "Your current plan" : "Included for everyone"}</button>
@@ -212,9 +215,9 @@ const SubscriptionPanel = () => {
                 <button className={`ac-btn ${isCurrent ? "ac-btn-ghost" : "ac-btn-primary"}`} disabled={!canPay || !paymentsOn || !!busy || lower} onClick={() => start(p.key, cycle, coupon.codeFor(p.key))}>
                   {busy === key ? "Opening payment…"
                     : !planInfo ? "Unavailable right now"
-                    : isCurrent ? `Renew ${p.name} · ₹${payPrice}`
+                    : isCurrent ? `Renew ${p.name} · ${sym}${payPrice}`
                     : lower ? "Included in your plan"
-                    : `Buy ${p.name} · ₹${payPrice}`}
+                    : `Buy ${p.name} · ${sym}${payPrice}`}
                 </button>
               )}
             </article>
@@ -247,7 +250,7 @@ const SubscriptionPanel = () => {
                     <td data-label="Plan" className="strong">{h.plan[0].toUpperCase() + h.plan.slice(1)}</td>
                     <td data-label="Period">{h.cycle === "yearly" ? "1 year" : "1 month"}</td>
                     <td data-label="Payment ID"><code>{h.paymentId}</code></td>
-                    <td data-label="Amount" className="num strong">{formatINR(h.amount)}</td>
+                    <td data-label="Amount" className="num strong">{formatMoney(h.amount, h.currency)}</td>
                   </tr>
                 ))}
               </tbody>

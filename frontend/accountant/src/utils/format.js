@@ -16,6 +16,14 @@ const inrWhole = new Intl.NumberFormat("en-IN", {
 /** ₹1,23,456.50 */
 export const formatINR = (n) => inr.format(Number(n) || 0);
 
+const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
+
+/** Money in the currency it was paid in: ₹1,500.00 or $20.00 */
+export const formatMoney = (n, currency = "INR") => (currency === "USD" ? usd.format(Number(n) || 0) : formatINR(n));
+
+/** The sign shown in front of a price. */
+export const currencySymbol = (currency) => (currency === "USD" ? "$" : "₹");
+
 /** ₹1,23,457 — for big KPI numbers */
 export const formatINRWhole = (n) => inrWhole.format(Number(n) || 0);
 

@@ -5,6 +5,8 @@ import { Context } from "../../context/Context";
 import Modal from "../components/Modal";
 import useCheckout from "./useCheckout";
 import CouponBox, { useCoupon } from "./CouponBox";
+import CurrencySwitch from "../../components/CurrencySwitch";
+import { currencySymbol } from "../../utils/format";
 import { PLAN_ORDER, planFeatures, bestYearlySaving, yearlySavingFor } from "../../utils/planBus";
 import { formatDate } from "../../utils/format";
 
@@ -13,7 +15,8 @@ import { formatDate } from "../../utils/format";
  * server opens it) and whenever the app calls openUpgrade().
  */
 const UpgradeModal = () => {
-  const { upgrade, closeUpgrade, planInfo, plans } = useContext(Context);
+  const { upgrade, closeUpgrade, planInfo, plans, currency } = useContext(Context);
+  const sym = currencySymbol(currency);
   const navigate = useNavigate();
   const [cycle, setCycle] = useState("monthly");
   const { start, busy } = useCheckout({ onPaid: closeUpgrade });
@@ -58,6 +61,8 @@ const UpgradeModal = () => {
               <button role="tab" aria-selected={cycle === "yearly"} className={cycle === "yearly" ? "on" : ""} onClick={() => setCycle("yearly")}>Yearly {bestYearlySaving(plans).pct > 0 && <em>Save up to {bestYearlySaving(plans).pct}%</em>}</button>
             </div>
 
+            <CurrencySwitch />
+
             <div className={`up-plans n${higher.length}`}>
               {higher.map((p) => {
                 const price = p.price[cycle];
@@ -67,10 +72,10 @@ const UpgradeModal = () => {
                   <article key={p.key} className={`up-plan ${p.key === highlight ? "hl" : ""}`}>
                     {p.key === highlight && <span className="up-tag">Recommended</span>}
                     <h3>{p.name}</h3>
-                    <div className="up-price">{off && !off.error && <s className="cp-was">₹{price}</s>}<b>₹{off && !off.error ? off.final : price}</b><span>/{cycle === "yearly" ? "year" : "month"}</span></div>
-                    {off && !off.error && <small className="up-save">Coupon saves ₹{off.discount}</small>}
+                    <div className="up-price">{off && !off.error && <s className="cp-was">{sym}{price}</s>}<b>{sym}{off && !off.error ? off.final : price}</b><span>/{cycle === "yearly" ? "year" : "month"}</span></div>
+                    {off && !off.error && <small className="up-save">Coupon saves {sym}{off.discount}</small>}
                     {coupon.code && off?.error && <small className="cp-err">{off.error}</small>}
-                    {cycle === "yearly" && yearlySavingFor(p) > 0 && <small className="up-save">Save ₹{yearlySavingFor(p)} a year</small>}
+                    {cycle === "yearly" && yearlySavingFor(p) > 0 && <small className="up-save">Save {sym}{yearlySavingFor(p)} a year</small>}
                     <ul>{planFeatures(p).slice(0, 6).map((f) => <li key={f}><i className="fa-solid fa-check" />{f}</li>)}</ul>
                     <button className="ac-btn ac-btn-primary" disabled={!canPay || !paymentsOn || !!busy} onClick={() => start(p.key, cycle, coupon.codeFor(p.key))}>
                       {isBusy ? "Opening payment…" : `Upgrade to ${p.name}`}

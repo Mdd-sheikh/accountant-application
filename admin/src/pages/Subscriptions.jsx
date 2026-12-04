@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import api from "../api";
 import PlanModal from "../components/PlanModal";
 import { Empty, ErrorNote, Pager, PlanBadge, Skeleton, useLoad } from "../components/ui";
-import { date, money2 } from "../format";
+import { date, moneyIn } from "../format";
 import { UserDrawer } from "./Users";
 
 const TABS = [["active", "Active"], ["expiring", "Expiring in 7 days"], ["expired", "Expired"]];
@@ -34,7 +34,7 @@ const Subscriptions = () => {
                   <td data-label="Plan"><PlanBadge plan={s.plan} /> <span className="sub">{s.cycle}</span></td>
                   <td data-label="Started">{date(s.start)}</td>
                   <td data-label="Ends">{date(s.end)}<span className="sub">{s.active ? `${s.daysLeft} day${s.daysLeft === 1 ? "" : "s"} left` : "expired"}</span></td>
-                  <td data-label="Last payment">{s.lastPayment ? (s.lastPayment.source === "admin" ? "Set by admin" : money2(s.lastPayment.amount)) : "—"}</td>
+                  <td data-label="Last payment">{s.lastPayment ? (s.lastPayment.source === "admin" ? "Set by admin" : moneyIn(s.lastPayment.amount, s.lastPayment.currency)) : "—"}</td>
                   <td><button className="btn btn-sm" onClick={() => setChange({ id: s.userId, name: s.name, email: s.email, plan: s.active ? s.plan : "free", cycle: s.cycle, planEnd: s.active ? s.end : null })}>Change</button></td>
                 </tr>))}</tbody></table></div>
           )}

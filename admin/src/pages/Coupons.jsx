@@ -4,17 +4,17 @@ import { Empty, ErrorNote, Modal, Skeleton, useLoad, useToast } from "../compone
 import { date, money, num } from "../format";
 
 const BLANK = {
-  code: "", description: "", type: "percent", value: "", maxDiscount: "", maxUses: "", perUserLimit: 1,
+  code: "", description: "", type: "percent", value: "", valueUsd: "", maxDiscount: "", maxUses: "", perUserLimit: 1,
   plans: [], cycles: [], validFrom: "", validUntil: "", active: true,
 };
 
 const dayInput = (d) => (d ? new Date(d).toISOString().slice(0, 10) : "");
 const toForm = (c) => ({
   ...BLANK, ...c,
-  maxDiscount: c.maxDiscount ?? "", maxUses: c.maxUses ?? "", perUserLimit: c.perUserLimit ?? 0,
+  maxDiscount: c.maxDiscount ?? "", valueUsd: c.valueUsd ?? "", maxUses: c.maxUses ?? "", perUserLimit: c.perUserLimit ?? 0,
   validFrom: dayInput(c.validFrom), validUntil: dayInput(c.validUntil),
 });
-const offText = (c) => (c.type === "percent" ? `${c.value}% off${c.maxDiscount ? ` (up to ${money(c.maxDiscount)})` : ""}` : `${money(c.value)} off`);
+const offText = (c) => (c.type === "percent" ? `${c.value}% off${c.maxDiscount ? ` (up to ${money(c.maxDiscount)})` : ""}` : `${money(c.value)} off${c.valueUsd ? ` (US$${c.valueUsd} for dollar payments)` : ""}`);
 const status = (c) => {
   const now = Date.now();
   if (!c.active) return ["Off", "soft"];
@@ -105,6 +105,7 @@ const Coupons = () => {
               <div className="field"><label htmlFor="cp-type">Discount type</label>
                 <select id="cp-type" className="select" value={form.type} onChange={(e) => set("type", e.target.value)}><option value="percent">Percentage (%)</option><option value="flat">Flat amount (₹)</option></select></div>
               <div className="field"><label htmlFor="cp-val">{form.type === "percent" ? "Percent off" : "Rupees off"}</label><input id="cp-val" className="input" type="number" min="1" max={form.type === "percent" ? 100 : undefined} inputMode="numeric" value={form.value} onChange={(e) => set("value", e.target.value)} /></div>
+              {form.type === "flat" && <div className="field"><label htmlFor="cp-usd">Dollars off, outside India (US$, optional)</label><input id="cp-usd" className="input" type="number" min="1" inputMode="numeric" value={form.valueUsd} onChange={(e) => set("valueUsd", e.target.value)} placeholder="Not for dollar payments" /></div>}
               {form.type === "percent" && <div className="field"><label htmlFor="cp-max">Maximum discount (₹, optional)</label><input id="cp-max" className="input" type="number" min="1" inputMode="numeric" value={form.maxDiscount} onChange={(e) => set("maxDiscount", e.target.value)} placeholder="No cap" /></div>}
               <div className="field"><label htmlFor="cp-uses">Total uses (optional)</label><input id="cp-uses" className="input" type="number" min="1" inputMode="numeric" value={form.maxUses} onChange={(e) => set("maxUses", e.target.value)} placeholder="Unlimited" /></div>
               <div className="field"><label htmlFor="cp-per">Uses per account (0 = unlimited)</label><input id="cp-per" className="input" type="number" min="0" inputMode="numeric" value={form.perUserLimit} onChange={(e) => set("perUserLimit", e.target.value)} /></div>
@@ -119,7 +120,7 @@ const Coupons = () => {
               </div>
             </div>
             <label className="check"><input type="checkbox" checked={form.active} onChange={(e) => set("active", e.target.checked)} /> Coupon is on</label>
-            <p className="small muted">The price can never go below ₹1. A use is counted when a payment succeeds.</p>
+            <p className="small muted">The price can never go below ₹1 (or $1). A use is counted when a payment succeeds. A percentage coupon works in both currencies; a flat coupon works on dollar payments only if you set a dollar amount.</p>
           </div>
         )}
       </Modal>

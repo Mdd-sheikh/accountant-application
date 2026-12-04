@@ -29,6 +29,14 @@ export const validatePlanSettings = (input = {}) => {
       if (key === "free" && (monthly || yearly)) return { error: "The Free plan must stay free." };
       clean.price = { monthly, yearly };
     }
+    if (p.priceUsd) {
+      const monthly = whole(p.priceUsd.monthly, 0, 100_000);
+      const yearly = whole(p.priceUsd.yearly, 0, 1_000_000);
+      if (monthly === null || yearly === null) return { error: `The ${key} US$ price must be a whole number of dollars.` };
+      if (key === "free" && (monthly || yearly)) return { error: "The Free plan must stay free." };
+      if (key !== "free" && (monthly < 1 || yearly < 1)) return { error: `The ${key} US$ price must be at least $1.` };
+      clean.priceUsd = { monthly, yearly };
+    }
     if ("invoiceLimit" in p) {
       if (p.invoiceLimit === null || p.invoiceLimit === "" || p.invoiceLimit === "unlimited") clean.invoiceLimit = null;
       else {
@@ -59,6 +67,7 @@ export const applyPlanSettings = (value = {}) => {
   for (const [key, p] of Object.entries(value.plans || {})) {
     if (!PLANS[key]) continue;
     if (p.price) PLANS[key].price = { monthly: p.price.monthly, yearly: p.price.yearly };
+    if (p.priceUsd) PLANS[key].priceUsd = { monthly: p.priceUsd.monthly, yearly: p.priceUsd.yearly };
     if ("invoiceLimit" in p) PLANS[key].invoiceLimit = p.invoiceLimit;
     if ("teamMembers" in p) PLANS[key].teamMembers = p.teamMembers;
     for (const f of ["recurring", "ai", "voice"]) if (f in p) PLANS[key][f] = p[f];

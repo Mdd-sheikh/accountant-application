@@ -2,7 +2,7 @@
 
 import Subscription from "../models/subscription.js";
 import BillingOrder from "../models/billingOrder.js";
-import { PLANS, PLAN_ORDER, CYCLES, getPlanState, isEnforced, periodEnd } from "../utils/plans.js";
+import { PLANS, PLAN_ORDER, CYCLES, getPlanState, isEnforced, periodEnd, priceFor, resolveCurrency, countryOf } from "../utils/plans.js";
 import { checkMail } from "../utils/mailer.js";
 import { checkAI } from "../utils/ai.js";
 import { whatsappConfigured } from "../utils/whatsapp.js";
@@ -14,7 +14,7 @@ import { checkCredentials, createOrder, razorpayConfigured, razorpayKeyId, verif
 const fail = (res, code, message) => res.status(code).json({ success: false, message });
 
 const publicPlan = (p) => ({
-  key: p.key, name: p.name, price: p.price,
+  key: p.key, name: p.name, price: p.price, priceUsd: p.priceUsd,
   invoiceLimit: p.invoiceLimit, invoicePeriod: p.invoicePeriod,
   teamMembers: p.teamMembers, recurring: p.recurring, ai: p.ai, voice: p.voice, advanced: p.advanced,
 });
@@ -26,6 +26,7 @@ export const listPlans = (req, res) => {
     plans: PLAN_ORDER.map((k) => publicPlan(PLANS[k])),
     paymentsEnabled: razorpayConfigured(),
     enforced: isEnforced(),
+    country: countryOf(req),          // null when the hosting network does not say; the app then guesses
   });
 };
 
@@ -47,14 +48,15 @@ export const getHistory = async (req, res) => {
   try {
     const sub = await Subscription.findOne({ userId: req.user._id });
     const payments = [...(sub?.payments || [])].reverse().map((p) => ({
-      orderId: p.orderId, paymentId: p.paymentId, plan: p.plan, cycle: p.cycle, amount: p.amount / 100, paidAt: p.paidAt,
+      orderId: p.orderId, paymentId: p.paymentId, plan: p.plan, cycle: p.cycle, amount: p.amount / 100, currency: p.currency || "INR", paidAt: p.paidAt,
     }));
     res.status(200).json({ success: true, payments });
   } catch (error) { fail(res, 500, error.message); }
 };
 
-// ============ POST /api/billing/order  { plan, cycle } ============
-// The price comes from PLANS above, never from the request.
+// ============ POST /api/billing/order  { plan, cycle, currency?, coupon? } ============
+// The price comes from PLANS above, never from the request. currency is "INR" or "USD"; a visitor the server can
+// place outside India always pays in USD.
 export const createCheckout = async (req, res) => {
   try {
     if (!razorpayConfigured()) return fail(res, 503, "Online payments are not switched on yet. Please try again later.");
@@ -63,15 +65,16 @@ export const createCheckout = async (req, res) => {
     if (!["standard", "premium"].includes(plan)) return fail(res, 400, "Choose Standard or Premium");
     if (!CYCLES.includes(cycle)) return fail(res, 400, "Choose monthly or yearly billing");
 
-    const rupees = PLANS[plan].price[cycle];
-    if (!(Math.round(rupees * 100) >= 100)) return fail(res, 400, "This plan has no price set");
+    const currency = resolveCurrency(req, req.body.currency);
+    const unit = priceFor(plan, cycle, currency);            // whole rupees or dollars
+    if (!(Math.round(unit * 100) >= 100)) return fail(res, 400, "This plan has no price set");
 
     // an optional coupon: the discount is worked out here, never taken from the request
-    let amount = Math.round(rupees * 100);                   // paise
+    let amount = Math.round(unit * 100);                     // paise or cents
     let couponCode = null;
     let discount = 0;
     if (req.body.coupon) {
-      const r = await checkCoupon({ code: req.body.coupon, userId: req.user._id, plan, cycle, price: rupees });
+      const r = await checkCoupon({ code: req.body.coupon, userId: req.user._id, plan, cycle, price: unit, currency });
       if (r.error) return fail(res, 400, r.error);
       couponCode = r.coupon.code;
       discount = r.discount * 100;
@@ -80,18 +83,19 @@ export const createCheckout = async (req, res) => {
 
     const order = await createOrder({
       amount,
+      currency,
       receipt: `bw_${String(req.user._id).slice(-8)}_${Date.now()}`.slice(0, 40),
-      notes: { userId: String(req.user._id), plan, cycle, ...(couponCode ? { coupon: couponCode } : {}) },
+      notes: { userId: String(req.user._id), plan, cycle, currency, ...(couponCode ? { coupon: couponCode } : {}) },
     });
 
-    await BillingOrder.create({ userId: req.user._id, plan, cycle, amount, couponCode, discount, razorpayOrderId: order.id });
+    await BillingOrder.create({ userId: req.user._id, plan, cycle, amount, currency, couponCode, discount, razorpayOrderId: order.id });
 
     res.status(201).json({
       success: true,
       keyId: razorpayKeyId(),
       orderId: order.id,
       amount,
-      currency: "INR",
+      currency,
       description: `Bookwise ${PLANS[plan].name} · ${cycle === "yearly" ? "1 year" : "1 month"}`,
       prefill: { name: req.actor?.name, email: req.actor?.email },
     });
@@ -120,11 +124,12 @@ export const checkCouponCode = async (req, res) => {
   try {
     const { code, plan, cycle } = req.body;
     if (!["standard", "premium"].includes(plan) || !CYCLES.includes(cycle)) return fail(res, 400, "Choose a plan and billing period first");
-    const r = await checkCoupon({ code, userId: req.user._id, plan, cycle, price: PLANS[plan].price[cycle] });
+    const currency = resolveCurrency(req, req.body.currency);
+    const r = await checkCoupon({ code, userId: req.user._id, plan, cycle, price: priceFor(plan, cycle, currency), currency });
     if (r.error) return fail(res, 400, r.error);
     res.status(200).json({
       success: true, code: r.coupon.code, description: r.coupon.description,
-      original: r.original, discount: r.discount, final: r.final,
+      original: r.original, discount: r.discount, final: r.final, currency,
     });
   } catch (error) { console.error("COUPON CHECK ERROR 👉", error.message); fail(res, 500, "Could not check the coupon"); }
 };
@@ -154,7 +159,7 @@ export const activateOrder = async (order, paymentId) => {
   sub.cycle = order.cycle;
   sub.currentPeriodEnd = periodEnd(start, order.cycle);
   if (claimed.couponCode) Coupon.updateOne({ code: claimed.couponCode }, { $inc: { usedCount: 1 } }).catch((e) => console.error("COUPON COUNT ERROR 👉", e.message));
-  sub.payments.push({ orderId: order.razorpayOrderId, paymentId, plan: order.plan, cycle: order.cycle, amount: order.amount });
+  sub.payments.push({ orderId: order.razorpayOrderId, paymentId, plan: order.plan, cycle: order.cycle, amount: order.amount, currency: order.currency || "INR" });
   await sub.save();
 
   // receipt by email / WhatsApp — best effort, and never allowed to hold up or undo the payment

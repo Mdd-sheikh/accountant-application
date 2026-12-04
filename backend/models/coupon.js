@@ -6,6 +6,7 @@ const couponSchema = new mongoose.Schema({
     description: { type: String, trim: true, maxlength: 200, default: "" },
     type: { type: String, enum: ["percent", "flat"], required: true },
     value: { type: Number, required: true, min: 1 },          // percent (1-100) or rupees off
+    valueUsd: { type: Number, default: null },                // dollars off, for a flat coupon used on a US$ payment
     maxDiscount: { type: Number, default: null },             // rupee cap for percent coupons (null = no cap)
     plans: { type: [String], default: [] },                   // [] = every paid plan
     cycles: { type: [String], default: [] },                  // [] = monthly and yearly
