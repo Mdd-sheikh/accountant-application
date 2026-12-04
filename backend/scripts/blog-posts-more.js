@@ -370,7 +370,7 @@ Press **Load more** at the bottom to go further back.
 
 ## Plans and limits
 
-Team access and the activity log are available on **Standard** and **Premium**. Standard allows **2 team members** and Premium allows **10**. Compare the plans in our [pricing guide](/blog/${J}) or the [₹30 Standard plan overview](/blog/${K}).
+Team access and the activity log are available on **Standard** and **Premium**. Standard allows **2 team members** and Premium allows **10**. Compare the plans in our [pricing guide](/blog/${J}) or the [₹75 Standard plan overview](/blog/${K}).
 
 ## Taking access away
 
@@ -499,13 +499,13 @@ Ready to simplify month end? [Open Bookwise](/) and create your accountant link.
   // ------------------------------------------------------------------------------------------------------------------
   {
     slug: J,
-    title: "Bookwise Premium at ₹75 a Month: Everything You Get",
-    excerpt: "Premium costs ₹75 a month (₹800 a year) and adds unlimited invoices, voice invoicing, Ask your books, accountant access, automatic reminders and more. Here is what it includes and who it is for.",
+    title: "Bookwise Premium at ₹150 a Month: Everything You Get",
+    excerpt: "Premium costs ₹150 a month (₹1,500 a year) and adds unlimited invoices, voice invoicing, Ask your books, accountant access, automatic reminders and more. Here is what it includes and who it is for.",
     tags: ["pricing", "premium", "features"],
     coverImage: `${SITE}/blog-images/price-1-monthly.jpg`,
-    seoTitle: "Bookwise Premium at ₹75/Month: Features and Price",
-    seoDescription: "Bookwise Premium is ₹75 a month or ₹800 a year: unlimited GST invoices, voice billing, Ask your books, accountant access, reminders and 10 team members.",
-    content: `Premium is Bookwise's most complete plan. It costs **₹75 a month**, or **₹800 a year** if you pay yearly. That is about **₹2.50 a day**, and for that you get everything in Standard plus the tools that save the most time.
+    seoTitle: "Bookwise Premium at ₹150/Month: Features and Price",
+    seoDescription: "Bookwise Premium is ₹150 a month or ₹1,500 a year: unlimited GST invoices, voice billing, Ask your books, accountant access, reminders and 10 team members.",
+    content: `Premium is Bookwise's most complete plan. It costs **₹150 a month**, or **₹1,500 a year** if you pay yearly. That is about **₹5 a day**, and for that you get everything in Standard plus the tools that save the most time.
 
 > Prices and features can change. The figures here match the Bookwise pricing page when this was written. Always check the [current pricing](/#pricing) before you buy.
 
@@ -516,8 +516,8 @@ ${img("price-1-monthly", "The Bookwise pricing section showing the Free, Standar
 
 | | Free | Standard | Premium |
 |---|---|---|---|
-| Price per month | Free | ₹30 | ₹75 |
-| Price per year | Free | ₹360 | ₹800 |
+| Price per month | Free | ₹75 | ₹150 |
+| Price per year | Free | ₹750 | ₹1,500 |
 | Invoices | 10 in total | 100 every month | Unlimited |
 | Team members | Just you | 2 | 10 |
 
@@ -567,8 +567,8 @@ Premium includes recurring invoices, Smart fill from a message or photo, the GST
 
 ## Monthly or yearly?
 
-- **Monthly: ₹75.** Flexible, and you can stop any time.
-- **Yearly: ₹800.** That works out to about ₹67 a month and saves **₹100 a year**, around 11%.
+- **Monthly: ₹150.** Flexible, and you can stop any time.
+- **Yearly: ₹1,500.** That works out to about ₹125 a month and saves **₹300 a year**, which is two months free.
 
 Choose yearly if you are sure you will use it for the full year.
 
@@ -584,7 +584,7 @@ Choose Premium if you:
 
 ## Who is fine with Standard
 
-If you issue fewer than 100 invoices a month, mostly type or paste your orders, and do not need Ask, voice or accountant access, Standard at ₹30 may be all you need. Read the [Standard plan overview](/blog/${K}).
+If you issue fewer than 100 invoices a month, mostly type or paste your orders, and do not need Ask, voice or accountant access, Standard at ₹75 may be all you need. Read the [Standard plan overview](/blog/${K}).
 
 ## How to upgrade
 
@@ -597,13 +597,13 @@ Ready? [See the pricing](/#pricing) or [open Bookwise](/) and start free.
   // ------------------------------------------------------------------------------------------------------------------
   {
     slug: K,
-    title: "GST Invoicing Software From ₹30 a Month: What Standard Includes",
-    excerpt: "Bookwise Standard starts at ₹30 a month for businesses anywhere in India. See what you get for about ₹1 a day: 100 invoices a month, Smart fill, GST filing help, insights and team access.",
+    title: "GST Invoicing Software From ₹75 a Month: What Standard Includes",
+    excerpt: "Bookwise Standard starts at ₹75 a month for businesses anywhere in India. See what you get for about ₹2.50 a day: 100 invoices a month, Smart fill, GST filing help, insights and team access.",
     tags: ["pricing", "standard", "features"],
     coverImage: `${SITE}/blog-images/price-2-yearly.jpg`,
-    seoTitle: "GST Billing Software From ₹30/Month Across India",
-    seoDescription: "Bookwise Standard costs ₹30 a month: 100 GST invoices, invoices from a message or photo, GST filing helper, insights, team access and invoice design.",
-    content: `Billing software does not have to cost a lot. **Bookwise Standard starts at ₹30 a month**, which is about **₹1 a day**, for businesses anywhere in India, from a corner shop in a small town to a freelancer in a big city.
+    seoTitle: "GST Billing Software From ₹75/Month Across India",
+    seoDescription: "Bookwise Standard costs ₹75 a month: 100 GST invoices, invoices from a message or photo, GST filing helper, insights, team access and invoice design.",
+    content: `Billing software does not have to cost a lot. **Bookwise Standard starts at ₹75 a month**, which is about **₹2.50 a day**, for businesses anywhere in India, from a corner shop in a small town to a freelancer in a big city.
 
 This guide explains what you get for that price, who it suits, and how it compares with the Free and Premium plans.
 
@@ -611,16 +611,16 @@ This guide explains what you get for that price, who it suits, and how it compar
 
 ## The price
 
-${img("price-1-monthly", "The Bookwise pricing section with Standard at 30 rupees a month")}
-*Standard is ₹30 a month. Free and Premium are shown beside it.*
+${img("price-1-monthly", "The Bookwise pricing section showing the Standard plan monthly price")}
+*Standard is ₹75 a month. Free and Premium are shown beside it.*
 
-- **Monthly: ₹30**
-- **Yearly: ₹360**, which is the same ₹30 a month, paid once a year
+- **Monthly: ₹75**
+- **Yearly: ₹750**, which is two months free (about ₹62 a month), paid once a year
 
 Our pricing page says there are no hidden fees and no lock-in.
 
-${img("price-2-yearly", "The pricing section switched to yearly showing Standard at 360 rupees a year")}
-*Switch to Yearly to see the annual price. For Standard, yearly works out to ₹30 a month. Premium saves ₹100 a year.*
+${img("price-2-yearly", "The pricing section switched to yearly showing the Standard yearly price")}
+*Switch to Yearly to see the annual price. Standard saves ₹150 a year and Premium saves ₹300 a year.*
 
 ## What Standard includes
 
@@ -648,11 +648,11 @@ You can [share an invoice with a UPI QR code](/blog/${D}) on any plan.
 
 ## What Standard does not include
 
-To keep Standard simple and cheap, a few tools are on **Premium** (₹75 a month): creating invoices by voice, Ask your books, the daily summary, bank statement import, bill scanning, automatic reminders and the accountant link. Unlimited invoices and 10 team members are Premium too. See [everything Premium includes](/blog/${J}).
+To keep Standard simple and cheap, a few tools are on **Premium** (₹150 a month): creating invoices by voice, Ask your books, the daily summary, bank statement import, bill scanning, automatic reminders and the accountant link. Unlimited invoices and 10 team members are Premium too. See [everything Premium includes](/blog/${J}).
 
-## Is it worth ₹30?
+## Is it worth ₹75?
 
-Do a quick sum. If Smart fill saves you even five minutes on a single invoice, or the late-payer scores help you chase one overdue payment, the plan has paid for itself that month. The ₹30 cost is about the price of a cup of tea.
+Do a quick sum. If Smart fill saves you even five minutes on a single invoice, or the late-payer scores help you chase one overdue payment, the plan has paid for itself that month. The ₹75 cost works out to about ₹2.50 a day, less than a cup of tea.
 
 ## Who Standard suits
 
