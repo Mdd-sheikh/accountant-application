@@ -27,7 +27,7 @@ const Footer = () => {
 
                     {/* BRAND */}
                     <div className="footer-brand">
-                        <img src={assests.logo} alt="Bookwise Logo" className="footer-logo" />
+                        <img src={assests.logo} width="84" height="84" alt="Bookwise Logo" className="footer-logo" />
 
                         <p className="footer-tagline">
                             The modern invoice billing platform built for businesses who

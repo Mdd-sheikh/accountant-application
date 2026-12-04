@@ -1,5 +1,4 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
 
 :root {
     /* =================================
@@ -159,3 +158,8 @@ button {
     background: var(--bg-primary);
 }
 
+
+/* shown for a moment while a page's code downloads */
+.route-loading { min-height: 60vh; display: grid; place-items: center; }
+.route-loading span { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(72,94,176,0.2); border-top-color: #485EB0; animation: route-spin .8s linear infinite; }
+@keyframes route-spin { to { transform: rotate(360deg); } }

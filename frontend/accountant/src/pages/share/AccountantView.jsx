@@ -81,7 +81,7 @@ const AccountantView = () => {
   return (
     <div className="av">
       <header className="av-top">
-        <img src={assests.logo} alt="Bookwise" />
+        <img src={assests.logo} width="64" height="64" alt="Bookwise" />
         <span><i className="fa-solid fa-lock" /> Read-only view · link valid until {formatDate(data.expiresAt)}</span>
       </header>
 

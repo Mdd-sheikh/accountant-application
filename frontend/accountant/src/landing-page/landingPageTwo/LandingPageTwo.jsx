@@ -24,8 +24,20 @@ const LandingPageTwo = () => {
     // the last words of the headline rotate; nothing moves for people who prefer reduced motion
     useEffect(() => {
         if (reduce) return
-        const t = setInterval(() => setWordIdx((i) => (i + 1) % rotating.length), 2600)
-        return () => clearInterval(t)
+        let t
+        const start = () => {
+            if (t) return
+            cleanup()
+            clearTimeout(fallback)
+            t = setInterval(() => setWordIdx((i) => (i + 1) % rotating.length), 2600)
+        }
+        // Wait for the first scroll, tap, key press or mouse move (or 15 s). Changing the headline
+        // during load makes it count as a late "largest paint", which makes the page look slow to Google.
+        const events = ['scroll', 'pointerdown', 'keydown', 'mousemove', 'touchstart']
+        const cleanup = () => events.forEach((e) => window.removeEventListener(e, start))
+        events.forEach((e) => window.addEventListener(e, start, { once: true, passive: true }))
+        const fallback = setTimeout(start, 15000)
+        return () => { cleanup(); clearTimeout(fallback); clearInterval(t) }
     }, [reduce])
 
 

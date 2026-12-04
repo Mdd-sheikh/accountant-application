@@ -1,4 +1,5 @@
 import React, { useContext, useEffect } from "react";
+import "../account-ui.css";
 import "./Dashboard.css";
 import { assests } from "../../assets/assests";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -66,7 +67,7 @@ const Dashboard = () => {
                 {/* BRAND */}
                 <div className="sidebar-top">
                     <NavLink to="/503/home" className="sidebar-brand" title="Dashboard">
-                        <img src={assests.logo} alt="Bookwise" />
+                        <img src={assests.logo} width="64" height="64" alt="Bookwise" />
                     </NavLink>
                     <button className="collapse-btn" onClick={() => setCollapse(!collapse)} aria-label="Toggle sidebar">
                         <i className="fa-solid fa-angles-left" />

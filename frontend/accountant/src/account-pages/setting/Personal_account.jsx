@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-toastify";
 import "./Personal_account.css";
+import "./signature-fonts.css";
 import { Context } from "../../context/Context";
 import Modal from "../components/Modal";
 import useRole from "../../utils/useRole";

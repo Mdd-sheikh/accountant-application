@@ -1,53 +1,52 @@
-import { useContext } from 'react'
+import { lazy, Suspense, useContext } from 'react'
 import './App.css'
-import LoginPopUp from './components/loginPopup/LoginPopUp';
+const LoginPopUp = lazy(() => import('./components/loginPopup/LoginPopUp'));
 import { Routes, Route, Navigate } from 'react-router-dom';
-import About from './pages/about/About';
-import Billing from './pages/billing/Billing';
-import Gst_billing from './pages/gst_billing/Gst_billing';
-import Accounting from './pages/accounting/Accounting';
-import Resources from './pages/resources/Resources';
+const About = lazy(() => import('./pages/about/About'));
+const Billing = lazy(() => import('./pages/billing/Billing'));
+const Gst_billing = lazy(() => import('./pages/gst_billing/Gst_billing'));
+const Accounting = lazy(() => import('./pages/accounting/Accounting'));
+const Resources = lazy(() => import('./pages/resources/Resources'));
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import Dashboard from './account-pages/dashboard/Dashboard';
+const Dashboard = lazy(() => import('./account-pages/dashboard/Dashboard'));
 import LandingPage from './landing-page/landingpage/LandingPage';
 import { Context } from './context/Context';
-import Sale from './account-pages/Sales/Sale';
-import Home from './account-pages/home/Home';
-import Personal_account from './account-pages/setting/Personal_account';
+const Sale = lazy(() => import('./account-pages/Sales/Sale'));
+const Home = lazy(() => import('./account-pages/home/Home'));
+const Personal_account = lazy(() => import('./account-pages/setting/Personal_account'));
 import PrivateRoute from './routes/PrivateRoute';
 import PublicRoute from './routes/PublicRoute';
-import Account_navbar from './account-pages/account-navbar/Account_navbar';
-import Customer from './account-pages/customers/Customer';
-import Item from './account-pages/items/Item';
-import Company from './account-pages/company/Company';
-import DocumentEditor from './account-pages/documents/DocumentEditor';
-import DocumentList from './account-pages/documents/DocumentList';
+const Account_navbar = lazy(() => import('./account-pages/account-navbar/Account_navbar'));
+const Customer = lazy(() => import('./account-pages/customers/Customer'));
+const Item = lazy(() => import('./account-pages/items/Item'));
+const Company = lazy(() => import('./account-pages/company/Company'));
+const DocumentEditor = lazy(() => import('./account-pages/documents/DocumentEditor'));
+const DocumentList = lazy(() => import('./account-pages/documents/DocumentList'));
 import { DOCS, DOC_ORDER } from './account-pages/documents/docConfig';
-import Expenses from './account-pages/expenses/Expenses';
-import Receipts from './account-pages/receipts/Receipts';
-import Reports from './account-pages/reports/Reports';
-import GstFiling from './account-pages/gst/GstFiling';
-import AccountantView from './pages/share/AccountantView';
-import SetupGuide from './account-pages/components/SetupGuide';
-import DemoDialog from './account-pages/components/DemoDialog';
-import SharedDocument from './pages/share/SharedDocument';
-import ResetPassword from './pages/auth/ResetPassword';
-import PurchaseList from './account-pages/purchases/PurchaseList';
-import PurchaseEditor from './account-pages/purchases/PurchaseEditor';
-import Recurring from './account-pages/recurring/Recurring';
-import Ledger from './account-pages/ledger/Ledger';
-import BillingPage from './account-pages/billing/Billing';
-import UpgradeModal from './account-pages/billing/UpgradeModal';
-import Insights from './account-pages/insights/Insights';
-import './account-pages/account-ui.css';
-import Privacy from './pages/legal/Privacy';
-import Terms from './pages/legal/Terms';
-import Contact from './pages/legal/Contact';
-import Guides from './pages/guides/Guides';
-import GuideArticle from './pages/guides/GuideArticle';
-import Blog from './pages/blog/Blog';
-import BlogPost from './pages/blog/BlogPost';
+const Expenses = lazy(() => import('./account-pages/expenses/Expenses'));
+const Receipts = lazy(() => import('./account-pages/receipts/Receipts'));
+const Reports = lazy(() => import('./account-pages/reports/Reports'));
+const GstFiling = lazy(() => import('./account-pages/gst/GstFiling'));
+const AccountantView = lazy(() => import('./pages/share/AccountantView'));
+const SetupGuide = lazy(() => import('./account-pages/components/SetupGuide'));
+const DemoDialog = lazy(() => import('./account-pages/components/DemoDialog'));
+const SharedDocument = lazy(() => import('./pages/share/SharedDocument'));
+const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'));
+const PurchaseList = lazy(() => import('./account-pages/purchases/PurchaseList'));
+const PurchaseEditor = lazy(() => import('./account-pages/purchases/PurchaseEditor'));
+const Recurring = lazy(() => import('./account-pages/recurring/Recurring'));
+const Ledger = lazy(() => import('./account-pages/ledger/Ledger'));
+const BillingPage = lazy(() => import('./account-pages/billing/Billing'));
+const UpgradeModal = lazy(() => import('./account-pages/billing/UpgradeModal'));
+const Insights = lazy(() => import('./account-pages/insights/Insights'));
+const Privacy = lazy(() => import('./pages/legal/Privacy'));
+const Terms = lazy(() => import('./pages/legal/Terms'));
+const Contact = lazy(() => import('./pages/legal/Contact'));
+const Guides = lazy(() => import('./pages/guides/Guides'));
+const GuideArticle = lazy(() => import('./pages/guides/GuideArticle'));
+const Blog = lazy(() => import('./pages/blog/Blog'));
+const BlogPost = lazy(() => import('./pages/blog/BlogPost'));
 import AnnouncementBar from './components/AnnouncementBar';
 
 
@@ -64,6 +63,7 @@ const App = () => {
 
     <>
       <ToastContainer />
+      <Suspense fallback={<div className="route-loading" role="status" aria-label="Loading"><span /></div>}>
       {showLoginPopUp ? <LoginPopUp setShowLoginPopUp={setShowLoginPopUp} /> : <></>}
 
       <Routes>
@@ -145,6 +145,7 @@ const App = () => {
         />
 
       </Routes>
+      </Suspense>
     </>
   )
 }

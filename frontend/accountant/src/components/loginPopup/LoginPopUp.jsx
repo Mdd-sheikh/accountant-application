@@ -213,7 +213,7 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
                 <aside className="bw-left">
                     <div className="bw-grid" aria-hidden="true" />
                     <div className="bw-brand">
-                        <img src={assests.logo} alt="Bookwise" className="bw-logo" />
+                        <img src={assests.logo} width="64" height="64" alt="Bookwise" className="bw-logo" />
                     </div>
 
                     <div className="bw-stage" aria-hidden="true">
