@@ -9,7 +9,7 @@ export default {
   title: "Ask Your Books by Voice: Get Answers About Your Business in Hindi or English",
   excerpt: "No reports, no filters. Tap the mic in Bookwisely, say your question in Hindi or English, and get a short answer from your own invoices, which you can also listen to. Here is how Ask your books works.",
   tags: ["ask your books", "voice", "ai assistant"],
-  coverImage: `${SITE}/blog-images/voice-ask-1-dialog.jpg`,
+  coverImage: `${SITE}/blog-images/voice-3-ask-books.jpg`,
   seoTitle: "Ask Your Books by Voice in Hindi or English | Bookwisely",
   seoDescription: "Speak or type a question like 'Who owes me the most?' and Bookwisely answers from your own invoices. Use a Hindi or English mic and listen to the answer.",
   authorName: "Bookwisely Team",
@@ -23,7 +23,7 @@ That is **Ask your books**. You type or speak a question, and Bookwisely answers
 
 Press the **Ask** button at the top of any page in Bookwisely. A window opens with six example questions and a box to type in. Tap an example to try it, or write your own.
 
-${img("voice-ask-1-dialog", "The Ask your books window with example questions, a microphone button and a language switch")}
+${img("voice-3-ask-books", "The Ask your books window with example questions, a microphone button and a language switch")}
 
 ## Speak instead of typing
 
@@ -34,15 +34,11 @@ Next to the box you will see a **microphone** and a small **language switch**, *
 3. Say your question out loud, for example *"What is overdue?"*
 4. Your words appear in the box and the question is sent. You can also edit the text and send it yourself.
 
-${img("voice-ask-2-language", "The language switch set to Hindi next to the microphone button")}
-
 Your phone or browser turns your speech into text. This works best in Chrome and on Android. If you see a message that the microphone is blocked, allow it in the browser's site settings and try again.
 
 ## Listen to the answer
 
 Under every answer there is a **Listen** button. Tap it and your device reads the answer aloud. This is handy when your hands are busy, or when you would rather listen than read. Tap it again to stop.
-
-${img("voice-ask-3-answer", "An answer in Ask your books with a Listen button underneath")}
 
 ## Where the answers come from
 

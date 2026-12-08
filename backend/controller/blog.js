@@ -5,6 +5,7 @@ import { Post } from "../models/Post.js";
 import { AdminLog } from "../models/AdminLog.js";
 import { getSetting } from "../utils/settings.js";
 import { speak } from "../utils/blogSpeech.js";
+import { ensureTranslation, withTranslation } from "../utils/blogTranslate.js";
 
 const isId = (id) => mongoose.isValidObjectId(id);
 const fail = (res, status, message) => res.status(status).json({ success: false, message });
@@ -32,7 +33,7 @@ const cleanBody = (b) => ({
 
 // ───────────────────────────── admin ─────────────────────────────
 export const adminListPosts = async (req, res) => {
-  const posts = await Post.find().sort({ updatedAt: -1 }).select("-content").lean();
+  const posts = await Post.find().sort({ updatedAt: -1 }).select("-content -translations").lean();
   const live = posts.filter((p) => p.status === "published" && (!p.publishedAt || new Date(p.publishedAt) <= new Date()));
   const stats = {
     total: posts.length,
@@ -110,23 +111,36 @@ export const publicListPosts = async (req, res) => {
     if (tag) filter.tags = tag;
     const [total, posts, tags] = await Promise.all([
       Post.countDocuments(filter),
-      Post.find(filter).sort({ publishedAt: -1 }).skip((pg - 1) * limit).limit(limit).select("title slug excerpt coverImage tags publishedAt readMinutes authorName").lean(),
+      Post.find(filter).sort({ publishedAt: -1 }).skip((pg - 1) * limit).limit(limit).select("title slug excerpt coverImage tags publishedAt readMinutes authorName translations.hi.title translations.hi.excerpt translations.hi.tags translations.hi.srcTitle").lean(),
       Post.distinct("tags", live()),
     ]);
+    const lang = req.query.lang === "hi" ? "hi" : null;
     res.setHeader("Cache-Control", "public, max-age=60");
-    res.status(200).json({ success: true, posts, tags: tags.sort(), total, page: pg, pages: Math.max(1, Math.ceil(total / limit)) });
+    res.status(200).json({ success: true, posts: posts.map((p) => withTranslation(p, lang)), tags: tags.sort(), total, page: pg, pages: Math.max(1, Math.ceil(total / limit)) });
   } catch (error) { fail(res, 500, "Could not load articles"); }
 };
 
 export const publicGetPost = async (req, res) => {
   try {
     const slug = String(req.params.slug || "").toLowerCase();
+    const lang = req.query.lang === "hi" ? "hi" : null;
     const post = await Post.findOne({ slug, ...live() }).lean();
     if (!post) return fail(res, 404, "This article could not be found.");
+
+    // Hindi is translated the first time somebody asks for it, then kept. While that runs the page polls.
+    if (lang) {
+      const state = ensureTranslation(post, lang);
+      if (state !== "ready") {
+        res.setHeader("Cache-Control", "no-store");
+        return res.status(state === "working" ? 202 : 503).json({ success: false, status: state, message: state === "working" ? "Translating this article into Hindi…" : "The Hindi version isn't available right now. Please try again in a minute." });
+      }
+    }
+
     Post.updateOne({ _id: post._id }, { $inc: { views: 1 } }).catch(() => {});
-    const more = await Post.find({ ...live(), _id: { $ne: post._id } }).sort({ publishedAt: -1 }).limit(3).select("title slug excerpt coverImage publishedAt readMinutes").lean();
+    const more = await Post.find({ ...live(), _id: { $ne: post._id } }).sort({ publishedAt: -1 }).limit(3)
+      .select("title slug excerpt coverImage publishedAt readMinutes tags translations.hi.title translations.hi.excerpt translations.hi.tags translations.hi.srcTitle").lean();
     res.setHeader("Cache-Control", "public, max-age=60");
-    res.status(200).json({ success: true, post: { ...post, views: undefined }, more });
+    res.status(200).json({ success: true, post: { ...withTranslation(post, lang), views: undefined }, more: more.map((p) => withTranslation(p, lang)) });
   } catch (error) { fail(res, 500, "Could not load this article"); }
 };
 
@@ -151,10 +165,11 @@ export const publicSpeak = async (req, res) => {
     if (!lang) return fail(res, 400, "Choose English or Hindi");
     if (text.length < 2 || text.length > 2000) return fail(res, 400, "That passage is too long to read at once");
 
-    const post = await Post.findOne({ slug, ...live() }).select("title excerpt content").lean();
+    const post = await Post.findOne({ slug, ...live() }).select("title excerpt content translations").lean();
     if (!post) return fail(res, 404, "This article could not be found.");
 
-    const known = new Set(words(`${post.title} ${post.excerpt} ${post.content}`));
+    const hi = post.translations?.hi;
+    const known = new Set(words(`${post.title} ${post.excerpt} ${post.content} ${hi ? `${hi.title} ${hi.excerpt} ${hi.content}` : ""}`));
     const mine = words(text);
     const hits = mine.filter((w) => known.has(w)).length;
     if (!mine.length || hits / mine.length < 0.9) return fail(res, 400, "That text is not part of this article");

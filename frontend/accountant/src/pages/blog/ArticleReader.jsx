@@ -14,6 +14,20 @@ const SPEEDS = [1, 1.25, 1.5, 0.85];
 const LANGS = [{ key: "en", label: "English" }, { key: "hi", label: "हिन्दी" }];
 const MAX_CHARS = 1400;
 
+// the words on the popup and the player, in the language the page is shown in
+const UI = {
+  en: {
+    listen: "Listen", offerTitle: "Want it read aloud?", offerText: "Let AI read this article to you. It highlights each sentence and scrolls as it goes.",
+    go: "Read it to me", notNow: "Not now", finished: "Finished reading", loading: "Getting the voice ready…", reading: "Reading aloud", cant: "Can't read right now", paused: "Paused",
+    gemini: "Voice by Google Gemini", browser: "Browser voice", prev: "Previous paragraph", next: "Next paragraph", pause: "Pause", play: "Play", close: "Close the reader",
+  },
+  hi: {
+    listen: "सुनें", offerTitle: "क्या मैं इसे पढ़कर सुनाऊँ?", offerText: "AI इस लेख को आपके लिए पढ़ेगा। जो वाक्य पढ़ा जा रहा है वह हाइलाइट होता है और पेज अपने आप आगे बढ़ता है।",
+    go: "मुझे पढ़कर सुनाएँ", notNow: "अभी नहीं", finished: "पढ़ना पूरा हुआ", loading: "आवाज़ तैयार हो रही है…", reading: "पढ़कर सुना रहा है", cant: "अभी पढ़ नहीं सकता", paused: "रुका हुआ है",
+    gemini: "आवाज़: Google Gemini", browser: "ब्राउज़र की आवाज़", prev: "पिछला पैराग्राफ़", next: "अगला पैराग्राफ़", pause: "रोकें", play: "चलाएँ", close: "रीडर बंद करें",
+  },
+};
+
 // [start, end) offsets of each sentence in a block of text
 const sentenceRanges = (text) => {
   const out = [];
@@ -78,9 +92,10 @@ const prepare = (root) => {
   return plan;
 };
 
-const ArticleReader = ({ rootRef, apiUrl, slug, ready }) => {
+const ArticleReader = ({ rootRef, apiUrl, slug, ready, defaultLang }) => {
+  const ui = UI[defaultLang === "hi" ? "hi" : "en"];
   const [offer, setOffer] = useState(false);          // the small popup
-  const [lang, setLang] = useState(() => { try { return localStorage.getItem("rd-lang") || ((navigator.language || "").startsWith("hi") ? "hi" : "en"); } catch { return "en"; } });
+  const [lang, setLang] = useState(() => defaultLang || ((navigator.language || "").startsWith("hi") ? "hi" : "en"));
   const [active, setActive] = useState(false);        // player bar visible
   const [status, setStatus] = useState("idle");       // idle | loading | playing | paused | done | error
   const [speed, setSpeed] = useState(1);
@@ -271,26 +286,26 @@ const ArticleReader = ({ rootRef, apiUrl, slug, ready }) => {
 
       {/* the entry point stays on the page even after the popup is dismissed */}
       {!active && !offer && (
-        <button type="button" className="rd-fab" onClick={() => start(0)} aria-label="Listen to this article">
-          <i className="fa-solid fa-headphones" /> <span>Listen</span>
+        <button type="button" className="rd-fab" onClick={() => start(0)} aria-label={ui.listen}>
+          <i className="fa-solid fa-headphones" /> <span>{ui.listen}</span>
         </button>
       )}
 
       {offer && !active && (
-        <div className="rd-offer" role="dialog" aria-label="Listen to this article">
-          <button type="button" className="rd-x" onClick={dismiss} aria-label="No thanks"><i className="fa-solid fa-xmark" /></button>
+        <div className="rd-offer" role="dialog" aria-label={ui.offerTitle}>
+          <button type="button" className="rd-x" onClick={dismiss} aria-label={ui.notNow}><i className="fa-solid fa-xmark" /></button>
           <div className="rd-offer-ico"><i className="fa-solid fa-headphones" /></div>
           <div className="rd-offer-body">
-            <b>Want it read aloud?</b>
-            <p>Let AI read this article to you. It highlights each sentence and scrolls as it goes.</p>
+            <b>{ui.offerTitle}</b>
+            <p>{ui.offerText}</p>
             <div className="rd-langs" role="radiogroup" aria-label="Language">
               {LANGS.map((l) => (
                 <button key={l.key} type="button" role="radio" aria-checked={lang === l.key} className={lang === l.key ? "on" : ""} onClick={() => chooseLang(l.key)}>{l.label}</button>
               ))}
             </div>
             <div className="rd-offer-act">
-              <button type="button" className="rd-go" onClick={() => start(0)}><i className="fa-solid fa-play" /> Read it to me</button>
-              <button type="button" className="rd-no" onClick={dismiss}>Not now</button>
+              <button type="button" className="rd-go" onClick={() => start(0)}><i className="fa-solid fa-play" /> {ui.go}</button>
+              <button type="button" className="rd-no" onClick={dismiss}>{ui.notNow}</button>
             </div>
           </div>
         </div>
@@ -301,15 +316,15 @@ const ArticleReader = ({ rootRef, apiUrl, slug, ready }) => {
           <div className="rd-prog" aria-hidden="true"><i style={{ width: `${Math.round(progress * 100)}%` }} /></div>
           <div className="rd-row">
             <div className="rd-ctl">
-              <button type="button" onClick={() => jump(-1)} aria-label="Previous paragraph"><i className="fa-solid fa-backward-step" /></button>
-              <button type="button" className="rd-play" onClick={toggle} aria-label={playing ? "Pause" : "Play"}>
+              <button type="button" onClick={() => jump(-1)} aria-label={ui.prev}><i className="fa-solid fa-backward-step" /></button>
+              <button type="button" className="rd-play" onClick={toggle} aria-label={playing ? ui.pause : ui.play}>
                 {loading ? <i className="fa-solid fa-spinner fa-spin" /> : <i className={`fa-solid ${playing ? "fa-pause" : "fa-play"}`} />}
               </button>
-              <button type="button" onClick={() => jump(1)} aria-label="Next paragraph"><i className="fa-solid fa-forward-step" /></button>
+              <button type="button" onClick={() => jump(1)} aria-label={ui.next}><i className="fa-solid fa-forward-step" /></button>
             </div>
             <div className="rd-info">
-              <b>{status === "done" ? "Finished reading" : loading ? "Getting the voice ready…" : playing ? "Reading aloud" : status === "error" ? "Can't read right now" : "Paused"}</b>
-              <small>{note || (useBrowser.current ? "Browser voice" : "Voice by Google Gemini")}</small>
+              <b>{status === "done" ? ui.finished : loading ? ui.loading : playing ? ui.reading : status === "error" ? ui.cant : ui.paused}</b>
+              <small>{note || (useBrowser.current ? ui.browser : ui.gemini)}</small>
             </div>
             <div className="rd-opts">
               <div className="rd-langs rd-langs-sm" role="radiogroup" aria-label="Language">
@@ -318,7 +333,7 @@ const ArticleReader = ({ rootRef, apiUrl, slug, ready }) => {
                 ))}
               </div>
               <button type="button" className="rd-speed" onClick={chooseSpeed} aria-label={`Speed ${speed}x`}>{speed}×</button>
-              <button type="button" className="rd-close" onClick={close} aria-label="Close the reader"><i className="fa-solid fa-xmark" /></button>
+              <button type="button" className="rd-close" onClick={close} aria-label={ui.close}><i className="fa-solid fa-xmark" /></button>
             </div>
           </div>
         </div>

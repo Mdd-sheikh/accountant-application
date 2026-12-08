@@ -9,7 +9,7 @@ export default {
   title: "Your Daily Business Report on WhatsApp and Email: Know Who Owes You Before the Day Starts",
   excerpt: "Bookwisely can send you a short report every morning: what you received and billed yesterday, what is still to collect, who is late and what falls due today. Here is how it works, what is in it and how to switch it on.",
   tags: ["daily report", "payments", "bookwisely features"],
-  coverImage: `${SITE}/blog-images/daily-1-summary.jpg`,
+  coverImage: `${SITE}/blog-images/share-3-follow-ups.jpg`,
   seoTitle: "Daily Business Report on WhatsApp & Email | Bookwisely",
   seoDescription: "Get a daily summary of payments received, invoices billed, overdue customers and dues for today on WhatsApp or email. See what is in it and how to turn it on.",
   authorName: "Bookwisely Team",
@@ -31,7 +31,20 @@ Every summary has the same simple layout, so you can read it in ten seconds:
 
 If nothing is overdue and nothing is open, it simply says you are all caught up.
 
-${img("daily-1-summary", "The Daily summary screen in Bookwisely showing money received, still to collect, overdue and due today")}
+Here is what one looks like (the names and amounts are only an example):
+
+\`\`\`
+Good morning, Anil! Your Bookwise summary for Tuesday, 8 Dec
+
+💰 Received yesterday: ₹12,000 (2 payments)
+🧾 Billed yesterday: ₹35,400 (3 invoices)
+⏳ Still to collect: ₹1,48,200 across 9 invoices
+⚠️ Overdue: ₹26,500 (3 invoices)
+   • Patel Industries: ₹14,000, 6 days late
+   • Rao Enterprises: ₹8,500, 3 days late
+   • Shah Traders: ₹4,000, 2 days late
+📅 Due today: 2 invoices (₹9,800)
+\`\`\`
 
 ## Where the numbers come from
 
@@ -53,8 +66,6 @@ Where does AI come in? In the next guide we cover [asking your books questions](
 3. You will see today's summary straight away, so you can check it looks right.
 4. Press **Send to my WhatsApp** to share it, or switch on **Email me this every morning**.
 
-${img("daily-2-email-toggle", "The Send to my WhatsApp button and the email switch on the Daily summary tab")}
-
 ### On WhatsApp
 
 The **Send to my WhatsApp** button opens WhatsApp with the summary already written, addressed to the phone number saved in your profile. You press send yourself, so nothing goes out on its own. You can also forward the message to a partner or to the person who follows up on payments.
@@ -71,6 +82,10 @@ Here is how owners use it:
 2. **Look at Overdue.** Call or message the top three customers. If you have not set up reminders yet, our guide on [sharing an invoice and following up](/blog/share-gst-invoice-collect-upi-payment-follow-up) shows how.
 3. **Check Due today** and keep your phone near for those payments.
 4. **Compare Received with Billed.** If you billed a lot and received little, collection needs your attention this week.
+
+The **Follow-ups** window on the Invoices page is a good next step. It lists the customers to chase, and WhatsApp opens with the message and invoice link already filled in.
+
+${img("share-3-follow-ups", "The Follow-ups window in Bookwisely listing overdue invoices with a WhatsApp button for each")}
 
 Five minutes of this each morning replaces the weekly "let me go through all the invoices" job that most people keep putting off.
 

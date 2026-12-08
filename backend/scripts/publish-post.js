@@ -11,6 +11,7 @@ import { pathToFileURL } from "url";
 import mongoose from "mongoose";
 import { Post } from "../models/Post.js";
 import DbConeection from "../config/db.js";
+import { translatePost, translationConfigured } from "../utils/blogTranslate.js";
 
 const file = process.argv.find((a) => a.endsWith(".js") && !a.endsWith("publish-post.js"));
 const dry = process.argv.includes("--dry");
@@ -42,6 +43,15 @@ const doc = {
   status: draft ? "draft" : "published",
   publishedAt: draft ? existing?.publishedAt : (existing?.publishedAt || new Date()),
 };
-await Post.findOneAndUpdate({ slug: post.slug }, doc, { upsert: true, new: true, setDefaultsOnInsert: true });
+const saved = await Post.findOneAndUpdate({ slug: post.slug }, doc, { upsert: true, new: true, setDefaultsOnInsert: true }).lean();
 console.log(`${existing ? "updated" : "created"} as ${doc.status}: /blog/${post.slug}`);
+
+// make the Hindi version now, so the first Hindi reader does not have to wait (skip with --no-translate)
+if (!draft && !process.argv.includes("--no-translate") && translationConfigured()) {
+  try {
+    const t = await translatePost(saved, "hi");
+    await Post.updateOne({ _id: saved._id }, { $set: { "translations.hi": t } });
+    console.log(`Hindi version ready: ${t.title}`);
+  } catch (e) { console.error(`Hindi version not made (${String(e.message).slice(0, 120)}). It is made when the first reader asks, or run scripts/translate-posts.js.`); }
+}
 await mongoose.disconnect();

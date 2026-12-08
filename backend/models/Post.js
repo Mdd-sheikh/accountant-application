@@ -15,6 +15,9 @@ const postSchema = new mongoose.Schema({
   seoDescription: { type: String, trim: true, maxlength: 170, default: "" },
   readMinutes: { type: Number, default: 1 },
   views: { type: Number, default: 0 },
+  // machine translations of the article, keyed by language ("hi"). Each holds title, excerpt, content, tags, seo fields
+  // and sourceHash, the hash of the English text it was made from, so an edited article is translated again.
+  translations: { type: mongoose.Schema.Types.Mixed, default: {} },
 }, { timestamps: true });
 
 postSchema.index({ status: 1, publishedAt: -1 });

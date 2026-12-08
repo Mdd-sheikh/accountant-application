@@ -9,7 +9,7 @@ export default {
   title: "10 Questions to Ask Your Books: Solve Cash Flow and GST Problems in Minutes",
   excerpt: "Late payments, unclear GST, rising costs: most money problems start with a question you cannot answer fast. Here are 10 plain questions to ask Bookwisely, what each one tells you and what to do next.",
   tags: ["ask your books", "cash flow", "gst"],
-  coverImage: `${SITE}/blog-images/ask-1-who-owes.jpg`,
+  coverImage: `${SITE}/blog-images/voice-3-ask-books.jpg`,
   seoTitle: "10 Questions to Ask Your Books About Cash Flow & GST",
   seoDescription: "Ten simple questions to ask Bookwisely: who owes you, what is overdue, how much GST you owe, what you spent and who your best customers are, with the next step for each.",
   authorName: "Bookwisely Team",
@@ -21,17 +21,31 @@ With **Ask your books** you can type or speak these questions to Bookwisely and 
 
 Press the **Ask** button at the top of the page, then try these.
 
+${img("voice-3-ask-books", "The Ask your books window with example questions to tap")}
+
 ## Cash flow questions
 
 ### 1. Who owes me the most?
 
-${img("ask-1-who-owes", "Ask your books answering who owes the most, with a ranked list of customers and amounts")}
+An answer looks like this (the names and amounts are only an example):
+
+\`\`\`
+You are owed ₹1,48,200 across 9 invoices. The biggest:
+1. Patel Industries: ₹52,000
+2. Rao Enterprises: ₹31,500
+3. Shah Traders: ₹18,700
+\`\`\`
 
 You get the total you are owed and a ranked list of the biggest balances. **What to do:** start your calls from the top of the list. One large customer paying can change your whole week.
 
 ### 2. What is overdue?
 
-${img("ask-2-overdue", "Ask your books listing overdue invoices with the customer, invoice number, amount and days late")}
+\`\`\`
+3 invoices are overdue, ₹26,500 in all:
+• Patel Industries, INV/2026/0012: ₹14,000 (6 days late)
+• Rao Enterprises, INV/2026/0015: ₹8,500 (3 days late)
+• Shah Traders, INV/2026/0018: ₹4,000 (2 days late)
+\`\`\`
 
 This lists the late invoices, the amount in each and how many days late it is. **What to do:** send a reminder today for anything more than a week late. Our guide on [sharing an invoice and following up](/blog/share-gst-invoice-collect-upi-payment-follow-up) shows how to add a payment link and a UPI QR code so late customers can pay in seconds.
 
@@ -46,8 +60,6 @@ You see what you invoiced, how many invoices that was, and what has actually com
 ## Customer questions
 
 ### 5. Who are my best customers?
-
-${img("ask-3-best-customers", "Ask your books showing the top customers this financial year by amount billed")}
 
 It ranks your top customers by the amount billed this financial year. **What to do:** thank them, offer them your fastest service and make sure they never wait for an invoice.
 
