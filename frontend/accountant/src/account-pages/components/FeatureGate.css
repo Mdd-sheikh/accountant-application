@@ -1,6 +1,6 @@
 .fg-lock { margin-left: 8px; font-size: .78em; color: #485EB0; vertical-align: middle; }
 .ask-btn-lock, .ac-ask-btn .fg-lock { color: #485EB0; margin-left: 6px; }
-.menu-item .fg-lock { margin-left: auto; }
+.menu-item .fg-lock { margin-left: auto; flex: none; }
 .aside.collapse .menu-item .fg-lock { display: none; }
 
 .fg-card { max-width: 560px; margin: 8px auto; text-align: center; padding: clamp(24px, 5vw, 40px); display: grid; justify-items: center; gap: 10px; }
