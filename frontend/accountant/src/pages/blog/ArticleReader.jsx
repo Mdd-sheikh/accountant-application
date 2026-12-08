@@ -12,7 +12,7 @@ const BLOCKS = "p, li, h2, h3, h4, blockquote";
 const NO_SPLIT = new Set(["mr", "mrs", "ms", "dr", "rs", "no", "vs", "etc", "eg", "ie", "approx", "inc", "ltd", "pvt", "st"]);
 const SPEEDS = [1, 1.25, 1.5, 0.85];
 const LANGS = [{ key: "en", label: "English" }, { key: "hi", label: "हिन्दी" }];
-const MAX_CHARS = 900;
+const MAX_CHARS = 1400;
 
 // [start, end) offsets of each sentence in a block of text
 const sentenceRanges = (text) => {
@@ -116,7 +116,7 @@ const ArticleReader = ({ rootRef, apiUrl, slug, ready }) => {
   const fetchChunk = useCallback((i, lg) => {
     const k = `${lg}:${i}`;
     if (!cache.current.has(k)) {
-      const p = axios.post(`${apiUrl}/public/blog/${encodeURIComponent(slug)}/speak`, { text: planRef.current.chunks[i].text, lang: lg }, { responseType: "blob", timeout: 70000 })
+      const p = axios.post(`${apiUrl}/public/blog/${encodeURIComponent(slug)}/speak`, { text: planRef.current.chunks[i].text, lang: lg }, { responseType: "blob", timeout: 120000 })
         .then(({ data }) => URL.createObjectURL(data))
         .catch((e) => { cache.current.delete(k); throw e; });
       cache.current.set(k, p);
@@ -159,9 +159,19 @@ const ArticleReader = ({ rootRef, apiUrl, slug, ready }) => {
     chunkRef.current = i;
     setStatus("loading");
     const lg = langRef.current;
-    let url;
-    try { url = await fetchChunk(i, lg); }
-    catch (e) {
+    let url, fail;
+    // Google's AI can be busy for a moment: try the paragraph a few times before giving up
+    for (let attempt = 1; attempt <= 3 && !url; attempt++) {
+      try { url = await fetchChunk(i, lg); setNote(""); }
+      catch (e) {
+        fail = e;
+        const http = e.response?.status;
+        if (run.current !== token || http === 404 || e.response?.data?.code === "no_ai" || e.response?.data?.code === "budget") break;
+        if (attempt < 3) { setNote("Google's AI is busy, trying again…"); await new Promise((r) => setTimeout(r, 3500)); if (run.current !== token) return; }
+      }
+    }
+    if (!url) {
+      const e = fail || {};
       if (run.current !== token) return;
       const code = e.response?.data?.code;
       // no key / budget used up / provider down: use the browser voice for English, otherwise explain
@@ -170,7 +180,7 @@ const ArticleReader = ({ rootRef, apiUrl, slug, ready }) => {
       const http = e.response?.status;
       setNote(code === "no_ai" || code === "budget" ? "Hindi reading needs the AI voice, which isn't available right now."
         : http === 404 || !e.response ? "The read-aloud service isn't available on this server yet."
-        : "Couldn't prepare the audio. Please try again.");
+        : "Couldn't prepare the audio: Google's AI is busy. Press play to try again.");
       return;
     }
     if (run.current !== token) return;

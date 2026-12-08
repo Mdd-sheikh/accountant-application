@@ -149,7 +149,7 @@ export const publicSpeak = async (req, res) => {
     const lang = req.body?.lang === "hi" ? "hi" : req.body?.lang === "en" ? "en" : null;
     const text = String(req.body?.text || "").replace(/\s+/g, " ").trim();
     if (!lang) return fail(res, 400, "Choose English or Hindi");
-    if (text.length < 2 || text.length > 1200) return fail(res, 400, "That passage is too long to read at once");
+    if (text.length < 2 || text.length > 2000) return fail(res, 400, "That passage is too long to read at once");
 
     const post = await Post.findOne({ slug, ...live() }).select("title excerpt content").lean();
     if (!post) return fail(res, 404, "This article could not be found.");

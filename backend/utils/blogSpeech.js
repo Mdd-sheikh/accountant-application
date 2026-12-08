@@ -19,7 +19,35 @@ const ttsModels = () => [...new Set([...clean(process.env.GEMINI_TTS_MODEL).spli
 const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 const headers = () => ({ "x-goog-api-key": key(), "content-type": "application/json" });
 
-const err = (status, message, code) => Object.assign(new Error(message), { status, code });
+const err = (status, message, code, retryable = false) => Object.assign(new Error(message), { status, code, retryable });
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Google's preview voice models have low rate limits, so calls go through a small queue, one or two at a time
+const limiter = (n) => {
+  let running = 0; const waiting = [];
+  const next = () => { if (running < n && waiting.length) { running += 1; waiting.shift()(); } };
+  return (fn) => new Promise((resolve, reject) => {
+    waiting.push(() => fn().then(resolve, reject).finally(() => { running -= 1; next(); }));
+    next();
+  });
+};
+const ttsQueue = limiter(1);
+const translateQueue = limiter(2);
+
+// busy (429/503) or slow answers are retried a few times before giving up
+const retry = async (fn, tries = 3) => {
+  for (let i = 1; ; i++) {
+    try { return await fn(); }
+    catch (e) { if (!e.retryable || i >= tries) throw e; await sleep(2500 * i); }
+  }
+};
+const retryableStatus = (s) => s === 0 || s === 404 || s === 429 || s >= 500;
+const busyError = (what, last) => {
+  const s = last?.response?.status || 0;
+  const msg = s === 429 ? "Google's voice service is busy right now (rate limit)." : s ? `Google's AI returned an error (${s}).` : "Google's AI took too long to answer.";
+  return err(502, `${what}: ${msg}`, s === 429 ? "busy" : "error", retryableStatus(s));
+};
 
 /** "hi" when most of the letters are Devanagari, otherwise "en". */
 export const detectLang = (text) => {
@@ -63,7 +91,7 @@ const translate = async (text, to) => {
       const { data } = await axios.post(`${BASE}/${encodeURIComponent(model)}:generateContent`, {
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         generationConfig: { temperature: 0.2, maxOutputTokens: 2048 },
-      }, { headers: headers(), timeout: 20000 });
+      }, { headers: headers(), timeout: 15000 });
       const out = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
       if (out) return out;
     } catch (e) {
@@ -72,7 +100,7 @@ const translate = async (text, to) => {
       if (!(s === 0 || s === 404 || s === 429 || s >= 500)) break;
     }
   }
-  throw err(502, `Could not translate: ${last?.message || "no answer"}`);
+  throw busyError("Could not translate", last);
 };
 
 // ---------------------------------------------------------------- speech
@@ -104,10 +132,10 @@ const synthesize = async (text) => {
       last = e;
       const s = e.response?.status || 0;
       console.error("GEMINI TTS FAILED 👉", model, s || "", String(e.response?.data?.error?.message || e.message).slice(0, 140));
-      if (!(s === 0 || s === 404 || s === 429 || s >= 500 || !s)) break;
+      if (!retryableStatus(s)) break;
     }
   }
-  throw err(502, `Could not create the audio: ${last?.message || "unknown"}`);
+  throw busyError("Could not create the audio", last);
 };
 
 /**
@@ -123,8 +151,8 @@ export const speak = async (text, lang) => {
 
   const job = (async () => {
     takeBudget();
-    const spoken = detectLang(text) === lang ? text : await translate(text, lang);
-    const audio = await synthesize(spoken);
+    const spoken = detectLang(text) === lang ? text : await retry(() => translateQueue(() => translate(text, lang)));
+    const audio = await retry(() => ttsQueue(() => synthesize(spoken)));
     remember(k, audio);
     return audio;
   })().finally(() => inflight.delete(k));
