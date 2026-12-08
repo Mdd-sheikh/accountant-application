@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import axios from "axios";
 import "../../landing-page/landingpage/LandingPage.css";
@@ -10,6 +10,7 @@ import usePageMeta from "../../landing-page/shared/usePageMeta";
 import { Context } from "../../context/Context";
 import { SITE } from "../../config/siteConfig";
 import { renderMarkdown } from "../../utils/markdown";
+import ArticleReader from "./ArticleReader";
 
 const when = (d) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 
@@ -20,6 +21,7 @@ const BlogPost = () => {
   const [more, setMore] = useState([]);
   const [state, setState] = useState("loading");          // loading | ready | missing | error
   const [copied, setCopied] = useState(false);
+  const bodyRef = useRef(null);
 
   useEffect(() => {
     let alive = true;
@@ -84,7 +86,7 @@ const BlogPost = () => {
               <div className="lp-container">
                 <article className="lp-prose bl-prose">
                   {post.coverImage && <img className="bl-hero-img" src={post.coverImage} alt="" />}
-                  <div dangerouslySetInnerHTML={{ __html: html }} />
+                  <div ref={bodyRef} dangerouslySetInnerHTML={{ __html: html }} />
                   <div className="bl-share" aria-label="Share this article">
                     <span>Share</span>
                     <a href={`https://wa.me/?text=${encodeURIComponent(`${post.title} ${url}`)}`} target="_blank" rel="noopener noreferrer"><i className="fa-brands fa-whatsapp" /> WhatsApp</a>
@@ -116,6 +118,7 @@ const BlogPost = () => {
           </>
         )}
       </main>
+      {state === "ready" && post && <ArticleReader key={slug} rootRef={bodyRef} apiUrl={API_URL} slug={slug} ready />}
       <Footer />
     </>
   );

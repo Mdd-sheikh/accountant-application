@@ -1,13 +1,14 @@
 import React from "react";
 import { GST_SLABS } from "./docConfig";
 import { formatINR } from "../../utils/format";
+import ItemNameInput from "./ItemNameInput";
 
 export const blankLine = () => ({
   key: Math.random().toString(36).slice(2), name: "", hsnCode: "", unit: "", quantity: "1", price: "", discount: "", gstRate: "18",
 });
 
 /** Editable item rows (table on desktop, cards on phones). Used by purchases. */
-const LineItemsEditor = ({ lines, setLines, catalogue, rows, error, listId = "li-catalogue" }) => {
+const LineItemsEditor = ({ lines, setLines, catalogue, rows, error }) => {
   const setLine = (key, patch) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
   const removeLine = (key) => setLines((ls) => (ls.length > 1 ? ls.filter((l) => l.key !== key) : [blankLine()]));
 
@@ -39,7 +40,8 @@ const LineItemsEditor = ({ lines, setLines, catalogue, rows, error, listId = "li
         {lines.map((l, idx) => (
           <div className="de-line" key={l.key}>
             <div className="de-cell de-name" data-label="Item">
-              <input className="ac-input" placeholder={`Item ${idx + 1} name`} value={l.name} onChange={(e) => setLine(l.key, { name: e.target.value })} list={listId} />
+              <ItemNameInput placeholder={`Item ${idx + 1} name`} value={l.name} catalogue={catalogue} onChange={(name) => setLine(l.key, { name })}
+                onPick={(item) => setLine(l.key, { name: item.name, hsnCode: item.hsnCode || "", unit: item.unit || "", price: String(item.price ?? ""), gstRate: String(item.gstRate ?? 18) })} />
             </div>
             <div className="de-cell" data-label="HSN/SAC"><input className="ac-input" value={l.hsnCode} inputMode="numeric" onChange={(e) => setLine(l.key, { hsnCode: e.target.value })} /></div>
             <div className="de-cell" data-label="Qty"><input className="ac-input" type="number" min="0" step="any" value={l.quantity} onChange={(e) => setLine(l.key, { quantity: e.target.value })} /></div>
@@ -57,7 +59,6 @@ const LineItemsEditor = ({ lines, setLines, catalogue, rows, error, listId = "li
           </div>
         ))}
       </div>
-      <datalist id={listId}>{catalogue.map((i) => <option key={i._id} value={i.name} />)}</datalist>
       {error && <small className="ac-error">{error}</small>}
 
       <button type="button" className="ac-btn ac-btn-ghost ac-btn-sm de-add" onClick={() => setLines((ls) => [...ls, blankLine()])}>

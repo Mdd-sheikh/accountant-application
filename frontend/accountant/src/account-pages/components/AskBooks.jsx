@@ -197,7 +197,7 @@ const AskBooks = ({ open, onClose }) => {
             </>
           )}
           <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={300} aria-label="Your question"
-            placeholder={listening ? "Listening… speak now" : "Ask anything about your business"} />
+            placeholder={listening ? "Listening… speak now" : "Ask about your business"} />
           <button className="ask-send" type="submit" disabled={busy || listening || q.trim().length < 3} aria-label="Send"><i className="fa-solid fa-arrow-up" /></button>
         </form>
         <p className="ask-foot">Answers come from your own Bookwisely records.</p>

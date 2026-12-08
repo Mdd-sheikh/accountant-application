@@ -124,3 +124,12 @@
 .st-row:first-of-type { border-top: 0; }
 .st-row small { color: var(--ac-muted); font-size: 13px; line-height: 1.55; max-width: 560px; }
 .st-row .st-actions { justify-content: flex-start; margin-top: 4px; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- signature background remover ---------- */
+.st-clean { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; padding: 12px 14px; border: 1px solid var(--ac-line); border-radius: 12px; background: rgba(255,255,255,0.62); max-width: 100%; }
+.st-clean input { margin-top: 3px; flex: none; }
+.st-clean span { display: grid; gap: 2px; font-size: 14px; }
+.st-clean small { color: var(--ac-muted); font-size: 12.5px; }
+.st-processing { color: var(--ac-blue); font-weight: 600; }
+.st-upload img.st-checker { max-width: 100%; background: conic-gradient(#e6e9f2 25%, #fff 0 50%, #e6e9f2 0 75%, #fff 0) 0 0 / 16px 16px; }
+@media (max-width: 720px) { .st-upload { justify-items: stretch; } .st-upload > .ac-btn { width: 100%; } }

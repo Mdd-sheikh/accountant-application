@@ -1,17 +1,57 @@
+import mongoose from "mongoose";
 import companymodel from "../models/company.js";
+import Invoice from "../models/invoice.js";
+import DocumentModel from "../models/document.js";
 import cloudinary from "../config/cloudary.js";
 import { UPI_RE, IFSC_RE, ACCOUNT_RE } from "../utils/payments.js";
 import { getPlanState } from "../utils/plans.js";
 
-// validate gst number
+const GST_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+const MAX_BANKS = 10;
+const fail = (res, msg, code = 400) => res.status(code).json({ success: false, message: msg });
+
+// mirror the first bank account into the single bank* fields that PDFs and the share page read
+const syncLegacyBank = (company) => {
+    const first = company.bankAccounts?.[0];
+    company.bankAccountName = first?.accountName || "";
+    company.bankName = first?.bankName || "";
+    company.bankAccountNumber = first?.accountNumber || "";
+    company.bankIfsc = first?.ifsc || "";
+    company.bankBranch = first?.branch || "";
+};
+
+// companies saved before multiple accounts existed carry one account in the old fields
+const migrateLegacyBank = async (company) => {
+    if (company.bankAccounts?.length || !(company.bankAccountNumber && company.bankIfsc)) return;
+    company.bankAccounts.push({
+        accountName: company.bankAccountName, bankName: company.bankName,
+        accountNumber: company.bankAccountNumber, ifsc: company.bankIfsc, branch: company.bankBranch
+    });
+    await company.save();
+};
+
+// validates a bank account body; returns [clean, errorMessage]
+const cleanBank = (b = {}) => {
+    const acc = {
+        accountName: String(b.accountName || "").trim().slice(0, 100),
+        bankName: String(b.bankName || "").trim().slice(0, 100),
+        accountNumber: String(b.accountNumber || "").trim(),
+        ifsc: String(b.ifsc || "").trim().toUpperCase(),
+        branch: String(b.branch || "").trim().slice(0, 100)
+    };
+    if (!acc.bankName) return [null, "Bank name is required."];
+    if (!ACCOUNT_RE.test(acc.accountNumber)) return [null, "The bank account number should be 6–18 digits."];
+    if (!IFSC_RE.test(acc.ifsc)) return [null, "That IFSC code looks wrong (for example HDFC0001234)."];
+    return [acc, null];
+};
+
+const findOwn = async (req) => mongoose.isValidObjectId(req.params.id)
+    ? companymodel.findOne({ _id: req.params.id, userId: req.user._id })
+    : null;
 
 
 export const CtreateCompany = async (req, res) => {
     try {
-
-        // ✅ auth check
-
-
         const {
             compnayName,
             companyGST,
@@ -22,30 +62,33 @@ export const CtreateCompany = async (req, res) => {
             companyCity
         } = req.body;
 
-        // ✅ duplicate GST check
-        const existing = await companymodel.findOne({ companyGST, userId: req.userId });
-        if (existing) {
-            return res.status(400).json({
-                success: false,
-                message: "Company with this GST already exists"
-            });
+        const name = String(compnayName || "").trim();
+        if (!name) return fail(res, "Business name is required");
+        const gst = String(companyGST || "").trim().toUpperCase();
+        if (gst && !GST_RE.test(gst)) return fail(res, "Invalid GSTIN format");
+
+        // duplicate GST check (only when a GSTIN was given)
+        if (gst) {
+            const existing = await companymodel.findOne({ companyGST: gst, userId: req.userId });
+            if (existing) return fail(res, "Company with this GST already exists");
         }
 
-        // ✅ clean create (like your customer function)
         const company = await companymodel.create({
-            compnayName,
-            companyGST,
+            compnayName: name,
+            companyGST: gst,
             companyMobileNo,
             companyEmail,
             companyAddress,
             companyPincode,
             companyCity,
-            userId: req.userId   // 🔥 important 
+            userId: req.userId,
+            ...(req.file ? { companyProfile: req.file.path, cloudinary_id: req.file.filename } : {})
         });
 
         return res.status(201).json({
             success: true,
             message: "Company created successfully",
+            company
         });
 
     } catch (error) {
@@ -58,12 +101,10 @@ export const CtreateCompany = async (req, res) => {
 
 export const GetCompanyData = async (req, res) => {
     try {
-
-        // ✅ extra safety (optional but good)
-
         const companydata = await companymodel.find({
             userId: req.user._id
-        });
+        }).sort({ createdAt: 1 });
+        for (const c of companydata) await migrateLegacyBank(c);
 
         return res.status(200).json({
             success: true,
@@ -84,7 +125,10 @@ export const updateCompanydata = async (req, res) => {
     try {
         const userId = req.user._id;
 
-        const existingCompany = await companymodel.findOne({ userId });
+        // with an id, edit that company; without one (older clients) the first company
+        const existingCompany = req.params.id
+            ? await findOwn(req)
+            : await companymodel.findOne({ userId }).sort({ createdAt: 1 });
 
         if (!existingCompany) {
             return res.status(404).json({
@@ -93,11 +137,12 @@ export const updateCompanydata = async (req, res) => {
             });
         }
 
-        // only these fields may be changed by the client (never userId etc.)
+        // only these fields may be changed by the client (never userId etc.).
+        // Bank details are managed through the /bank endpoints.
         const allowed = [
             "compnayName", "companyGST", "companyMobileNo", "companyEmail",
             "companyAddress", "companyPincode", "companyCity", "pdfTemplate", "pdfAccent",
-            "upiId", "bankAccountName", "bankName", "bankAccountNumber", "bankIfsc", "bankBranch",
+            "upiId",
             "remindersEnabled", "reminderAfterDays", "reminderEveryDays", "reminderMax", "reminderBeforeDays", "reminderOnDue"
         ];
         const updates = {};
@@ -112,10 +157,13 @@ export const updateCompanydata = async (req, res) => {
         }
 
         // payment details must look right, or customers would send money to nowhere
-        const bad = (msg) => res.status(400).json({ success: false, message: msg });
+        const bad = (msg) => fail(res, msg);
         if (updates.upiId && !UPI_RE.test(String(updates.upiId).trim())) return bad("That UPI ID looks wrong. It should look like name@bank.");
-        if (updates.bankIfsc && !IFSC_RE.test(String(updates.bankIfsc).trim().toUpperCase())) return bad("That IFSC code looks wrong (for example HDFC0001234).");
-        if (updates.bankAccountNumber && !ACCOUNT_RE.test(String(updates.bankAccountNumber).trim())) return bad("The bank account number should be 6–18 digits.");
+        if (updates.compnayName !== undefined && !String(updates.compnayName).trim()) return bad("Business name is required");
+        if (updates.companyGST !== undefined) {
+            updates.companyGST = String(updates.companyGST).trim().toUpperCase();
+            if (updates.companyGST && !GST_RE.test(updates.companyGST)) return bad("Invalid GSTIN format");
+        }
         if (updates.remindersEnabled !== undefined) updates.remindersEnabled = updates.remindersEnabled === true || updates.remindersEnabled === "true";
         if (updates.reminderOnDue !== undefined) updates.reminderOnDue = updates.reminderOnDue === true || updates.reminderOnDue === "true";
         for (const k of ["reminderAfterDays", "reminderEveryDays", "reminderMax", "reminderBeforeDays"]) {
@@ -132,7 +180,7 @@ export const updateCompanydata = async (req, res) => {
         }
 
         const updatedCompany = await companymodel.findOneAndUpdate(
-            { userId },
+            { _id: existingCompany._id, userId },
             updates,
             { new: true }
         );
@@ -149,5 +197,76 @@ export const updateCompanydata = async (req, res) => {
             success: false,
             message: "Something went wrong",
         });
+    }
+};
+
+export const deleteCompany = async (req, res) => {
+    try {
+        const company = await findOwn(req);
+        if (!company) return fail(res, "Company not found", 404);
+
+        const total = await companymodel.countDocuments({ userId: req.user._id });
+        if (total <= 1) return fail(res, "You need at least one company. Edit this one instead.");
+
+        // keep the books intact: a company that issued documents cannot be removed
+        const used = (await Invoice.exists({ userId: req.user._id, "company.companyId": company._id }))
+            || (await DocumentModel.exists({ userId: req.user._id, "company.companyId": company._id }));
+        if (used) return fail(res, "This company has invoices or documents, so it cannot be deleted.");
+
+        if (company.cloudinary_id) await cloudinary.uploader.destroy(company.cloudinary_id).catch(() => {});
+        await companymodel.deleteOne({ _id: company._id });
+        return res.status(200).json({ success: true, message: "Company deleted" });
+    } catch (error) {
+        return res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+/* ---------- bank accounts ---------- */
+
+export const addBankAccount = async (req, res) => {
+    try {
+        const company = await findOwn(req);
+        if (!company) return fail(res, "Company not found", 404);
+        await migrateLegacyBank(company);
+        if (company.bankAccounts.length >= MAX_BANKS) return fail(res, `You can add up to ${MAX_BANKS} bank accounts.`);
+        const [acc, err] = cleanBank(req.body);
+        if (err) return fail(res, err);
+        if (company.bankAccounts.some((b) => b.accountNumber === acc.accountNumber && b.ifsc === acc.ifsc)) return fail(res, "This bank account is already added.");
+        company.bankAccounts.push(acc);
+        syncLegacyBank(company);
+        await company.save();
+        return res.status(201).json({ success: true, message: "Bank account added", company });
+    } catch (error) {
+        return res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+export const updateBankAccount = async (req, res) => {
+    try {
+        const company = await findOwn(req);
+        const bank = company?.bankAccounts.id(req.params.bankId);
+        if (!bank) return fail(res, "Bank account not found", 404);
+        const [acc, err] = cleanBank(req.body);
+        if (err) return fail(res, err);
+        bank.set(acc);
+        syncLegacyBank(company);
+        await company.save();
+        return res.status(200).json({ success: true, message: "Bank account updated", company });
+    } catch (error) {
+        return res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+export const deleteBankAccount = async (req, res) => {
+    try {
+        const company = await findOwn(req);
+        const bank = company?.bankAccounts.id(req.params.bankId);
+        if (!bank) return fail(res, "Bank account not found", 404);
+        bank.deleteOne();
+        syncLegacyBank(company);
+        await company.save();
+        return res.status(200).json({ success: true, message: "Bank account removed", company });
+    } catch (error) {
+        return res.status(500).json({ success: false, message: error.message });
     }
 };

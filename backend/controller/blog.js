@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { Post } from "../models/Post.js";
 import { AdminLog } from "../models/AdminLog.js";
 import { getSetting } from "../utils/settings.js";
+import { speak } from "../utils/blogSpeech.js";
 
 const isId = (id) => mongoose.isValidObjectId(id);
 const fail = (res, status, message) => res.status(status).json({ success: false, message });
@@ -135,4 +136,36 @@ export const publicAnnouncement = async (req, res) => {
     res.setHeader("Cache-Control", "public, max-age=60");
     res.status(200).json({ success: true, announcement: a?.active && a.text ? a : null });
   } catch { res.status(200).json({ success: true, announcement: null }); }
+};
+
+// ───────────────────────────── read aloud ─────────────────────────────
+// POST /public/blog/:slug/speak  { text, lang: "en" | "hi" }  ->  audio/wav
+// The text must come from the article itself, so this cannot be used as a free text-to-speech service.
+const words = (s) => String(s).toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+
+export const publicSpeak = async (req, res) => {
+  try {
+    const slug = String(req.params.slug || "").toLowerCase();
+    const lang = req.body?.lang === "hi" ? "hi" : req.body?.lang === "en" ? "en" : null;
+    const text = String(req.body?.text || "").replace(/\s+/g, " ").trim();
+    if (!lang) return fail(res, 400, "Choose English or Hindi");
+    if (text.length < 2 || text.length > 1200) return fail(res, 400, "That passage is too long to read at once");
+
+    const post = await Post.findOne({ slug, ...live() }).select("title excerpt content").lean();
+    if (!post) return fail(res, 404, "This article could not be found.");
+
+    const known = new Set(words(`${post.title} ${post.excerpt} ${post.content}`));
+    const mine = words(text);
+    const hits = mine.filter((w) => known.has(w)).length;
+    if (!mine.length || hits / mine.length < 0.9) return fail(res, 400, "That text is not part of this article");
+
+    const audio = await speak(text, lang);
+    res.setHeader("Content-Type", "audio/wav");
+    res.setHeader("Cache-Control", "private, max-age=3600");
+    res.setHeader("X-Voice", "gemini");
+    res.status(200).send(audio);
+  } catch (error) {
+    const status = error.status || 500;
+    res.status(status).json({ success: false, code: error.code || "error", message: status === 500 ? "Could not read this aloud" : error.message });
+  }
 };

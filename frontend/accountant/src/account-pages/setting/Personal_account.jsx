@@ -14,6 +14,7 @@ import SubscriptionPanel from "../billing/SubscriptionPanel";
 import DigestTab from "./DigestTab";
 import AccountantTab from "./AccountantTab";
 import FeatureGate, { Lock } from "../components/FeatureGate";
+import { removeSignatureBackground } from "../../utils/signatureImage";
 
 const SIGN_FONTS = ["Clicker Script", "Bree Serif", "Jost", "Quicksand"];
 const ROLE_INFO = {
@@ -220,24 +221,44 @@ const SignatureTab = ({ API_URL, list, reload, canWrite }) => {
   const [label, setLabel] = useState("");
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState(null);
+  const [clean, setClean] = useState(true);         // remove the paper background and crop
+  const [cleaned, setCleaned] = useState(null);     // processed PNG blob
+  const [processing, setProcessing] = useState(false);
   const fileRef = useRef(null);
+
+  // clean the picked photo whenever the file or the switch changes
+  useEffect(() => {
+    setCleaned(null);
+    if (!file) { setPreview(""); return undefined; }
+    if (!clean) { const u = URL.createObjectURL(file); setPreview(u); return () => URL.revokeObjectURL(u); }
+    let alive = true;
+    setProcessing(true);
+    removeSignatureBackground(file)
+      .then((blob) => { if (alive) { setCleaned(blob); setPreview(URL.createObjectURL(blob)); } })
+      .catch((err) => { if (alive) { toast.error(err.message); setClean(false); } })
+      .finally(() => { if (alive) setProcessing(false); });
+    return () => { alive = false; };
+  }, [file, clean]);
 
   const pick = (e) => {
     const f = e.target.files?.[0];
+    e.target.value = "";
     if (!f) return;
     if (!/^image\/(png|jpe?g|webp)$/.test(f.type)) return toast.error("Use a PNG, JPG or WEBP image");
-    if (f.size > 2 * 1024 * 1024) return toast.error("Image must be under 2 MB");
-    setFile(f); setPreview(URL.createObjectURL(f));
+    if (f.size > 8 * 1024 * 1024) return toast.error("Image must be under 8 MB");
+    setClean(true); setFile(f);
   };
 
   const add = async () => {
     if (mode === "type" && !text.trim()) return toast.error("Type your name to create a signature");
     if (mode === "upload" && !file) return toast.error("Choose an image first");
+    if (mode === "upload" && clean && !cleaned) return toast.error("Hold on, the image is still being cleaned");
     setBusy(true);
     try {
       const body = new FormData();
-      const blob = mode === "type" ? await renderSignature(text.trim(), font) : file;
-      body.append("signatureImage", blob, mode === "type" ? "signature.png" : file.name);
+      const blob = mode === "type" ? await renderSignature(text.trim(), font) : clean ? cleaned : file;
+      if (blob.size > 2 * 1024 * 1024) { setBusy(false); return toast.error("Image must be under 2 MB"); }
+      body.append("signatureImage", blob, mode === "type" || clean ? "signature.png" : file.name);
       body.append("signatureName", label.trim() || (mode === "type" ? text.trim() : "Signature"));
       body.append("font", mode === "type" ? font : "");
       await axios.post(`${API_URL}/customer/signature`, body, authHeaders());
@@ -295,13 +316,20 @@ const SignatureTab = ({ API_URL, list, reload, canWrite }) => {
             <div className="st-upload">
               <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={pick} />
               <button className="ac-btn ac-btn-ghost" onClick={() => fileRef.current?.click()}><i className="fa-solid fa-upload" /> Choose image</button>
-              {preview && <img src={preview} alt="Signature preview" />}
-              <small>Best on a white or transparent background · PNG, JPG or WEBP · max 2 MB</small>
+              {file && (
+                <label className="st-clean">
+                  <input type="checkbox" checked={clean} onChange={(e) => setClean(e.target.checked)} />
+                  <span><b>Remove background &amp; crop</b><small>Turns a photo of your signature on paper into a clean, transparent signature.</small></span>
+                </label>
+              )}
+              {processing && <small className="st-processing"><i className="fa-solid fa-wand-magic-sparkles" /> Removing the background…</small>}
+              {preview && !processing && <img className={clean ? "st-checker" : ""} src={preview} alt="Signature preview" />}
+              <small>Sign on white paper with a dark pen and take the photo in good light · PNG, JPG or WEBP</small>
             </div>
           )}
 
           <div className="ac-field" style={{ marginTop: 14 }}><label htmlFor="sg-label">Label (optional)</label><input id="sg-label" className="ac-input" value={label} maxLength={40} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Director" /></div>
-          <div className="st-actions"><button className="ac-btn ac-btn-primary" onClick={add} disabled={busy}>{busy ? "Saving…" : "Save signature"}</button></div>
+          <div className="st-actions"><button className="ac-btn ac-btn-primary" onClick={add} disabled={busy || processing}>{busy ? "Saving…" : "Save signature"}</button></div>
         </section>
       )}
 

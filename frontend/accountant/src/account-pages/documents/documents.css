@@ -201,3 +201,38 @@
 /* "repeat last invoice" suggestion */
 .de-repeat { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; background: rgba(72,94,176,0.05); border: 1px dashed rgba(72,94,176,0.28); font-size: 14px; color: var(--ac-ink); }
 .de-repeat i { color: #485EB0; margin-right: 6px; }
+
+/* ---------- item name dropdown on invoice lines ---------- */
+.de-itempick { position: relative; }
+.de-itemlist {
+  position: absolute; z-index: 40; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none;
+  min-width: 260px; max-height: 260px; overflow-y: auto; background: #fff; border: 1px solid var(--ac-line); border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(31, 42, 90, 0.18);
+}
+.de-itemlist li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+.de-itemlist li:hover, .de-itemlist li.on { background: rgba(42, 110, 245, 0.1); }
+.de-it-name { font-weight: 600; color: var(--ac-ink); min-width: 0; overflow-wrap: anywhere; }
+.de-it-meta { color: var(--ac-muted); font-size: 12.5px; white-space: nowrap; flex: none; }
+.de-itemlist .de-itemlist-empty { cursor: default; color: var(--ac-muted); font-size: 13px; display: block; }
+.de-itemlist .de-itemlist-empty:hover { background: none; }
+@media (max-width: 820px) { .de-itemlist { min-width: 0; max-height: 220px; } .de-itemlist li { padding: 12px; } }
+
+/* ---------- Smart fill dialog on phones ---------- */
+@media (max-width: 640px) {
+  .sf-lead { font-size: 13.5px; line-height: 1.5; margin-bottom: 4px; }
+  #sf-text { min-height: 110px; max-height: 32vh; }
+  .sf-file .ac-btn, .sf-voice .ac-btn { width: 100%; justify-content: center; }
+  .sf-file, .sf-voice { justify-items: stretch; margin-top: 0; }
+  .sf-chosen { width: 100%; box-sizing: border-box; }
+}
+
+/* ---------- invoice lines on phones: nothing may be wider than its card ---------- */
+@media (max-width: 820px) {
+  .ac-card-head:has(.de-pick) { flex-wrap: wrap; }
+  .ac-card-head .de-pick { flex: 1 1 100%; width: 100%; max-width: none; min-width: 0; }
+  .de-line { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .de-line > * { min-width: 0; }
+  .de-cell .ac-input, .de-cell .ac-select { width: 100%; max-width: 100%; box-sizing: border-box; min-width: 0; }
+  .de-name { position: relative; }
+  .de-itemlist { position: static; margin-top: 6px; max-height: 200px; box-shadow: none; border-color: var(--ac-blue); }
+}

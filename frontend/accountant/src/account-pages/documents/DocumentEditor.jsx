@@ -12,6 +12,7 @@ import { DOCS, GST_SLABS, PAY_METHODS } from "./docConfig";
 import { INDIAN_STATES, isInterState } from "../../utils/states";
 import { addDaysISO, apiError, authHeaders, formatINR, todayISO } from "../../utils/format";
 import { isPlanError } from "../../utils/planBus";
+import ItemNameInput from "./ItemNameInput";
 
 const blankLine = () => ({ key: Math.random().toString(36).slice(2), name: "", hsnCode: "", unit: "", quantity: "1", price: "", discount: "", gstRate: "18" });
 const num = (v) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : 0);
@@ -159,6 +160,13 @@ const DocumentEditor = ({ type }) => {
     // reuse an empty first row instead of leaving a blank line behind
     setLines((ls) => (ls.length === 1 && !ls[0].name && !ls[0].price ? [line] : [...ls, line]));
   };
+
+  // picking a saved item from the name box of a line fills that whole line
+  const pickForLine = (key, item) => setLine(key, {
+    name: item.name, hsnCode: item.hsnCode || "", unit: item.unit || "",
+    price: String(item.price ?? ""), discount: item.discount ? String(item.discount) : "",
+    gstRate: String(item.gstRate ?? 18),
+  });
 
   // credit notes / returns: pick the invoice they refer to and start from its lines
   const pickInvoice = (invId) => {
@@ -514,7 +522,7 @@ const DocumentEditor = ({ type }) => {
               {lines.map((l, idx) => (
                 <div className="de-line" key={l.key}>
                   <div className="de-cell de-name" data-label="Item">
-                    <input className="ac-input" placeholder={`Item ${idx + 1} name`} value={l.name} onChange={(e) => setLine(l.key, { name: e.target.value })} list="de-catalogue" />
+                    <ItemNameInput placeholder={`Item ${idx + 1} name`} value={l.name} catalogue={catalogue} onChange={(name) => setLine(l.key, { name })} onPick={(item) => pickForLine(l.key, item)} />
                   </div>
                   <div className="de-cell" data-label="HSN/SAC"><input className="ac-input" value={l.hsnCode} inputMode="numeric" onChange={(e) => setLine(l.key, { hsnCode: e.target.value })} /></div>
                   <div className="de-cell" data-label="Qty"><input className="ac-input" type="number" min="0" step="any" value={l.quantity} onChange={(e) => setLine(l.key, { quantity: e.target.value })} /></div>
@@ -532,7 +540,6 @@ const DocumentEditor = ({ type }) => {
                 </div>
               ))}
             </div>
-            <datalist id="de-catalogue">{catalogue.map((i) => <option key={i._id} value={i.name} />)}</datalist>
             {err("lines")}
 
             <button type="button" className="ac-btn ac-btn-ghost ac-btn-sm de-add" onClick={() => setLines((ls) => [...ls, blankLine()])}>

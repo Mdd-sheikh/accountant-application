@@ -46,6 +46,16 @@ const companySchema = mongoose.Schema({
     bankIfsc: { type: String, trim: true, uppercase: true },
     bankBranch: { type: String, trim: true },
 
+    // every bank account the business can be paid into. The first one is also
+    // mirrored into the single bank* fields above, which invoices/PDFs read.
+    bankAccounts: [{
+        accountName: { type: String, trim: true },
+        bankName: { type: String, trim: true },
+        accountNumber: { type: String, trim: true },
+        ifsc: { type: String, trim: true, uppercase: true },
+        branch: { type: String, trim: true }
+    }],
+
     // automatic overdue reminders by email
     remindersEnabled: { type: Boolean, default: false },
     reminderAfterDays: { type: Number, default: 1, min: 0, max: 60 },

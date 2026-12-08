@@ -77,3 +77,25 @@
   .ask-av { display: none; }
   .ask-thread { max-height: 44vh; }
 }
+
+/* ---- phones: the dialog is a tall sheet and the conversation takes all the room ---- */
+@media (max-width: 640px) {
+  .ac-modal:has(.ask) { height: 92vh; height: 92dvh; }
+  .ac-modal-body:has(> .ask) { grid-template-rows: minmax(0, 1fr); overflow: hidden; padding: 12px 12px calc(10px + env(safe-area-inset-bottom)); }
+  .ask { min-height: 0; height: 100%; gap: 10px; }
+  .ask-thread { flex: 1 1 auto; min-height: 0; max-height: none; padding-right: 2px; overscroll-behavior: contain; }
+  .ask-hero { padding: 2px 4px 0; }
+  .ask-hero-ico { width: 44px; height: 44px; margin-bottom: 8px; border-radius: 14px; font-size: 19px; }
+  .ask-hero h4 { font-size: 18px; }
+  .ask-hero p { font-size: 13.5px; line-height: 1.5; }
+  .ask-card { padding: 10px 12px; font-size: 14px; }
+  .ask-card i { width: 30px; height: 30px; }
+  .ask-msg { max-width: 94%; }
+  .ask-form { flex: none; padding: 5px 5px 5px 6px; gap: 4px; }
+  .ask-form input { font-size: 16px; height: 40px; }
+  .ask-mic, .ask-send { width: 40px; height: 40px; }
+  .ask-foot { display: none; }
+}
+.ask { min-width: 0; }
+.ask-chips { min-width: 0; max-width: 100%; }
+@media (max-width: 640px) { .ac-modal-body:has(> .ask) { flex: 1 1 auto; min-height: 0; } }
