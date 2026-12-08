@@ -1,8 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./InvoiceViewer.css";
 import { STATUS_META, formatDate, formatINR } from "../../utils/format";
 import { assests } from "../../assets/assests";
+import { Context } from "../../context/Context";
+import { UPI_RE, upiLink, useQr } from "../../utils/upi";
 
 /*
  * "View invoice": the document feeds out of a printer slot, like a receipt being printed.
@@ -21,6 +23,8 @@ export const fromInvoice = (inv) => ({
   number: inv.invoiceNumber,
   status: inv.displayStatus || "unpaid",
   company: inv.company?.name,
+  companyId: inv.company?.companyId,
+  payable: inv.balance,
   customer: inv.customer?.name,
   billedGst: inv.customer?.customerGst,
   dates: [["Date", formatDate(inv.date || inv.createdAt)], ["Due", inv.dueDate ? formatDate(inv.dueDate) : ""]],
@@ -73,6 +77,13 @@ export const fromDocument = (d, cfg) => ({
 const InvoiceViewer = ({ open, doc, onClose, onDownload, onShare }) => {
   const [run, setRun] = useState(0);            // bumping it prints the paper again
   const closeRef = useRef(null);
+  const { companyList } = useContext(Context);
+  // scan-to-pay: a UPI QR for what is still owed, using the UPI ID saved on the company
+  const payCompany = (companyList || []).find((c) => c._id === doc?.companyId);
+  const upiId = UPI_RE.test(payCompany?.upiId || "") ? payCompany.upiId : "";
+  const payable = Number(doc?.payable) || 0;
+  const payQr = useQr(upiId && payable > 0 ? upiLink({ upiId, name: payCompany.bankAccountName || payCompany.compnayName, amount: payable, note: doc.number }) : "");
+  const isPaid = doc?.kind === "Invoice" && doc?.status === "paid";
   const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
   // each time it opens, the paper is printed from the start
@@ -146,6 +157,15 @@ const InvoiceViewer = ({ open, doc, onClose, onDownload, onShare }) => {
                   {doc.payments.map((p, i) => <div className="iv-pay" key={i}>{p}</div>)}
                 </>
               )}
+
+              {payQr && (
+                <div className="iv-pay-qr">
+                  <img src={payQr} alt={`UPI QR code to pay ${formatINR(payable)}`} />
+                  <b>Scan to pay {formatINR(payable)}</b>
+                  <small>Any UPI app · {upiId}</small>
+                </div>
+              )}
+              {isPaid && <div className="iv-paid-stamp">PAID</div>}
 
               <button type="button" className="iv-pill" onClick={onDownload}><i className="fa-solid fa-download" /> Download PDF</button>
               <div className="iv-thanks">Thank you for your business</div>

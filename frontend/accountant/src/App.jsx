@@ -40,6 +40,7 @@ const Recurring = lazy(() => import('./account-pages/recurring/Recurring'));
 const Ledger = lazy(() => import('./account-pages/ledger/Ledger'));
 const BillingPage = lazy(() => import('./account-pages/billing/Billing'));
 const UpgradeModal = lazy(() => import('./account-pages/billing/UpgradeModal'));
+const Counter = lazy(() => import('./account-pages/counter/Counter'));
 const Insights = lazy(() => import('./account-pages/insights/Insights'));
 import './account-pages/account-ui.css';
 const Privacy = lazy(() => import('./pages/legal/Privacy'));
@@ -138,6 +139,7 @@ const App = () => {
                   <Route path='recurring' element={<Recurring/>}/>
                   <Route path='ledger/:id' element={<Ledger/>}/>
                   <Route path='billing' element={<BillingPage/>}/>
+                  <Route path='counter' element={<Counter/>}/>
                   <Route path='insights' element={<Insights/>}/>
                   <Route path='expenses' element={<Expenses/>}/>
                   <Route path='receipts' element={<Receipts/>}/>

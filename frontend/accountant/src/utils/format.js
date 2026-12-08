@@ -63,7 +63,7 @@ export const STATUS_META = {
   // invoices
   paid: { label: "Paid", tone: "green" },
   partial: { label: "Partial", tone: "blue" },
-  unpaid: { label: "Unpaid", tone: "amber" },
+  unpaid: { label: "Unpaid", tone: "red" },
   overdue: { label: "Overdue", tone: "red" },
   cancelled: { label: "Cancelled", tone: "grey" },
   // other documents

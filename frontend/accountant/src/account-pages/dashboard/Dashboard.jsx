@@ -21,6 +21,11 @@ const salesLinks = [
 // Add a tab here and it shows up in the sidebar: groups collapse on their own once the list grows.
 const GROUPS = [
     {
+        id: "counter", label: "Counter", items: [
+            { to: "/503/counter", label: "Counter billing", icon: "fa-cash-register" },
+        ],
+    },
+    {
         id: "manage", label: "Manage", items: [
             { to: "/503/customer", label: "Parties", icon: "fa-users" },
             { to: "/503/item", label: "Items", icon: "fa-box" },
