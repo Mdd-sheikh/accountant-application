@@ -4,7 +4,8 @@ import axios from "axios";
 import "./SharedDocument.css";
 import { Context } from "../../context/Context";
 import { assests } from "../../assets/assests";
-import { formatDate, formatINR, STATUS_META } from "../../utils/format";
+import { formatDate, formatINR, saveBlob, STATUS_META } from "../../utils/format";
+import { startDownloadAnim } from "../../utils/downloadAnim";
 
 /**
  * Public page a customer lands on from a WhatsApp / email link.
@@ -30,13 +31,27 @@ const SharedDocument = () => {
   }, [API_URL, token]);
 
   const pdfUrl = `${API_URL}/public/doc/${token}/pdf`;
+  // Download PDF: play the animation while the file is made, and fall back to the plain link if that fails
+  const download = async (e) => {
+    e.preventDefault();
+    const name = `${doc.label}-${String(doc.number).replace(/\//g, "-")}.pdf`;
+    const anim = startDownloadAnim(name);
+    try {
+      const res = await axios.get(pdfUrl, { responseType: "blob" });
+      saveBlob(res.data, name);
+      anim.done(name);
+    } catch {
+      anim.fail();
+      window.location.href = pdfUrl;
+    }
+  };
   const tone = doc ? (STATUS_META[doc.status]?.tone || "grey") : "grey";
 
   return (
     <div className="sd">
       <header className="sd-top">
         <img src={assests.logo} width="64" height="64" alt="Bookwisely" />
-        {doc && <a className="sd-btn" href={pdfUrl}><i className="fa-solid fa-download" /> Download PDF</a>}
+        {doc && <a className="sd-btn" href={pdfUrl} onClick={download}><i className="fa-solid fa-download" /> Download PDF</a>}
       </header>
 
       <main className="sd-main">
@@ -148,7 +163,7 @@ const SharedDocument = () => {
               </div>
             )}
 
-            <a className="sd-btn sd-btn-big" href={pdfUrl}><i className="fa-solid fa-download" /> Download PDF</a>
+            <a className="sd-btn sd-btn-big" href={pdfUrl} onClick={download}><i className="fa-solid fa-download" /> Download PDF</a>
           </article>
         )}
 

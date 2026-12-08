@@ -62,7 +62,7 @@ export const resolvePdfAssets = async (doc, overrides = {}) => {
     logo,
     signature,
     template: safeTemplate(PDF_TEMPLATES.includes(overrides.template) ? overrides.template : live?.pdfTemplate),
-    accent: safeAccent(overrides.accent || live?.pdfAccent),
+    accent: safeAccent(/^#[0-9a-f]{6}$/i.test(String(overrides.accent || "")) ? overrides.accent : live?.pdfAccent),
     pay,
     logoStatus: logo ? "embedded" : logoUrl ? "failed" : "none",
   };

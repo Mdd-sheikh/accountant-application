@@ -1,0 +1,65 @@
+/* ---------- "your document is downloading" card ---------- */
+.dl {
+  position: fixed; right: 20px; bottom: 20px; z-index: 3000; width: min(370px, calc(100vw - 32px));
+  display: flex; align-items: center; gap: 16px; padding: 14px 18px 14px 14px;
+  background: #ffffff; border: 1px solid rgba(72, 94, 176, 0.2); border-radius: 18px;
+  box-shadow: 0 18px 50px rgba(31, 42, 90, 0.28); color: #121212;
+  animation: dl-in .38s cubic-bezier(0.32, 0.72, 0, 1) both;
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+}
+.dl.leaving { animation: dl-out .32s ease-in both; }
+@keyframes dl-in { from { opacity: 0; transform: translateY(26px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes dl-out { to { opacity: 0; transform: translateY(18px) scale(.97); } }
+
+/* the picture: a sheet being written, then dropping into a tray */
+.dl-visual { position: relative; width: 62px; height: 74px; flex: none; }
+.dl-paper {
+  position: absolute; left: 8px; top: 2px; width: 46px; height: 58px; padding: 10px 7px 0; overflow: hidden;
+  background: #ffffff; border: 2px solid #485EB0; border-radius: 6px; box-shadow: 0 4px 10px rgba(72, 94, 176, 0.2);
+  display: grid; align-content: start; gap: 6px;
+  animation: dl-float 2.2s ease-in-out infinite;
+}
+.dl-paper::after { content: ""; position: absolute; top: -1px; right: -1px; width: 12px; height: 12px; background: linear-gradient(225deg, #ffffff 50%, rgba(72, 94, 176, 0.35) 50%); border-bottom-left-radius: 4px; }
+.dl-line { display: block; height: 4px; border-radius: 2px; background: rgba(72, 94, 176, 0.16); position: relative; overflow: hidden; }
+.dl-line::before { content: ""; position: absolute; inset: 0; background: #485EB0; border-radius: 2px; transform-origin: left; transform: scaleX(0); animation: dl-write 2.2s ease-in-out infinite; }
+.dl-line.l1 { width: 82%; } .dl-line.l2 { width: 62%; } .dl-line.l3 { width: 74%; } .dl-line.l4 { width: 44%; }
+.dl-line.l1::before { animation-delay: 0s; } .dl-line.l2::before { animation-delay: .25s; } .dl-line.l3::before { animation-delay: .5s; } .dl-line.l4::before { animation-delay: .75s; }
+@keyframes dl-write { 0% { transform: scaleX(0); } 35%, 85% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: 0; } }
+.dl-scan { position: absolute; left: 0; right: 0; top: 0; height: 14px; background: linear-gradient(180deg, transparent, rgba(72, 94, 176, 0.28), transparent); animation: dl-scan 1.6s linear infinite; }
+@keyframes dl-scan { from { transform: translateY(-14px); } to { transform: translateY(60px); } }
+@keyframes dl-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+.dl-tray { position: absolute; left: 3px; right: 3px; bottom: 2px; height: 14px; border: 3px solid #485EB0; border-top: 0; border-radius: 0 0 10px 10px; opacity: 0; transform: scaleX(.6); transition: opacity .25s, transform .35s cubic-bezier(0.32, 0.72, 0, 1); }
+.dl-check { position: absolute; right: 0; bottom: 0; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #0f9d6b; color: #fff; font-size: 12px; border: 3px solid #ffffff; box-shadow: 0 3px 8px rgba(15, 157, 107, 0.45); transform: scale(0); }
+
+/* finished: the sheet drops into the tray and the tick pops */
+.dl.done .dl-paper, .dl.leaving .dl-paper { animation: dl-drop .55s cubic-bezier(0.55, 0, 0.3, 1) forwards; }
+.dl.done .dl-line::before, .dl.leaving .dl-line::before { animation: none; transform: scaleX(1); opacity: 1; }
+.dl.done .dl-scan, .dl.leaving .dl-scan { display: none; }
+.dl.done .dl-tray, .dl.leaving .dl-tray { opacity: 1; transform: scaleX(1); }
+.dl.done .dl-check, .dl.leaving .dl-check { animation: dl-pop .45s .42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+@keyframes dl-drop { 0% { transform: translateY(0); } 70% { transform: translateY(14px) scale(.9); } 100% { transform: translateY(12px) scale(.9); } }
+@keyframes dl-pop { to { transform: scale(1); } }
+
+/* the words */
+.dl-text { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.dl-text b { font-size: 15px; line-height: 1.25; }
+.dl-text small { font-size: 12.5px; color: rgba(18, 18, 18, 0.65); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-text .dl-file { font-weight: 600; color: #485EB0; }
+.dl-bar { display: block; margin-top: 8px; height: 5px; border-radius: 3px; background: rgba(72, 94, 176, 0.14); overflow: hidden; }
+.dl-bar i { display: block; height: 100%; width: 38%; border-radius: 3px; background: linear-gradient(90deg, #485EB0, #2a6ef5); animation: dl-slide 1.15s ease-in-out infinite; }
+@keyframes dl-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(270%); } }
+.dl.done .dl-bar i, .dl.leaving .dl-bar i { animation: none; width: 100%; background: #0f9d6b; transition: background .3s; }
+
+@media (max-width: 560px) {
+  .dl { left: 16px; right: 16px; width: auto; bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+/* people who asked for less motion get the same card without the movement */
+@media (prefers-reduced-motion: reduce) {
+  .dl, .dl.leaving, .dl-paper, .dl-line::before, .dl-scan, .dl-bar i { animation: none !important; }
+  .dl-line::before { transform: scaleX(1); }
+  .dl-scan { display: none; }
+  .dl-bar i { width: 60%; }
+  .dl.done .dl-check, .dl.leaving .dl-check { animation: none !important; transform: scale(1); }
+  .dl.done .dl-paper, .dl.leaving .dl-paper { animation: none !important; transform: translateY(12px) scale(.9); }
+}

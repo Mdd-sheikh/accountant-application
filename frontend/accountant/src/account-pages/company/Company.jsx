@@ -19,6 +19,8 @@ const DESIGNS = [
   { key: 'modern', name: 'Modern', text: 'Colour header band and a clean, rounded layout.' },
   { key: 'classic', name: 'Classic', text: 'Traditional boxed GST invoice with ruled lines.' },
   { key: 'minimal', name: 'Minimal', text: 'Light and airy with thin lines and lots of space.' },
+  { key: 'service', name: 'Service', text: 'For freelancers, consultants and agencies: hours, rates and a scope of work.' },
+  { key: 'retail', name: 'Retail', text: 'For shops and goods: compact striped rows, item count and a big amount payable.' },
 ]
 const ACCENTS = ['#2a6ef5', '#0f9d6b', '#e8590c', '#7c3aed', '#d6336c', '#0b7285', '#111936']
 
@@ -119,7 +121,8 @@ const Company = () => {
         setCreating(false)
         if (data.company?._id) setSelectedId(data.company._id)
       } else {
-        Object.entries({ ...values, ...design, upiId: upiId.trim(), ...rem }).forEach(([k, v]) => body.append(k, v))
+        // the design is saved on its own as soon as it is picked; plans without the design tool never send it
+        Object.entries({ ...values, ...(designLock.locked ? {} : design), upiId: upiId.trim(), ...rem }).forEach(([k, v]) => body.append(k, v))
         if (logo) body.append('companyProfile', logo)
         await axios.put(`${API_URL}/company/update/${company._id}`, body, authHeaders())
         toast.success('Company updated')
@@ -132,6 +135,31 @@ const Company = () => {
       setBusy(false)
     }
   }
+
+  // A picked design (template or colour) is saved by itself a moment later, so the next download uses it.
+  // Before this it needed "Save changes", and a colour picked without saving was ignored in the PDF.
+  const savedTemplate = company?.pdfTemplate || 'modern'
+  const savedAccent = (company?.pdfAccent || '#2a6ef5').toLowerCase()
+  const [designSaving, setDesignSaving] = useState(false)
+  useEffect(() => {
+    if (showCreate || !company || designLock.locked) return undefined
+    if (design.pdfTemplate === savedTemplate && design.pdfAccent.toLowerCase() === savedAccent) return undefined
+    const t = setTimeout(async () => {
+      setDesignSaving(true)
+      try {
+        const body = new FormData()
+        body.append('pdfTemplate', design.pdfTemplate)
+        body.append('pdfAccent', design.pdfAccent.toLowerCase())
+        await axios.put(`${API_URL}/company/update/${company._id}`, body, authHeaders())
+        toast.success('Invoice design saved')
+        await loadAllData()
+      } catch (err) {
+        toast.error(apiError(err, 'Could not save the invoice design'))
+      } finally { setDesignSaving(false) }
+    }, 700)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [design.pdfTemplate, design.pdfAccent, company?._id, savedTemplate, savedAccent, showCreate, designLock.locked])
 
   const removeCompany = async () => {
     setBusy(true)
@@ -397,7 +425,9 @@ const Company = () => {
                 ))}
                 <input id="co-accent-input" type="color" value={design.pdfAccent} onChange={(e) => (designLock.locked ? designLock.unlock() : setDesign({ ...design, pdfAccent: e.target.value }))} aria-label="Custom colour" />
               </div>
-              <small>Click "Save changes" to keep your design.</small>
+              <small className="co-autosave" aria-live="polite">
+                {designSaving ? 'Saving your design…' : (design.pdfTemplate !== savedTemplate || design.pdfAccent.toLowerCase() !== savedAccent) ? 'Saving…' : <><i className="fa-solid fa-circle-check" /> Your design is saved automatically. Every invoice you download uses it.</>}
+              </small>
             </div>
           </div>
 

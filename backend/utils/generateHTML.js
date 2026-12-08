@@ -7,7 +7,7 @@ import { fontCss } from "./pdfFonts.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATE_DIR = path.join(__dirname, "..", "template");
 
-export const PDF_TEMPLATES = ["modern", "classic", "minimal"];
+export const PDF_TEMPLATES = ["modern", "classic", "minimal", "service", "retail"];
 export const DEFAULT_TEMPLATE = "modern";
 export const DEFAULT_ACCENT = "#2a6ef5";
 

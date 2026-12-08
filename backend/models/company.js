@@ -35,7 +35,7 @@ const companySchema = mongoose.Schema({
         type: String
     },
     // how this company's invoices look when printed
-    pdfTemplate: { type: String, enum: ["modern", "classic", "minimal"], default: "modern" },
+    pdfTemplate: { type: String, enum: ["modern", "classic", "minimal", "service", "retail"], default: "modern" },
     pdfAccent: { type: String, default: "#2a6ef5" },
 
     // how customers can pay (printed on invoices, shown on the share page)

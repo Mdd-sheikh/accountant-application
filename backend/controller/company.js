@@ -4,7 +4,8 @@ import Invoice from "../models/invoice.js";
 import DocumentModel from "../models/document.js";
 import cloudinary from "../config/cloudary.js";
 import { UPI_RE, IFSC_RE, ACCOUNT_RE } from "../utils/payments.js";
-import { getPlanState } from "../utils/plans.js";
+import { PlanError, assertFeature, sendPlanError } from "../utils/plans.js";
+import { PDF_TEMPLATES } from "../utils/generateHTML.js";
 
 const GST_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 const MAX_BANKS = 10;
@@ -150,14 +151,16 @@ export const updateCompanydata = async (req, res) => {
             if (req.body[key] !== undefined) updates[key] = req.body[key];
         });
 
-        // the invoice design is a Standard+ tool: other plans keep what they have
+        const bad = (msg) => fail(res, msg);
+
+        // the invoice design is a Standard+ tool. Say so, rather than pretending the colour was saved.
         if (updates.pdfTemplate !== undefined || updates.pdfAccent !== undefined) {
-            const st = await getPlanState(req.user?._id || userId);
-            if (st.locks && !st.features.design) { delete updates.pdfTemplate; delete updates.pdfAccent; }
+            await assertFeature(req.user?._id || userId, "design");
+            if (updates.pdfTemplate !== undefined && !PDF_TEMPLATES.includes(updates.pdfTemplate)) return bad("Choose one of the invoice designs.");
+            if (updates.pdfAccent !== undefined && !/^#[0-9a-f]{6}$/i.test(String(updates.pdfAccent))) return bad("The brand colour must look like #2a6ef5.");
         }
 
         // payment details must look right, or customers would send money to nowhere
-        const bad = (msg) => fail(res, msg);
         if (updates.upiId && !UPI_RE.test(String(updates.upiId).trim())) return bad("That UPI ID looks wrong. It should look like name@bank.");
         if (updates.compnayName !== undefined && !String(updates.compnayName).trim()) return bad("Business name is required");
         if (updates.companyGST !== undefined) {
@@ -192,6 +195,7 @@ export const updateCompanydata = async (req, res) => {
         });
 
     } catch (error) {
+        if (error instanceof PlanError) return sendPlanError(res, error);
         console.log(error);
         return res.status(500).json({
             success: false,

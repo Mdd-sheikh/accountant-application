@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import Modal from "../components/Modal";
 import { Context } from "../../context/Context";
 import { apiError, authHeaders, fetchPDFBlob, formatINR, logoHint, saveBlob } from "../../utils/format";
+import { playDownloadAnim } from "../../utils/downloadAnim";
 
 // "98765 43210" / "+91 98765-43210" / "9876543210"  ->  "919876543210"
 const toWhatsAppNumber = (raw) => {
@@ -135,7 +136,7 @@ const ShareModal = ({ open, onClose, kind, item, label }) => {
     }
   }, [pdfUrl, pdfName]);
 
-  const saveFile = (file) => saveBlob(file, file.name);
+  const saveFile = (file) => playDownloadAnim(file.name, () => saveBlob(file, file.name));
 
   const shareFile = async () => {
     if (pdfState === "error") return loadPdf();

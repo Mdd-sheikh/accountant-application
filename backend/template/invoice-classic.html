@@ -5,16 +5,16 @@
 <title>{{docTitle}} {{docNumber}}</title>
 <style>
   {{fontCss}}
-  :root { --accent: {{accent}}; --accent-dark: {{accentDark}}; --accent-soft: {{accentSoft}}; --ink: #111; --text: #222; --muted: #555; --line: #222; --green: #0b7a55; --red: #c4282d; }
+  :root { --accent: {{accent}}; --accent-dark: {{accentDark}}; --accent-soft: {{accentSoft}}; --ink: #111; --text: #222; --muted: #555; --line: {{accentDark}}; --green: #0b7a55; --red: #c4282d; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   @page { size: A4; margin: 0; }
   html, body { background: #fff; }
   body { font-family: 'Noto Sans', 'DejaVu Sans', Arial, sans-serif; font-size: 11px; line-height: 1.45; color: var(--text); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
   .sheet { border: 1.5px solid var(--line); }
-  .title-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: var(--accent-soft); border-bottom: 1.5px solid var(--line); }
-  .title-bar .t { font-size: 17px; font-weight: 700; letter-spacing: 2px; color: var(--ink); text-transform: uppercase; }
-  .title-bar .c { font-size: 9.5px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600; color: var(--muted); }
+  .title-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: var(--accent); border-bottom: 1.5px solid var(--line); }
+  .title-bar .t { font-size: 17px; font-weight: 700; letter-spacing: 2px; color: #ffffff; text-transform: uppercase; }
+  .title-bar .c { font-size: 9.5px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600; color: rgba(255,255,255,.9); }
 
   .company { display: flex; align-items: center; gap: 16px; padding: 12px 14px; border-bottom: 1.5px solid var(--line); position: relative; }
   .logo { width: 72px; height: 72px; object-fit: contain; flex: none; }
@@ -27,7 +27,7 @@
   .two { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1.5px solid var(--line); }
   .two > div { padding: 9px 12px; }
   .two > div + div { border-left: 1.5px solid var(--line); }
-  .two h4 { font-size: 9.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+  .two h4 { font-size: 9.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-dark); margin-bottom: 4px; font-weight: 700; }
   .party-name { font-size: 13px; font-weight: 700; color: var(--ink); }
   .two p { font-size: 10.5px; } .two .strong { font-weight: 700; color: var(--ink); }
   .docno { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
@@ -37,7 +37,7 @@
 
   table.items { width: 100%; border-collapse: collapse; }
   table.items thead { display: table-header-group; }
-  table.items th { background: var(--accent-soft); font-size: 9.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; padding: 7px 7px; text-align: left; border: 1px solid var(--line); border-left: 0; color: var(--ink); white-space: nowrap; }
+  table.items th { background: var(--accent); font-size: 9.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; padding: 7px 7px; text-align: left; border: 1px solid var(--line); border-left: 0; color: #ffffff; white-space: nowrap; }
   table.items th:last-child, table.items td:last-child { border-right: 0; }
   table.items td { padding: 8px 7px; border-right: 1px solid #999; border-bottom: 1px solid #999; vertical-align: top; font-size: 10.5px; }
   table.items tr { page-break-inside: avoid; }
@@ -53,7 +53,7 @@
   .totals { padding: 6px 12px; }
   .t-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; font-size: 11px; }
   .t-row span:last-child { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
-  .t-grand { display: flex; justify-content: space-between; margin: 6px -12px 0; padding: 8px 12px; background: var(--accent-soft); border-top: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line); font-size: 13px; font-weight: 700; color: var(--ink); }
+  .t-grand { display: flex; justify-content: space-between; margin: 6px -12px 0; padding: 8px 12px; background: var(--accent); border-top: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line); font-size: 13px; font-weight: 700; color: #ffffff; }
   .t-row.received span:last-child { color: var(--green); }
   .t-row.due { font-weight: 700; padding-top: 6px; }
 

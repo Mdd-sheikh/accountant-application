@@ -18,7 +18,7 @@
 .co-design-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
 .co-design h2 { font-size: 18px; }
 .co-design-head p { color: var(--ac-muted); font-size: 14px; margin-top: 3px; }
-.co-designs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.co-designs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
 .co-design-card {
   display: grid; gap: 6px; text-align: left; padding: 12px; background: rgba(255,255,255,0.62); -webkit-backdrop-filter: blur(16px) saturate(1.35); backdrop-filter: blur(16px) saturate(1.35); border: 2px solid var(--ac-line); border-radius: 16px;
   font: inherit; cursor: pointer; position: relative; transition: border-color .2s, box-shadow .2s, transform .2s;
@@ -134,3 +134,18 @@
   .co-upi { max-width: none; }
   .co-logo-card .ac-btn { width: 100%; }
 }
+
+/* ---------- thumbnails for the Service and Retail designs ---------- */
+.co-thumb-service .t1 { inset: 0 0 auto 0; height: 7px; background: var(--acc); border-radius: 0; }
+.co-thumb-service .t2 { left: 10px; right: 10px; top: 18px; height: 24px; background: rgba(72,94,176,0.07); border-left: 3px solid var(--acc); }
+.co-thumb-service .t3 { left: 10px; right: 10px; top: 52px; height: 9px; background: var(--acc); border-radius: 4px; }
+.co-thumb-service .t4 { left: 10px; right: 10px; top: 70px; height: 1px; border-radius: 0; background: transparent; box-shadow: 0 0 0 0 transparent, 0 14px 0 rgba(72,94,176,0.18), 0 28px 0 rgba(72,94,176,0.18); border-top: 1px dashed rgba(72,94,176,0.35); }
+.co-thumb-service .t5 { right: 10px; bottom: 10px; width: 40%; height: 14px; background: var(--acc); border-radius: 6px; }
+.co-thumb-retail { border: 1.5px solid var(--acc); }
+.co-thumb-retail .t1 { inset: 0 0 auto 0; height: 22px; background: #ffffff; border-bottom: 3px solid var(--acc); border-radius: 0; }
+.co-thumb-retail .t2 { left: 0; right: 0; top: 26px; height: 20px; background: #ffffff; border-top: 1px solid var(--acc); border-bottom: 1px solid var(--acc); border-radius: 0; }
+.co-thumb-retail .t3 { left: 0; right: 0; top: 50px; height: 10px; background: var(--acc); border-radius: 0; filter: brightness(.75); }
+.co-thumb-retail .t4 { left: 0; right: 0; top: 60px; height: 26px; background: repeating-linear-gradient(#ffffff 0 6px, color-mix(in srgb, var(--acc) 14%, #ffffff) 6px 12px); border-radius: 0; }
+.co-thumb-retail .t5 { right: 0; bottom: 0; width: 46%; height: 18px; background: var(--acc); border-radius: 0; }
+.co-autosave { color: var(--ac-muted); font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; }
+.co-autosave i { color: #0f9d6b; }

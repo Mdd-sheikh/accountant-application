@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{docTitle}} {{docNumber}}</title>
+<style>
+  {{fontCss}}
+  :root { --accent: {{accent}}; --accent-dark: {{accentDark}}; --accent-soft: {{accentSoft}}; --ink: #111; --text: #262b36; --muted: #5d6573; --line: {{accentDark}}; --green: #0b7a55; --red: #c4282d; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @page { size: A4; margin: 0; }
+  html, body { background: #fff; }
+  body { font-family: 'Noto Sans', 'DejaVu Sans', Arial, sans-serif; font-size: 10.8px; line-height: 1.4; color: var(--text); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  /* ---------- compact header for a shop counter bill ---------- */
+  .head { display: flex; justify-content: space-between; align-items: stretch; gap: 14px; border-bottom: 3px solid var(--accent); padding-bottom: 10px; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .logo-box { width: 58px; height: 58px; flex: none; }
+  .logo { width: 100%; height: 100%; object-fit: contain; }
+  .monogram { width: 100%; height: 100%; border: 2px solid var(--accent); border-radius: 6px; color: var(--accent-dark); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; }
+  .brand h1 { font-size: 18px; font-weight: 800; color: var(--ink); line-height: 1.15; margin-bottom: 2px; text-transform: uppercase; letter-spacing: .3px; }
+  .brand p { font-size: 10px; } .brand p.gstin { color: var(--ink); font-weight: 700; }
+  .doc { text-align: right; flex: none; position: relative; display: flex; flex-direction: column; justify-content: center; }
+  .doc-kind { font-size: 8.5px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .doc-title { display: inline-block; margin-top: 2px; padding: 5px 14px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; border-radius: 4px; }
+  .doc-number { margin-top: 5px; font-size: 12px; font-weight: 800; color: var(--accent-dark); }
+  .stamp { position: absolute; left: -90px; top: 8px; transform: rotate(-9deg); font-size: 14px; font-weight: 800; letter-spacing: 3px; padding: 0 10px; border: 2.5px solid currentColor; border-radius: 4px; background: #fff; }
+  .stamp.paid { color: var(--green); } .stamp.cancelled { color: var(--red); }
+
+  .info { display: grid; grid-template-columns: 1.1fr 1fr; border: 1.5px solid var(--line); border-top: 0; }
+  .info > div { padding: 8px 11px; }
+  .info > div + div { border-left: 1.5px solid var(--line); }
+  .info h4 { font-size: 8.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-dark); margin-bottom: 3px; font-weight: 800; }
+  .party-name { font-size: 12.5px; font-weight: 800; color: var(--ink); }
+  .info p { font-size: 10px; } .info .strong { color: var(--ink); font-weight: 700; }
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+  .meta small { display: block; font-size: 8.5px; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); }
+  .meta b { display: block; font-size: 10.8px; color: var(--ink); font-weight: 700; }
+
+  /* ---------- dense item table with striped rows ---------- */
+  table.items { width: 100%; border-collapse: collapse; margin-top: 8px; border: 1.5px solid var(--line); }
+  table.items thead { display: table-header-group; }
+  table.items th { background: var(--accent-dark); color: #fff; font-size: 9px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; padding: 6px 6px; text-align: left; white-space: nowrap; }
+  table.items td { padding: 5px 6px; border-bottom: 1px solid #d5d9e0; vertical-align: top; font-size: 10.5px; }
+  table.items tbody tr:nth-child(even) td { background: var(--accent-soft); }
+  table.items tr { page-break-inside: avoid; }
+  table.items .r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .item-name { color: var(--ink); font-weight: 700; }
+  .item-sub { display: block; color: var(--muted); font-size: 8.8px; }
+
+  /* ---------- totals: items counted, big amount payable ---------- */
+  .summary { display: grid; grid-template-columns: 1fr 250px; gap: 12px; margin-top: 10px; page-break-inside: avoid; }
+  .words { border: 1.5px solid var(--line); padding: 8px 11px; }
+  .label { font-size: 8.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--accent-dark); font-weight: 800; }
+  .amount-words { font-size: 11px; color: var(--ink); font-weight: 700; margin-top: 2px; }
+  .qty { margin-top: 6px; font-size: 10.5px; color: var(--ink); font-weight: 700; }
+  .totals { border: 1.5px solid var(--line); padding: 4px 11px 0; }
+  .t-row { display: flex; justify-content: space-between; gap: 10px; padding: 2.5px 0; font-size: 10.8px; }
+  .t-row span:last-child { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+  .t-grand { display: flex; justify-content: space-between; align-items: center; margin: 5px -11px 0; padding: 9px 11px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 800; letter-spacing: .3px; }
+  .t-grand span:last-child { font-size: 16px; }
+  .t-row.received span:last-child { color: var(--green); }
+  .t-row.due { padding-top: 5px; font-weight: 800; }
+  .t-row.due span { color: var(--accent-dark); }
+
+  .bottom { display: grid; grid-template-columns: 1fr 200px; gap: 12px; margin-top: 10px; page-break-inside: avoid; }
+  .notes h4 { font-size: 8.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--accent-dark); margin: 0 0 2px; font-weight: 800; }
+  .notes p { font-size: 9.8px; margin-bottom: 6px; white-space: pre-line; }
+  .sign { text-align: center; border: 1.5px solid var(--line); padding: 6px 8px 5px; }
+  .sign .for { font-size: 9.8px; color: var(--muted); }
+  .sig-box { height: 52px; display: flex; align-items: flex-end; justify-content: center; }
+  .sign img { max-height: 48px; max-width: 170px; object-fit: contain; }
+  .sign .line { border-top: 1px solid var(--ink); margin-top: 3px; padding-top: 3px; font-size: 9.8px; font-weight: 700; color: var(--ink); }
+  .foot { margin-top: 10px; padding-top: 7px; border-top: 2px solid var(--accent); display: flex; justify-content: space-between; font-size: 9px; color: var(--muted); page-break-inside: avoid; }
+  .foot b { color: var(--accent-dark); }
+  {{payCss}}
+  .pay { margin-top: 10px; border: 1.5px solid var(--line); border-radius: 0; background: #fff; }
+  .pay-bank h4 { color: var(--accent-dark); }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="brand">
+      <div class="logo-box">{{logoBlock}}</div>
+      <div>
+        <h1>{{companyName}}</h1>
+        {{companyLines}}
+      </div>
+    </div>
+    <div class="doc">
+      <div class="doc-kind">Original for recipient</div>
+      <div><span class="doc-title">{{docTitle}}</span></div>
+      <span class="doc-number">{{docNumber}}</span>
+      {{stamp}}
+    </div>
+  </div>
+
+  <div class="info">
+    <div>
+      <h4>Billed to</h4>
+      <p class="party-name">{{customerName}}</p>
+      {{customerLines}}
+    </div>
+    <div>
+      <h4>Bill details</h4>
+      <div class="meta">{{metaBlock}}</div>
+    </div>
+  </div>
+
+  <table class="items">
+    <thead><tr>
+      <th style="width:24px">#</th><th>Item</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Taxable</th><th class="r">GST</th><th class="r">Amount</th>
+    </tr></thead>
+    <tbody>{{items}}</tbody>
+  </table>
+
+  <div class="summary">
+    <div class="words">
+      <div class="label">Amount in words</div>
+      <div class="amount-words">{{amountInWords}}</div>
+      <div class="qty">Items / Qty: {{totalItemsQty}}</div>
+    </div>
+    <div class="totals">
+      <div class="t-row"><span>Taxable amount</span><span>₹{{subTotal}}</span></div>
+      {{taxRows}}
+      <div class="t-grand"><span>Amount payable</span><span>₹{{billAmount}}</span></div>
+      {{payableBlock}}
+    </div>
+  </div>
+
+  {{paymentBlock}}
+
+  <div class="bottom">
+    {{notesBlock}}
+    <div class="sign">
+      <div class="for">For {{companyName}}</div>
+      <div class="sig-box">{{signatureImg}}</div>
+      <div class="line">Authorized Signatory</div>
+    </div>
+  </div>
+
+  <div class="foot"><span>This is a computer-generated document.</span><span>Created with <b>Bookwise</b></span></div>
+</body>
+</html>

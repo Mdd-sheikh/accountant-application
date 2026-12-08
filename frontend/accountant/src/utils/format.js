@@ -1,5 +1,6 @@
 // Shared number / date formatting for the logged-in app (Indian conventions).
 import { toast } from "react-toastify";
+import { startDownloadAnim } from "./downloadAnim";
 
 const inr = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -152,8 +153,15 @@ export const saveBlob = (blob, filename) => {
 
 /** Download an authenticated PDF from the API (throws an Error with a readable message). */
 export const downloadPDF = async (axios, url, filename) => {
-  const { blob, logo } = await fetchPDFBlob(axios, url);
-  saveBlob(blob, filename);
-  const hint = logoHint(logo);
-  if (hint) toast.info(hint, { autoClose: 8000 });
+  const anim = startDownloadAnim(filename);          // the "preparing your invoice" animation
+  try {
+    const { blob, logo } = await fetchPDFBlob(axios, url);
+    saveBlob(blob, filename);
+    anim.done(filename);
+    const hint = logoHint(logo);
+    if (hint) toast.info(hint, { autoClose: 8000 });
+  } catch (err) {
+    anim.fail();                                      // the caller shows the error
+    throw err;
+  }
 };

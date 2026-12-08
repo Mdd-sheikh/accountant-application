@@ -8,6 +8,7 @@ const Gst_billing = lazy(() => import('./pages/gst_billing/Gst_billing'));
 const Accounting = lazy(() => import('./pages/accounting/Accounting'));
 const Resources = lazy(() => import('./pages/resources/Resources'));
 import { ToastContainer } from "react-toastify";
+import DownloadAnimation from "./components/DownloadAnimation";
 import "react-toastify/dist/ReactToastify.css";
 const Dashboard = lazy(() => import('./account-pages/dashboard/Dashboard'));
 import LandingPage from './landing-page/landingpage/LandingPage';
@@ -67,6 +68,7 @@ const App = () => {
 
     <>
       <ToastContainer />
+      <DownloadAnimation />
       <Suspense fallback={<div className="route-loading" role="status" aria-label="Loading"><span /></div>}>
       {showLoginPopUp ? <LoginPopUp setShowLoginPopUp={setShowLoginPopUp} /> : <></>}
 
