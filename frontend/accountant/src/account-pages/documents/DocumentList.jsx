@@ -7,6 +7,7 @@ import { Context } from "../../context/Context";
 import Modal from "../components/Modal";
 import StatusBadge from "../components/StatusBadge";
 import ShareModal from "./ShareModal";
+import InvoiceViewer, { fromDocument } from "../components/InvoiceViewer";
 import { DOCS } from "./docConfig";
 import { STATUS_META, apiError, authHeaders, downloadCSV, downloadPDF, formatDate, formatINR, formatINRWhole } from "../../utils/format";
 import { isPlanError } from "../../utils/planBus";
@@ -264,56 +265,14 @@ const DocumentList = ({ type }) => {
         )}
       </div>
 
-      {/* view */}
-      <Modal
+      {/* view: the document prints out of a slot */}
+      <InvoiceViewer
         open={!!viewing}
+        doc={viewing ? fromDocument(viewing, cfg) : null}
         onClose={() => setViewing(null)}
-        title={viewing ? `${cfg.label} ${viewing.docNumber}` : ""}
-        width={680}
-        footer={viewing && (
-          <>
-            <button className="ac-btn ac-btn-ghost" onClick={() => { const d = viewing; setViewing(null); setSharing(d); }}><i className="fa-solid fa-share-nodes" /> Share</button>
-            <button className="ac-btn ac-btn-primary" onClick={() => pdf(viewing)}><i className="fa-solid fa-download" /> Download PDF</button>
-          </>
-        )}
-      >
-        {viewing && (
-          <>
-            <dl className="ac-kv">
-              <div><dt>Customer</dt><dd>{viewing.customer?.name}</dd></div>
-              <div><dt>Status</dt><dd><StatusBadge status={statusOf(viewing)} /></dd></div>
-              <div><dt>{cfg.dateLabel}</dt><dd>{formatDate(viewing.date)}</dd></div>
-              {cfg.dueLabel && <div><dt>{cfg.dueLabel}</dt><dd>{formatDate(viewing.validUntil)}</dd></div>}
-              {viewing.refInvoice?.invoiceNumber && <div><dt>Against invoice</dt><dd>{viewing.refInvoice.invoiceNumber}</dd></div>}
-              {viewing.reason && <div><dt>Reason</dt><dd>{viewing.reason}</dd></div>}
-              {viewing.vehicleNo && <div><dt>Vehicle</dt><dd>{viewing.vehicleNo}</dd></div>}
-              {viewing.transporter && <div><dt>Transporter</dt><dd>{viewing.transporter}</dd></div>}
-            </dl>
-            <div className="ac-table-wrap">
-              <table className="ac-table" style={{ minWidth: 480 }}>
-                <thead><tr><th>Item</th><th className="num">Qty</th><th className="num">Rate</th><th className="num">GST</th><th className="num">Total</th></tr></thead>
-                <tbody>
-                  {(viewing.items || []).map((it) => (
-                    <tr key={it._id}>
-                      <td className="strong">{it.name}{it.hsnCode && <span className="sub">HSN {it.hsnCode}</span>}</td>
-                      <td className="num">{it.quantity}</td><td className="num">{formatINR(it.price)}</td>
-                      <td className="num">{it.gstRate}%</td><td className="num strong">{formatINR(it.total)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="inv-totals">
-              <div><span>Taxable value</span><b>{formatINR(viewing.subTotal)}</b></div>
-              {viewing.igst > 0
-                ? <div><span>IGST</span><b>{formatINR(viewing.igst)}</b></div>
-                : <><div><span>CGST</span><b>{formatINR(viewing.cgst)}</b></div><div><span>SGST</span><b>{formatINR(viewing.sgst)}</b></div></>}
-              {viewing.additionalCharges > 0 && <div><span>Additional charges</span><b>{formatINR(viewing.additionalCharges)}</b></div>}
-              <div className="grand"><span>Total</span><b>{formatINR(viewing.totalAmount)}</b></div>
-            </div>
-          </>
-        )}
-      </Modal>
+        onDownload={() => pdf(viewing)}
+        onShare={() => { const d = viewing; setViewing(null); setSharing(d); }}
+      />
 
       {/* confirm */}
       <Modal

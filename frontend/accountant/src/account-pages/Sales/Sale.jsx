@@ -14,6 +14,7 @@ import { Lock } from '../components/FeatureGate'
 import useFeature from '../../utils/useFeature'
 import { DEMO_HINT_KEY } from '../../utils/guideEvents'
 import StatusBadge from '../components/StatusBadge'
+import InvoiceViewer, { fromInvoice } from '../components/InvoiceViewer'
 import { authHeaders, downloadPDF, formatDate, formatINR, formatINRWhole } from '../../utils/format'
 
 const TABS = [
@@ -301,75 +302,14 @@ const Sale = () => {
         </div>
       </div>
 
-      {/* ---------- view ---------- */}
-      <Modal
+      {/* ---------- view: the invoice prints out of a slot ---------- */}
+      <InvoiceViewer
         open={!!viewing}
+        doc={viewing ? fromInvoice(viewing) : null}
         onClose={() => setViewing(null)}
-        title={viewing ? `Invoice ${viewing.invoiceNumber}` : ''}
-        width={680}
-        footer={viewing && (
-          <>
-            <button className="ac-btn ac-btn-ghost" onClick={() => setViewing(null)}>Close</button>
-            <button className="ac-btn ac-btn-ghost" onClick={() => { const v = viewing; setViewing(null); setSharing(v) }}><i className="fa-solid fa-share-nodes" /> Share</button>
-            <button className="ac-btn ac-btn-primary" onClick={() => downloadInvoicePDF(viewing)}><i className="fa-solid fa-download" /> Download PDF</button>
-          </>
-        )}
-      >
-        {viewing && (
-          <>
-            <dl className="ac-kv">
-              <div><dt>Customer</dt><dd>{viewing.customer?.name || '—'}</dd></div>
-              <div><dt>Status</dt><dd><StatusBadge status={statusOf(viewing)} /></dd></div>
-              <div><dt>Invoice date</dt><dd>{formatDate(viewing.date || viewing.createdAt)}</dd></div>
-              <div><dt>Due date</dt><dd>{formatDate(viewing.dueDate)}</dd></div>
-              <div><dt>Place of supply</dt><dd>{viewing.placeOfSupply || '—'}</dd></div>
-              <div><dt>Customer GSTIN</dt><dd>{viewing.customer?.customerGst || '—'}</dd></div>
-            </dl>
-
-            <div className="ac-table-wrap">
-              <table className="ac-table" style={{ minWidth: 520 }}>
-                <thead><tr><th>Item</th><th className="num">Qty</th><th className="num">Rate</th><th className="num">GST</th><th className="num">Total</th></tr></thead>
-                <tbody>
-                  {(viewing.items || []).map((it, idx) => (
-                    <tr key={idx}>
-                      <td className="strong">{it.name}{it.hsnCode && <span className="sub">HSN {it.hsnCode}</span>}</td>
-                      <td className="num">{it.quantity}</td>
-                      <td className="num">{formatINR(it.price)}</td>
-                      <td className="num">{it.gstRate || 0}%</td>
-                      <td className="num strong">{formatINR(it.total)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="inv-totals">
-              <div><span>Taxable value</span><b>{formatINR(viewing.subTotal)}</b></div>
-              {viewing.igst > 0
-                ? <div><span>IGST</span><b>{formatINR(viewing.igst)}</b></div>
-                : <><div><span>CGST</span><b>{formatINR(viewing.cgst)}</b></div><div><span>SGST</span><b>{formatINR(viewing.sgst)}</b></div></>}
-              {viewing.additionalCharges > 0 && <div><span>Additional charges</span><b>{formatINR(viewing.additionalCharges)}</b></div>}
-              <div className="grand"><span>Total</span><b>{formatINR(viewing.totalAmount)}</b></div>
-              <div><span>Received</span><b className="green">{formatINR(viewing.paidAmount)}</b></div>
-              <div><span>Balance</span><b className="amber">{formatINR(viewing.balance)}</b></div>
-            </div>
-
-            {viewing.payments?.length > 0 && (
-              <div>
-                <h4 className="inv-sub">Payments</h4>
-                <ul className="inv-payments">
-                  {viewing.payments.map((p) => (
-                    <li key={p._id}>
-                      <span>{formatDate(p.date)} · {p.method}{p.note ? ` · ${p.note}` : ''}</span>
-                      <b>{formatINR(p.amount)}</b>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </>
-        )}
-      </Modal>
+        onDownload={() => downloadInvoicePDF(viewing)}
+        onShare={() => { const v = viewing; setViewing(null); setSharing(v) }}
+      />
 
       {/* ---------- record payment ---------- */}
       <Modal

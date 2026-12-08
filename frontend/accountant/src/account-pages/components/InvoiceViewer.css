@@ -1,0 +1,113 @@
+/* ---------- invoice printer viewer ---------- */
+.iv-portal { position: fixed; inset: 0; z-index: 2100; font-family: 'Bricolage Grotesque', system-ui, sans-serif; animation: iv-fade .3s ease both; }
+@keyframes iv-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.iv-stage {
+  --paper-w: 360px;
+  position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  display: flex; flex-direction: column; align-items: center; padding: 34px 16px 44px;
+  background: transparent;
+}
+.iv-close { position: fixed; top: 16px; right: 16px; z-index: 5; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; background: rgba(255,255,255,.1); color: #fff; font-size: 16px; cursor: pointer; transition: background .2s; }
+.iv-close:hover { background: rgba(255,255,255,.22); }
+
+.iv-machine { position: relative; width: calc(var(--paper-w) * 1.26); max-width: 100%; flex: none; }
+
+/* the brushed-metal slot the paper comes out of */
+.iv-slot {
+  position: relative; z-index: 3; height: 46px; border-radius: 14px;
+  background: linear-gradient(180deg, #fbfbfd 0%, #d4d5dc 38%, #a4a5af 78%, #8b8c97 100%);
+  box-shadow: 0 10px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.95), inset 0 -2px 3px rgba(0,0,0,.25);
+}
+.iv-slot span { position: absolute; left: 4.5%; right: 4.5%; top: 20px; height: 8px; border-radius: 5px; background: linear-gradient(180deg, #14091f, #2b1740); box-shadow: inset 0 2px 3px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.55); }
+
+/* only the part of the paper below the slot is visible */
+.iv-feed { position: relative; z-index: 1; margin-top: -24px; padding: 0 0 8px; overflow: hidden; }
+
+.iv-paper {
+  position: relative; width: var(--paper-w); max-width: calc(100% - 30px); margin: 0 auto; padding: 38px 24px 30px;
+  background: linear-gradient(180deg, #fbfaf5, #f4f2ea); color: #1d1a22;
+  font-family: "Courier New", ui-monospace, Menlo, monospace; font-size: 11.5px; line-height: 1.5;
+  filter: drop-shadow(0 14px 18px rgba(0,0,0,.4));
+  transform: translateY(-100%);
+  animation: iv-print 1.35s .35s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+}
+@keyframes iv-print { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+
+/* the torn bottom edge */
+.iv-zig { position: absolute; left: 0; right: 0; bottom: -9px; height: 10px; background: linear-gradient(135deg, #f4f2ea 5px, transparent 0) 0 0 / 10px 10px repeat-x, linear-gradient(225deg, #f4f2ea 5px, transparent 0) 0 0 / 10px 10px repeat-x; }
+
+.iv-brand { margin: 0; text-align: center; font-family: 'Bricolage Grotesque', 'Arial Black', Impact, sans-serif; font-weight: 900; font-size: 32px; line-height: .95; letter-spacing: -1.2px; text-transform: uppercase; color: #141018; overflow-wrap: anywhere; }
+.iv-script { text-align: center; margin: 6px 0 14px; font-family: 'Clicker Script', 'Segoe Script', 'Brush Script MT', cursive; font-style: italic; font-size: 21px; color: #2b2330; }
+.iv-dots { border-top: 1.5px dotted #9b95a3; margin: 10px 0; }
+.iv-row { display: flex; justify-content: space-between; gap: 12px; padding: 1.5px 0; }
+.iv-row span:last-child { text-align: right; }
+.iv-r { max-width: 62%; overflow-wrap: anywhere; }
+.iv-head { font-size: 10px; letter-spacing: .6px; color: #6d6674; margin-bottom: 4px; }
+.iv-tag { padding: 0 7px; border: 1.5px solid currentColor; border-radius: 3px; font-weight: 700; font-size: 10px; letter-spacing: .5px; text-transform: uppercase; }
+.iv-tag.green { color: #0b7a55; } .iv-tag.red { color: #c4282d; } .iv-tag.amber { color: #a4600a; } .iv-tag.blue { color: #3a4fa3; } .iv-tag.grey { color: #6d6674; }
+
+.iv-item { display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; padding: 5px 0; align-items: start; }
+.iv-n { color: #a4600a; font-size: 10px; padding-top: 2px; }
+.iv-item b { display: block; font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+.iv-item small { display: block; color: #6d6674; font-size: 9.8px; }
+.iv-amt { font-weight: 700; white-space: nowrap; }
+.iv-empty { color: #6d6674; padding: 6px 0; }
+
+.iv-sum { font-size: 11.5px; }
+.iv-sum.grand { margin-top: 6px; padding: 6px 0; border-top: 1.5px solid #1d1a22; border-bottom: 1.5px solid #1d1a22; font-size: 17px; font-weight: 700; }
+.iv-sum.green span:last-child { color: #0b7a55; }
+.iv-sum.strong { font-weight: 700; }
+.iv-pay { font-size: 10px; color: #4a4452; padding: 1px 0; }
+
+.iv-pill { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 16px; padding: 12px 10px; border: 0; border-radius: 6px; background: #26123a; color: #fff; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .3px; cursor: pointer; transition: background .2s, transform .15s; }
+.iv-pill:hover { background: #3c1f5c; transform: translateY(-1px); }
+.iv-thanks { margin-top: 12px; text-align: center; font-size: 10px; color: #8a8392; letter-spacing: .5px; }
+
+/* below the paper */
+.iv-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 26px; flex: none; }
+.iv-actions button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; background: rgba(255,255,255,.08); color: #f3eefa; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background .2s, border-color .2s; }
+.iv-actions button:hover { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.5); }
+.iv-actions kbd { margin-left: 2px; padding: 1px 7px; border-radius: 5px; background: rgba(255,255,255,.16); font: 600 11.5px ui-monospace, Menlo, monospace; }
+
+@media (max-width: 560px) {
+  .iv-stage { --paper-w: min(340px, calc(100vw - 52px)); padding-top: 68px; }
+  .iv-close { top: 12px; right: 12px; width: 44px; height: 44px; }
+  .iv-brand { font-size: 28px; }
+  .iv-actions kbd { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iv-portal, .iv-paper { animation: none; }
+  .iv-paper { transform: none; }
+}
+
+/* ---------- print: only the paper, Ctrl+P ---------- */
+@page { margin: 12mm; }
+@media print {
+  body.iv-open > *:not(.iv-portal) { display: none !important; }
+  body.iv-open { overflow: visible !important; background: #fff !important; }
+  .iv-portal { position: static !important; animation: none !important; }
+  .iv-stage { position: static !important; overflow: visible !important; background: #fff !important; padding: 0 !important; display: block !important; }
+  .iv-slot, .iv-close, .iv-actions, .iv-pill, .iv-zig { display: none !important; }
+  .iv-machine { width: auto !important; }
+  .iv-feed { margin: 0 !important; overflow: visible !important; padding: 0 !important; }
+  .iv-paper { transform: none !important; animation: none !important; filter: none !important; box-shadow: none !important; width: 100% !important; max-width: 140mm !important; margin: 0 auto !important; padding: 0 !important; background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .iv-item, .iv-row { break-inside: avoid; }
+}
+
+/* transparent white, blurred background: the buttons on it are dark instead of white */
+.iv-close { border-color: rgba(38, 18, 58, .25); background: rgba(255, 255, 255, .75); color: #26123a; }
+.iv-close:hover { background: #ffffff; }
+.iv-actions button { border-color: rgba(38, 18, 58, .22); background: rgba(255, 255, 255, .7); color: #26123a; }
+.iv-actions button:hover { background: #ffffff; border-color: rgba(38, 18, 58, .4); }
+.iv-actions kbd { background: rgba(38, 18, 58, .1); }
+.iv-paper { filter: drop-shadow(0 12px 22px rgba(38, 18, 58, .28)); }
+
+/* the transparent white blur lives on the outer layer (a child of a fading parent cannot blur what is behind it) */
+.iv-portal { background: rgba(255, 255, 255, 0.5); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); }
+@media print { .iv-portal { background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
+
+/* a faint Bookwise logo printed behind the text, like a watermark on the paper */
+.iv-mark { position: absolute; left: 50%; top: 50%; width: 64%; max-width: 250px; height: auto; transform: translate(-50%, -50%) rotate(-12deg); opacity: .09; pointer-events: none; user-select: none; z-index: 0; }
+.iv-paper > :not(.iv-mark):not(.iv-zig) { position: relative; z-index: 1; }
+@media print { .iv-mark { opacity: .09 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
