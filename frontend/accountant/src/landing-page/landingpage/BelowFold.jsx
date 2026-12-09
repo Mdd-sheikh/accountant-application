@@ -4,7 +4,6 @@ import LandingPageFour from '../landingPageFour/LandingPageFour'
 import LandingPageFive from '../landingPageFive/LandingPageFive'
 import HowItWorks from '../howitworks/HowItWorks'
 import Faq from '../faq/Faq'
-import WhyBookwise from '../whybookwise/WhyBookwise'
 import InvoiceTemplates from '../templates/InvoiceTemplates'
 import Comparison from '../comparison/Comparison'
 import Pricing from '../pricing/Pricing'
@@ -28,7 +27,6 @@ const BelowFold = () => {
             <main className="lp lp-below">
                 <AtAGlance definition={false} />
                 <LandingPageThree />
-                <WhyBookwise />
                 <LandingPageFive />
                 <FlowStack />
                 <InvoiceTemplates />

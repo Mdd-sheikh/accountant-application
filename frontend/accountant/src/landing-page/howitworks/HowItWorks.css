@@ -1,0 +1,104 @@
+/* ═══════════════════════════════════════════════════
+   How it works: four illustrated cards joined by dashed arrows.
+   Palette: primary #485EB0 · ink #121212
+═══════════════════════════════════════════════════ */
+
+@keyframes hw-pop   { from { opacity: 0; transform: translateY(26px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes hw-grow  { 0%, 12% { transform: scaleX(0); } 45%, 88% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+@keyframes hw-tick  { 0%, 40% { stroke-dashoffset: 1; } 58%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+@keyframes hw-point { 0%, 8% { transform: translate(150px, 112px); } 28% { transform: translate(100px, 96px); } 38% { transform: translate(100px, 96px) scale(.86); } 46% { transform: translate(100px, 96px); } 70% { transform: translate(168px, 30px); } 78% { transform: translate(168px, 30px) scale(.86); } 86%, 100% { transform: translate(168px, 30px); } }
+@keyframes hw-rowhl { 0%, 20%, 100% { fill: #F3F5FB; } 32%, 60% { fill: #E4E8F5; } }
+@keyframes hw-slide { 0%, 8% { opacity: 0; transform: translateX(-12px); } 22%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes hw-flip  { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.12); } }
+@keyframes hw-btnp  { 0%, 55%, 100% { transform: scale(1); } 65% { transform: scale(1.08); } }
+@keyframes hw-bob   { 50% { transform: translateY(-4px); } }
+@keyframes hw-draw  { to { stroke-dashoffset: 0; } }
+@keyframes hw-bar   { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes hw-fade  { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes hw-fadeo { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hw-dash  { to { stroke-dashoffset: -26; } }
+
+.hw-section { overflow: hidden; }
+
+/* white panel on the soft section background, like the reference */
+.hw-panel {
+  position: relative; padding: clamp(28px, 5vw, 56px) clamp(16px, 3vw, 40px) clamp(28px, 4vw, 44px);
+  border-radius: 20px; background: #ffffff; border: 1px solid rgba(72,94,176,0.12);
+  box-shadow: 0 24px 60px rgba(72,94,176,0.12);
+}
+
+/* heading */
+.hw-head { text-align: center; max-width: 760px; margin: 0 auto clamp(24px, 4vw, 40px); }
+.hw-bar { display: block; width: 36px; height: 4px; margin: 0 auto 16px; border-radius: 2px; background: #485EB0; transform: scaleX(0); transform-origin: center; }
+.hw-eyebrow { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #121212; opacity: 0; }
+.hw-head h2 { margin: 0 0 12px; font-size: clamp(24px, 3.4vw, 38px); line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; color: #121212; opacity: 0; }
+.hw-sub { margin: 0; font-size: clamp(14px, 1.4vw, 16.5px); line-height: 1.65; color: rgba(18,18,18,0.62); opacity: 0; }
+.is-in .hw-bar { animation: hw-bar .6s cubic-bezier(.22,1,.36,1) .05s forwards; }
+.is-in .hw-eyebrow { animation: hw-fade .6s ease .15s forwards; }
+.is-in .hw-head h2 { animation: hw-fade .6s ease .25s forwards; }
+.is-in .hw-sub { animation: hw-fade .6s ease .35s forwards; }
+
+/* ── the stage: cards zig-zag, arrows connect them (wide screens) ── */
+.hw-stage { position: relative; list-style: none; margin: 0; padding: 0; aspect-ratio: 1000 / 430; }
+.hw-links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hw-link { fill: none; stroke: #485EB0; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 6 7; opacity: 0; vector-effect: non-scaling-stroke; }
+.is-in .hw-link { animation: hw-fadeo .5s ease var(--d) forwards, hw-dash 1.6s linear var(--d) infinite; }
+.hw-dot { fill: #485EB0; opacity: 0; filter: drop-shadow(0 0 5px rgba(72,94,176,.6)); }
+.is-in .hw-dot { animation: hw-fadeo .3s ease var(--d) forwards; }
+
+.hw-node { position: absolute; width: 21%; text-align: center; opacity: 0; }
+.hw-node-1 { left: 2%;    top: 4.65%; }
+.hw-node-2 { left: 27.5%; top: 39.5%; }
+.hw-node-3 { left: 53%;   top: 4.65%; }
+.hw-node-4 { left: 78.5%; top: 39.5%; }
+.is-in .hw-node { animation: hw-pop .7s cubic-bezier(.22,1,.36,1) calc(.35s + var(--i) * .22s) forwards; }
+
+.hw-art { transition: transform .3s cubic-bezier(.22,1,.36,1); }
+.hw-art svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 10px 18px rgba(72,94,176,0.16)); }
+.hw-node:hover .hw-art { transform: translateY(-6px); }
+
+.hw-num { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-top: 10px; border-radius: 50%; font-size: 12px; font-weight: 700; color: #fff; background: #485EB0; }
+.hw-node h3 { margin: 6px 0 4px; font-size: clamp(13px, 1.25vw, 16px); line-height: 1.25; font-weight: 700; color: #121212; }
+.hw-node p { margin: 0 auto; max-width: 21em; font-size: clamp(11.5px, 1.05vw, 13.5px); line-height: 1.5; color: rgba(18,18,18,0.62); }
+
+/* ── micro-animations inside each card (run once the section is on screen) ── */
+.hw-grow, .hw-row, .hw-line, .hw-gst, .hw-coin, .hw-btn, .hw-bubble, .hw-check, .hw-tick { transform-box: fill-box; }
+.hw-grow { transform-origin: left center; }
+.hw-tick, .hw-check { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.hw-coin, .hw-btn { transform-origin: center; }
+.hw-pointer { transform-box: view-box; transform: translate(150px, 112px); will-change: transform; }
+
+.is-in .hw-grow   { animation: hw-grow 4.2s ease-in-out var(--d) infinite; }
+.is-in .hw-tick   { animation: hw-tick 4.2s ease-in-out .35s infinite; }
+.is-in .hw-pointer { animation: hw-point 4.6s ease-in-out 1s infinite; }
+.is-in .hw-row-1 rect:first-child { animation: hw-rowhl 4.6s ease-in-out 1s infinite; }
+.is-in .hw-line   { animation: hw-slide 4.4s ease-out infinite; }
+.is-in .hw-line-0 { animation-delay: 1s; } .is-in .hw-line-1 { animation-delay: 1.35s; } .is-in .hw-line-2 { animation-delay: 1.7s; }
+.is-in .hw-coin   { animation: hw-flip 2.6s ease-in-out 1.4s infinite; }
+.is-in .hw-btn    { animation: hw-btnp 4.4s ease-in-out 1.2s infinite; }
+.is-in .hw-bubble { animation: hw-bob 2.8s ease-in-out 1s infinite; }
+.is-in .hw-check  { animation: hw-draw .5s ease forwards; }
+.is-in .hw-check-0 { animation-delay: 1.2s; } .is-in .hw-check-1 { animation-delay: 1.7s; } .is-in .hw-check-3 { animation-delay: 2.2s; }
+
+/* ── tablets & phones: stack the cards, no zig-zag ── */
+@media (max-width: 899px) {
+  .hw-stage { aspect-ratio: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 24px; max-width: 640px; margin: 0 auto; }
+  .hw-links { display: none; }
+  .hw-node { position: relative; width: auto; left: auto; top: auto; }
+  .hw-node .hw-art { max-width: 260px; margin: 0 auto; }
+  .hw-node h3 { font-size: 15.5px; }
+  .hw-node p { font-size: 13.5px; }
+}
+@media (max-width: 560px) {
+  .hw-stage { grid-template-columns: 1fr; gap: 46px; max-width: 360px; }
+  /* a dashed line leads the eye from one card to the next */
+  .hw-node:not(:last-child)::after { content: ""; position: absolute; left: 50%; bottom: -38px; height: 30px; border-left: 2px dashed rgba(72,94,176,0.45); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-bar { transform: none; }
+  .hw-eyebrow, .hw-head h2, .hw-sub, .hw-node, .hw-link { opacity: 1; animation: none !important; }
+  .hw-tick, .hw-check { stroke-dashoffset: 0; animation: none !important; }
+  .hw-grow, .hw-row-1 rect, .hw-line, .hw-coin, .hw-btn, .hw-bubble, .hw-pointer { animation: none !important; }
+  .hw-art { transition: none; }
+}

@@ -1,15 +1,15 @@
 /* "Six jobs done": layered cards that light up one by one as you scroll. Brand colours only: #485EB0 and white. */
-.fs { --fs-bg: #485EB0; --fs-card-w: 260px; --fs-card-h: 150px; --fs-gap: 70px; position: relative; background: var(--fs-bg); color: #fff; }
+.fs { --fs-bg: #485EB0; --fs-ui: 1.32; --fs-card-w: 344px; --fs-card-h: 198px; --fs-gap: 66px; position: relative; background: var(--fs-bg); color: #fff; }
 .fs-scroll { height: calc(100vh + 330vh); }                       /* the scroll distance the animation runs over */
 .fs-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 28px 0 24px; }
-.fs-scroll .fs-stage { position: sticky; top: 0; height: 100vh; min-height: 600px; padding-top: 96px; box-sizing: border-box; }   /* clear of the fixed navbar */
+.fs-scroll .fs-stage { position: sticky; top: 0; height: 100vh; min-height: 600px; padding-top: 84px; box-sizing: border-box; }   /* clear of the fixed navbar */
 
 .fs-top { text-align: center; max-width: 720px; }
 .fs-top h2 { margin: 0 0 10px; color: #fff; font-size: clamp(28px, 4vw, 46px); letter-spacing: -0.02em; line-height: 1.1; }
 .fs-top p { margin: 0 auto; max-width: 560px; color: rgba(255, 255, 255, 0.82); font-size: clamp(14px, 1.5vw, 17px); line-height: 1.6; }
 
 /* ---------- the world: the stack in the middle, step texts on both sides ---------- */
-.fs-world { position: relative; width: min(940px, 94vw); height: calc((var(--fs-gap) * 5 + var(--fs-card-h)) * var(--s, 1)); margin-top: 6px; }
+.fs-world { position: relative; width: min(1120px, 96vw); height: calc((var(--fs-gap) * 5 + var(--fs-card-h)) * var(--s, 1)); margin-top: 6px; }
 .fs-stack { position: absolute; left: 50%; top: 0; width: var(--fs-card-w); height: calc(var(--fs-gap) * 5 + var(--fs-card-h)); transform: translateX(-50%) scale(var(--s, 1)); transform-origin: top center; perspective: 1400px; perspective-origin: 50% 40%; }
 .fs-card { position: absolute; left: 0; top: calc(var(--i) * var(--fs-gap)); width: var(--fs-card-w); height: var(--fs-card-h); border-radius: 20px; border: 1.5px solid rgba(255, 255, 255, 0.4); background: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.07)); box-shadow: 0 14px 26px rgba(10, 18, 56, 0.28);
   transform: rotateX(58deg) rotateZ(-28deg); transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s, border-color 0.5s, background 0.5s; z-index: calc(10 + var(--i)); will-change: transform; display: grid; place-items: center; }
@@ -20,7 +20,8 @@
 
 /* ---------- what is drawn on each card ---------- */
 .fs-face { width: 68%; height: 66%; border-radius: 10px; background: #fff; box-shadow: 0 4px 14px rgba(10, 18, 56, 0.25); padding: 9px; display: flex; color: #121212; }
-.fs-ui { width: 100%; display: flex; flex-direction: column; gap: 7px; justify-content: center; font-size: 8.5px; line-height: 1.2; }
+/* the drawing on each card is scaled up with the card (--fs-ui) so it fills the bigger face */
+.fs-ui { width: calc(100% / var(--fs-ui, 1)); height: calc(100% / var(--fs-ui, 1)); align-self: center; transform: scale(var(--fs-ui, 1)); transform-origin: left center; display: flex; flex-direction: column; gap: 7px; justify-content: center; font-size: 8.5px; line-height: 1.2; }
 .fs-ui i { display: block; height: 6px; border-radius: 3px; background: rgba(72, 94, 176, 0.2); }
 .fs-bubble { display: flex; flex-direction: column; gap: 5px; padding: 7px; border-radius: 8px 8px 8px 2px; background: rgba(72, 94, 176, 0.1); }
 .fs-bubble-out { border-radius: 8px 8px 2px 8px; background: #485EB0; }
@@ -42,9 +43,9 @@
 
 /* ---------- the six step texts, level with their cards, alternating sides ---------- */
 .fs-steps { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; pointer-events: none; }   /* the text layer must not block the mouse from reaching the cards */
-.fs-steps li { position: absolute; top: calc((var(--i) * var(--fs-gap) + var(--fs-card-h) / 2) * var(--s, 1)); width: 290px; transform: translateY(-50%); opacity: 0.5; transition: opacity 0.4s; }
-.fs-steps li.l { right: calc(50% + 190px * var(--s, 1) + 56px); text-align: right; }
-.fs-steps li.r { left: calc(50% + 190px * var(--s, 1) + 56px); text-align: left; }
+.fs-steps li { position: absolute; top: calc((var(--i) * var(--fs-gap) + var(--fs-card-h) / 2) * var(--s, 1)); width: min(290px, calc(50% - var(--fs-card-w) * 0.73 * var(--s, 1) - 70px)); transform: translateY(-50%); opacity: 0.5; transition: opacity 0.4s; }
+.fs-steps li.l { right: calc(50% + var(--fs-card-w) * 0.73 * var(--s, 1) + 56px); text-align: right; }
+.fs-steps li.r { left: calc(50% + var(--fs-card-w) * 0.73 * var(--s, 1) + 56px); text-align: left; }
 .fs-steps li.is-active, .fs-steps li.is-done { opacity: 1; }
 .fs-steps li::after { content: ""; position: absolute; top: 50%; width: 46px; height: 1px; background: rgba(255, 255, 255, 0.45); }
 .fs-steps li.l::after { right: -52px; } .fs-steps li.r::after { left: -52px; }
@@ -89,13 +90,13 @@
 .fs-card { cursor: default; }
 .fs-hint { display: none; }
 
-.fs-compact { --fs-card-w: 220px; --fs-card-h: 124px; --fs-gap: 46px; }
+.fs-compact { --fs-ui: 1.14; --fs-card-w: 296px; --fs-card-h: 168px; --fs-gap: 50px; }
 .fs-compact.fs-scroll { height: calc(100vh + 300vh); }
 .fs-compact.fs-scroll .fs-stage { padding-top: 76px; gap: 2px; }
 .fs-compact .fs-top h2 { font-size: 24px; margin-bottom: 6px; }
 .fs-compact .fs-top p { font-size: 13px; line-height: 1.5; }
 .fs-compact.fs-scroll .fs-world { width: 100%; height: calc((var(--fs-gap) * 5 + var(--fs-card-h)) * var(--s, 1) + 132px); margin-top: 16px; }
-.fs-compact.fs-scroll .fs-card.is-active { transform: rotateX(0) rotateZ(0) scale(1.18); }
+.fs-compact.fs-scroll .fs-card.is-active { transform: rotateX(0) rotateZ(0) scale(1.1); }
 /* no room beside the stack, so the active step's text is a caption underneath it */
 .fs-compact.fs-scroll .fs-steps { position: absolute; inset: auto; left: 18px; right: 18px; top: calc((var(--fs-gap) * 5 + var(--fs-card-h)) * var(--s, 1) + 22px); height: 108px; }
 .fs-compact.fs-scroll .fs-steps li, .fs-compact.fs-scroll .fs-steps li.l, .fs-compact.fs-scroll .fs-steps li.r { position: absolute; inset: 0; top: 0; left: 0; right: 0; width: auto; transform: none; text-align: center; opacity: 0; pointer-events: none; }

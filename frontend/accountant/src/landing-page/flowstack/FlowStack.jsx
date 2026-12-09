@@ -102,7 +102,7 @@ const FlowStack = () => {
       // only update when something visible changes, so scrolling stays cheap
       setPos((p) => (p.active === active && p.checked === checked && p.allDone === allDone ? p : { active, checked, allDone }));
       // fit the stack to the screen height: the header and the counter (and on phones the caption) need room too
-      const [room, stackH] = window.matchMedia("(max-width: 899px)").matches ? [400, 354] : [320, 500];
+      const [room, stackH] = window.matchMedia("(max-width: 899px)").matches ? [385, 418] : [308, 528];
       setScale(Math.max(0.55, Math.min(1, (window.innerHeight - room) / stackH)));
     };
     window.addEventListener("scroll", calc, { passive: true });

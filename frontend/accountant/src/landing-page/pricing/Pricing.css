@@ -1,0 +1,49 @@
+/* ═══════════════════════════════════════════════════
+   Pricing: prices that count up, a highlighter that sweeps over the changed text,
+   and a toggle whose pill slides between Monthly and Yearly.
+   Palette: primary #485EB0, white, ink #121212.
+═══════════════════════════════════════════════════ */
+
+@keyframes pr-sweep-a { 0% { background-size: 0% 100%; background-position: 0 0; } 28% { background-size: 100% 100%; background-position: 0 0; } 72% { background-size: 100% 100%; background-position: 0 0; } 100% { background-size: 0% 100%; background-position: 100% 0; } }
+@keyframes pr-sweep-b { 0% { background-size: 0% 100%; background-position: 0 0; } 28% { background-size: 100% 100%; background-position: 0 0; } 72% { background-size: 100% 100%; background-position: 0 0; } 100% { background-size: 0% 100%; background-position: 100% 0; } }
+@keyframes pr-nudge   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes pr-in      { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* a number that counts: its final value is drawn invisibly, so the space is already there */
+.pr-num { position: relative; display: inline-block; font-variant-numeric: tabular-nums; }
+.pr-ghost { visibility: hidden; }
+.pr-live { position: absolute; left: 0; top: 0; white-space: nowrap; }
+/* the older rule ".lp-price-amt span" would shrink the counting number to 15px, so the number keeps its parent's size */
+#pricing .lp-price-amt strong .pr-num, #pricing .lp-price-amt strong .pr-num span { font-size: inherit; color: inherit; }
+#pricing .lp-price-save .pr-num, #pricing .lp-price-save .pr-num span { font-size: inherit; color: inherit; font-weight: inherit; }
+.pr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+/* the highlighter pen: sweeps across the text that just changed, holds a moment, then wipes away */
+.pr-hl {
+  margin: 0 -0.14em; padding: 0 0.14em; border-radius: 4px;
+  background-image: linear-gradient(transparent 50%, rgba(72, 94, 176, 0.32) 50%, rgba(72, 94, 176, 0.32) 94%, transparent 94%);
+  background-repeat: no-repeat; background-size: 0% 100%;
+  animation-duration: 2.3s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); animation-fill-mode: both;
+}
+.pr-hl.a { animation-name: pr-sweep-a; }
+.pr-hl.b { animation-name: pr-sweep-b; }
+.lp-price-amt .pr-hl + span.pr-hl { animation-delay: .12s; }
+.lp-price-save { animation: pr-in .5s ease both; }
+.lp-price-save .pr-hl { animation-delay: .2s; }
+
+/* the toggle: one pill that slides under the chosen option */
+#pricing .lp-bill-toggle.pr-tg { position: relative; }
+.pr-thumb {
+  position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 0; border-radius: 999px; background: #485EB0; box-shadow: 0 8px 18px rgba(72, 94, 176, 0.38);
+  transition: transform .55s cubic-bezier(.22, 1, .36, 1), width .55s cubic-bezier(.22, 1, .36, 1);
+}
+#pricing .lp-bill-toggle.pr-tg button { position: relative; z-index: 1; }
+#pricing .lp-bill-toggle.pr-tg button.on { background: transparent; color: #ffffff; }
+.pr-tg em .pr-num { font-variant-numeric: tabular-nums; }
+.pr-tg em.nudge { display: inline-block; animation: pr-nudge 2.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-hl, .lp-price-save { animation: none !important; background-image: none; }
+  .pr-thumb { transition: none; }
+  .pr-tg em.nudge { animation: none; }
+}
