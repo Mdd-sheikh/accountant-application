@@ -13,6 +13,7 @@ import {
     getFollowups
 } from '../controller/invoice.js';
 import { matchStatement, applyStatement } from '../controller/reconcile.js';
+import { counterSummary, counterPopular } from '../controller/counter.js';
 
 
 const Invoicerouter = express.Router()
@@ -20,6 +21,10 @@ Invoicerouter.post("/create", auth, createInvoice);
 Invoicerouter.get("/get", auth, generateInvoiceNumber)
 Invoicerouter.get("/get/invoicepdf/:id", auth, getInvoicePDF)
 Invoicerouter.get("/getinvoice", auth, Findinvoice);
+
+// counter billing: the day report and the items that sell the most
+Invoicerouter.get("/counter/summary", auth, counterSummary);
+Invoicerouter.get("/counter/popular", auth, counterPopular);
 
 // payment tracking
 Invoicerouter.get("/followups", auth, getFollowups);

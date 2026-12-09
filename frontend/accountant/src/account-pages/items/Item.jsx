@@ -11,7 +11,7 @@ import { authHeaders, formatINR, formatINRWhole } from "../../utils/format";
 const GST_SLABS = [0, 0.1, 0.25, 1.5, 3, 5, 6, 7.5, 12, 18, 28];
 const UNITS = ["PCS", "KG", "GM", "LTR", "MTR", "BOX", "BAG", "BAL", "SET", "HRS", "NOS", "OTH"];
 
-const EMPTY = { name: "", hsnCode: "", gstRate: "18", unit: "PCS", category: "", price: "", quantity: "", discount: "" };
+const EMPTY = { name: "", hsnCode: "", gstRate: "18", unit: "PCS", category: "", price: "", quantity: "", discount: "", barcode: "" };
 
 const Item = () => {
     const { API_URL, items, loadAllData } = useContext(Context);
@@ -58,6 +58,7 @@ const Item = () => {
             price: item.price ?? "",
             quantity: item.quantity ?? "",
             discount: item.discount ?? "",
+            barcode: item.barcode || "",
         });
         setErrors({});
         setEditingId(item._id);
@@ -82,6 +83,7 @@ const Item = () => {
             ...form,
             name: form.name.trim(),
             hsnCode: form.hsnCode.trim(),
+            barcode: String(form.barcode || "").trim(),
             gstRate: Number(form.gstRate),
             price: Number(form.price),
             quantity: form.quantity === "" ? undefined : Number(form.quantity),
@@ -234,6 +236,7 @@ const Item = () => {
                     {field("quantity", "Stock quantity", { type: "number", min: "0", placeholder: "Optional" })}
                     {field("discount", "Default discount (₹)", { type: "number", min: "0", placeholder: "Optional" })}
                     <div className="span-2">{field("category", "Category", { placeholder: "e.g. Services", list: "item-categories" })}</div>
+                    <div className="span-2">{field("barcode", "Barcode (optional)", { placeholder: "Scan the pack here, or type the number", inputMode: "numeric", maxLength: 64 })}</div>
                     <datalist id="item-categories">{categories.map((c) => <option key={c} value={c} />)}</datalist>
                 </div>
             </Modal>

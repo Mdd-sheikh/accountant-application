@@ -26,6 +26,7 @@ export const fromInvoice = (inv) => ({
   companyId: inv.company?.companyId,
   payable: inv.balance,
   customer: inv.customer?.name,
+  customerPhone: inv.customer?.phone,
   billedGst: inv.customer?.customerGst,
   dates: [["Date", formatDate(inv.date || inv.createdAt)], ["Due", inv.dueDate ? formatDate(inv.dueDate) : ""]],
   placeOfSupply: inv.placeOfSupply,
@@ -52,6 +53,7 @@ export const fromDocument = (d, cfg) => ({
   status: d.displayStatus || d.status,
   company: d.company?.name,
   customer: d.customer?.name,
+  customerPhone: d.customer?.phone,
   billedGst: d.customer?.customerGst,
   dates: [[cfg.dateLabel, formatDate(d.date)], ...(cfg.dueLabel ? [[cfg.dueLabel, d.validUntil ? formatDate(d.validUntil) : ""]] : [])],
   placeOfSupply: d.placeOfSupply,
@@ -130,6 +132,7 @@ const InvoiceViewer = ({ open, doc, onClose, onDownload, onShare }) => {
               <div className="iv-row"><span>{upper} NO. {doc.number}</span><span className={`iv-tag ${meta.tone}`}>{meta.label}</span></div>
               {doc.dates.filter(([, v]) => v).map(([k, v]) => <div className="iv-row" key={k}><span>{k.toUpperCase()}</span><span>{v}</span></div>)}
               <div className="iv-row"><span>BILLED TO</span><span className="iv-r">{doc.customer || "—"}</span></div>
+              {doc.customerPhone && <div className="iv-row"><span>PHONE</span><span className="iv-r">{doc.customerPhone}</span></div>}
               {doc.billedGst && <div className="iv-row"><span>GSTIN</span><span>{doc.billedGst}</span></div>}
               {doc.placeOfSupply && <div className="iv-row"><span>SUPPLY</span><span className="iv-r">{doc.placeOfSupply}</span></div>}
               {(doc.refs || []).map(([k, v]) => <div className="iv-row" key={k}><span>{k.toUpperCase()}</span><span className="iv-r">{v}</span></div>)}

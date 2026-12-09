@@ -55,6 +55,13 @@ const ItemSchema = new Schema({
     type: String
   },
 
+  // the code on the pack, so a barcode scanner at the counter can add the item
+  barcode: {
+    type: String,
+    trim: true,
+    maxlength: 64
+  },
+
 
 }, { timestamps: true });
 

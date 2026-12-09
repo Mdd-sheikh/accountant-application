@@ -12,6 +12,7 @@ import { moveStock, reverseMoves } from "../utils/stock.js";
 import { daysUntilDue } from "../utils/reminders.js";
 import { nextRunAfter } from "../utils/recurrence.js";
 import { PlanError, assertCanCreateInvoice, assertFeature, sendPlanError } from "../utils/plans.js";
+import { normalisePayments, receiptLabel } from "../utils/counterTools.js";
 
 const isValidId = (id) => mongoose.isValidObjectId(id);
 
@@ -63,11 +64,17 @@ export const issueInvoice = async (userId, body) => {
 
   const invoiceDate = date ? new Date(date) : new Date();
 
-  // optional payment taken at the time of billing
-  const received = Math.min(Math.max(0, round2(amountReceived)), totals.totalAmount);
-  const payments = received > 0
-    ? [{ amount: received, method: Receipt || "Cash", date: invoiceDate, note: "Received with invoice" }]
-    : [];
+  // optional payment taken at the time of billing. A bill can be paid in parts (split payment: some cash, some card...),
+  // sent as a list of payments; otherwise a single amountReceived is recorded as before.
+  const split = normalisePayments(body.payments, totals.totalAmount, invoiceDate);
+  const received = split.length
+    ? round2(split.reduce((s, p) => s + p.amount, 0))
+    : Math.min(Math.max(0, round2(amountReceived)), totals.totalAmount);
+  const payments = split.length
+    ? split
+    : received > 0
+      ? [{ amount: received, method: Receipt || "Cash", date: invoiceDate, note: "Received with invoice" }]
+      : [];
 
   const created = await invoice.create({
     userId,
@@ -77,7 +84,7 @@ export const issueInvoice = async (userId, body) => {
     signature: snapshotSignature(signature),
     items: lines,
     ...totals,
-    Receipt,
+    Receipt: split.length > 1 ? receiptLabel(split) : Receipt,
     Remark,
     terms,
     date: invoiceDate,
