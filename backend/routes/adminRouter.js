@@ -12,6 +12,10 @@ import {
 } from "../controller/adminData.js";
 import { listCoupons, createCoupon, updateCoupon, deleteCoupon } from "../controller/adminCoupons.js";
 import { getWinbackInfo, saveWinbackSettings, testWinback, sendWinbackNow } from "../controller/adminWinback.js";
+import {
+  partnerSummary, listPartners, getPartner, approvePartner, rejectPartner, suspendPartner, unsuspendPartner, setPartnerRate,
+  reverseCommission, listPayouts, markPayoutPaid, rejectPayout, getProgramSettings, saveProgramSettings,
+} from "../controller/adminPartners.js";
 import { adminListPosts, adminGetPost, adminSavePost, adminDeletePost, adminUploadImage } from "../controller/blog.js";
 
 const router = express.Router();
@@ -52,6 +56,22 @@ router.get("/coupons", listCoupons);
 router.post("/coupons", createCoupon);
 router.put("/coupons/:id", updateCoupon);
 router.delete("/coupons/:id", deleteCoupon);
+
+// referral partners: approvals, commissions and payouts
+router.get("/partners/summary", partnerSummary);
+router.get("/partners", listPartners);
+router.get("/partners/:id", getPartner);
+router.put("/partners/:id/approve", approvePartner);
+router.put("/partners/:id/reject", rejectPartner);
+router.put("/partners/:id/suspend", suspendPartner);
+router.put("/partners/:id/unsuspend", unsuspendPartner);
+router.put("/partners/:id/rate", setPartnerRate);
+router.put("/partner-commissions/:id/reverse", reverseCommission);
+router.get("/partner-payouts", listPayouts);
+router.put("/partner-payouts/:id/paid", markPayoutPaid);
+router.put("/partner-payouts/:id/reject", rejectPayout);
+router.get("/partner-settings", getProgramSettings);
+router.put("/partner-settings", saveProgramSettings);
 
 router.get("/winback", getWinbackInfo);
 router.put("/winback", saveWinbackSettings);

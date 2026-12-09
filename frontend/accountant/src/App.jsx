@@ -1,4 +1,4 @@
-import { lazy, Suspense, useContext } from 'react'
+import { lazy, Suspense, useContext, useEffect } from 'react'
 import './App.css'
 const LoginPopUp = lazy(() => import('./components/loginPopup/LoginPopUp'));
 import { Routes, Route, Navigate } from 'react-router-dom';
@@ -54,13 +54,18 @@ const TopicPage = lazy(() => import('./pages/topics/TopicPage'));
 const IdleLogout = lazy(() => import('./components/IdleLogout'));
 import { TOPICS } from './content/topics';
 import AnnouncementBar from './components/AnnouncementBar';
+import { captureRef } from './utils/referral';
+const Partner = lazy(() => import('./pages/partner/Partner'));
 
 
 
 
 
 const App = () => {
-  const { showLoginPopUp, setShowLoginPopUp, collapse } = useContext(Context)
+  const { showLoginPopUp, setShowLoginPopUp, collapse, API_URL } = useContext(Context)
+
+  // a visitor who came through a partner's link (?ref=CODE) is remembered, so the partner is credited if they sign up
+  useEffect(() => { captureRef(API_URL) }, [API_URL])
 
 
 
@@ -89,6 +94,9 @@ const App = () => {
         <Route path="/d/:token" element={<SharedDocument />} />
         <Route path="/ca/:token" element={<AccountantView />} />
         <Route path="/reset-password/:token" element={<ResetPassword />} />
+
+        {/* Referral partners: their own sign-in and dashboard (not the customer app) */}
+        <Route path="/partner" element={<Partner />} />
 
         {/* Informational pages: always reachable, also when logged in */}
         <Route path="/privacy-policy" element={<Privacy />} />

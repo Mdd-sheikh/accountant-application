@@ -40,6 +40,10 @@ const User_Register_Schema = new Schema({
   nudgeCount: { type: Number, default: 0 },         // how many of them were sent
   lastDigestAt: Date,
 
+  // which referral partner brought this person. Set once, when the account is created, and never changed after.
+  referredBy: { type: mongoose.Schema.Types.ObjectId, ref: "partner", index: true },
+  referredAt: Date,
+
   // read-only link for the accountant (only a hash of it is kept)
   caTokenHash: { type: String, select: false },
   caExpiresAt: Date,

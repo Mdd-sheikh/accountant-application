@@ -16,6 +16,7 @@ import Announcement from "./pages/Announcement";
 import Winback from "./pages/Winback";
 import Plans from "./pages/Plans";
 import Coupons from "./pages/Coupons";
+import Partners from "./pages/Partners";
 import System from "./pages/System";
 import Audit from "./pages/Audit";
 
@@ -44,6 +45,7 @@ const App = () => (
             <Route path="winback" element={<Winback />} />
             <Route path="plans" element={<Plans />} />
             <Route path="coupons" element={<Coupons />} />
+            <Route path="partners" element={<Partners />} />
             <Route path="system" element={<System />} />
             <Route path="audit" element={<Audit />} />
             <Route path="*" element={<Navigate to="/" replace />} />

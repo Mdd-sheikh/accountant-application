@@ -9,6 +9,7 @@ import { whatsappConfigured } from "../utils/whatsapp.js";
 import { Coupon } from "../models/coupon.js";
 import { checkCoupon } from "../utils/coupons.js";
 import { notifySubscriptionPaid } from "../utils/subscriptionNotify.js";
+import { awardCommission, reverseForRefund } from "../utils/partnerProgram.js";
 import { checkCredentials, createOrder, razorpayConfigured, razorpayKeyId, verifyPaymentSignature, verifyWebhookSignature } from "../utils/razorpay.js";
 
 const fail = (res, code, message) => res.status(code).json({ success: false, message });
@@ -162,6 +163,9 @@ export const activateOrder = async (order, paymentId) => {
   sub.payments.push({ orderId: order.razorpayOrderId, paymentId, plan: order.plan, cycle: order.cycle, amount: order.amount, currency: order.currency || "INR" });
   await sub.save();
 
+  // a referral partner's commission (only a real Razorpay payment reaches here). Never allowed to undo the payment.
+  try { await awardCommission(claimed, paymentId); } catch (e) { console.error("PARTNER COMMISSION ERROR 👉", e.message); }
+
   // receipt by email / WhatsApp — best effort, and never allowed to hold up or undo the payment
   let notice = { email: "failed", whatsapp: "failed" };
   try {
@@ -210,6 +214,11 @@ export const webhook = async (req, res) => {
         // never trust an amount the order does not match
         if (order && (!payment?.amount || payment.amount === order.amount)) await activateOrder(order, payment?.id);
       }
+    }
+    if (event === "refund.processed") {
+      // a fully refunded payment takes back its partner commission (if it has not been paid out yet)
+      const refund = req.body?.payload?.refund?.entity;
+      if (refund?.payment_id) await reverseForRefund(refund.payment_id, refund.amount).catch((e) => console.error("PARTNER REFUND ERROR 👉", e.message));
     }
     res.status(200).json({ success: true });      // always 200 once the signature is valid
   } catch (error) {

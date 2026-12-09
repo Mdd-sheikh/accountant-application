@@ -8,6 +8,7 @@ import crypto from "crypto";
 import { mailConfigured, sendMail } from "../utils/mailer.js";
 import { siteOrigin } from "../utils/origin.js";
 import { signUserToken } from "../utils/session.js";
+import { attachReferral } from "../utils/partnerProgram.js";
 
 
 
@@ -15,7 +16,7 @@ import { signUserToken } from "../utils/session.js";
 
 export const Registration = async (req, res) => {
     try {
-        const { name, email, password, companyName, gstNumber } = req.body;
+        const { name, email, password, companyName, gstNumber, ref } = req.body;
 
         // Email validation
         if (!validator.isEmail(email)) {
@@ -45,13 +46,17 @@ export const Registration = async (req, res) => {
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
+        // which partner (if any) brought this person; decided once, now, and never changed later
+        const referral = await attachReferral(ref, { email });
+
         // Create user
         const newUser = await UserRegister.create({
             name,
             email: email.toLowerCase(),
             password: hashedPassword,
             companyName,
-            gstNumber
+            gstNumber,
+            ...referral
         });
 
         // Token

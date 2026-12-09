@@ -7,6 +7,7 @@
 import jwt from "jsonwebtoken";
 import { OAuth2Client } from "google-auth-library";
 import { UserRegister } from "../models/User.js";
+import { attachReferral } from "../utils/partnerProgram.js";
 import { signUserToken } from "../utils/session.js";
 
 const clientId = () => String(process.env.GOOGLE_CLIENT_ID || "").trim().replace(/^["']+|["']+$/g, "").trim();
@@ -60,6 +61,7 @@ export const GoogleLogin = async (req, res) => {
           name: String(payload.name || email.split("@")[0]).trim().slice(0, 80) || "Bookwise user",
           email,
           googleId: payload.sub,
+          ...(await attachReferral(req.body?.ref, { email })),     // only a brand-new account can be attributed to a partner
         });
         created = true;
       }

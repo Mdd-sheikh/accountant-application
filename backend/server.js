@@ -24,6 +24,7 @@ import activityRouter from './routes/activityRouter.js'
 import smartRouter from './routes/smartRouter.js'
 import activityLogger from './middleware/activity.js'
 import adminRouter from './routes/adminRouter.js'
+import partnerRouter from './routes/partnerRouter.js'
 import { startSettingsRefresh } from './utils/settings.js'
 
 dotenv.config()
@@ -61,6 +62,7 @@ app.use("/api/team", teamRouter)
 app.use("/api/billing", billingRouter)
 app.use("/api/activity", activityRouter)
 app.use("/api/smart", smartRouter)
+app.use("/api/partner", partnerRouter)   // referral partners: their own login (see middleware/partnerAuth.js)
 app.use("/api/admin", adminRouter)   // super admin only (its own login, see middleware/adminAuth.js)
 
 

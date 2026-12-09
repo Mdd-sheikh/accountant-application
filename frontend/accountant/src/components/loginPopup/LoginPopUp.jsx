@@ -5,6 +5,7 @@ import { Context } from '../../context/Context';
 import { toast } from 'react-toastify';
 import { useNavigate, Link } from 'react-router-dom';
 import { assests } from '../../assets/assests';
+import { clearRef, getRef } from '../../utils/referral';
 
 /* Security illustration for the right panel (drawn in the app palette). */
 const Illustration = () => (
@@ -154,7 +155,9 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
 
         try {
             const endpoint = isLogin ? `${API_URL}/user/login` : `${API_URL}/user/register`;
-            const { data } = await axios.post(endpoint, formData);
+            // a new account carries the partner code from the link that brought the visitor, if any
+            const { data } = await axios.post(endpoint, isLogin ? formData : { ...formData, ref: getRef() || undefined });
+            if (!isLogin) clearRef();
             finishLogin(data, isLogin ? 'Logged in successfully!' : 'Registered successfully!');
         } catch (error) {
             fail(error, 'Something went wrong!');
@@ -184,7 +187,8 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
         setLoading(true);
         setNote({ type: '', text: '' });
         try {
-            const { data } = await axios.post(`${API_URL}/user/google`, { credential: response.credential });
+            const { data } = await axios.post(`${API_URL}/user/google`, { credential: response.credential, ref: getRef() || undefined });
+            if (/registered/i.test(data?.message || '')) clearRef();
             finishLogin(data, 'Logged in successfully!');
         } catch (error) {
             // 404 = the server this app is connected to doesn't have Google sign-in yet
