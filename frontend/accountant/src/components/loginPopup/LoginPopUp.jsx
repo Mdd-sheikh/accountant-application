@@ -6,32 +6,63 @@ import { toast } from 'react-toastify';
 import { useNavigate, Link } from 'react-router-dom';
 import { assests } from '../../assets/assests';
 
-/* The Bookwisely mascot: waves hello, blinks, and nods (same cartoon as the home page story). */
-const Mascot = ({ talking }) => (
-    <svg className="bw-mascot" viewBox="0 20 240 270" aria-hidden="true">
-        <g className="bw-m-arm" style={{ transformOrigin: '166px 178px' }}>
-            <path d="M166 178 Q 204 196 206 238" stroke="#485EB0" strokeWidth="26" strokeLinecap="round" fill="none" />
-            <circle cx="206" cy="246" r="15" fill="rgba(72,94,176,0.22)" />
+/* Security illustration for the right panel (drawn in the app palette). */
+const Illustration = () => (
+    <svg className="bw-illo" viewBox="0 0 600 660" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+        <g className="bw-il-float">
+            <path d="M70 60 Q70 40 100 36 Q130 40 130 60 L130 110 Q130 140 100 160 Q70 140 70 110 Z" fill="#E4E8F5" />
+            <circle cx="100" cy="92" r="9" fill="#B9C2E3" /><rect x="97" y="96" width="6" height="22" rx="3" fill="#B9C2E3" />
         </g>
-        <rect x="68" y="146" width="104" height="150" rx="38" fill="#485EB0" />
-        <path d="M104 146 L120 172 L136 146 Z" fill="#ffffff" />
-        <rect x="106" y="120" width="28" height="34" rx="12" fill="rgba(72,94,176,0.22)" />
-        <path d="M80 182 Q 58 214 64 262" stroke="#485EB0" strokeWidth="26" strokeLinecap="round" fill="none" />
-        <circle cx="64" cy="268" r="14" fill="rgba(72,94,176,0.22)" />
-        <g className="bw-m-head">
-            <circle cx="120" cy="86" r="52" fill="rgba(72,94,176,0.22)" />
-            <ellipse cx="70" cy="92" rx="8" ry="12" fill="rgba(72,94,176,0.22)" />
-            <ellipse cx="170" cy="92" rx="8" ry="12" fill="rgba(72,94,176,0.22)" />
-            <path d="M66 82 Q 66 30 120 30 Q 176 30 174 82 Q 160 56 120 56 Q 80 56 66 82 Z" fill="#485EB0" />
-            <g className="bw-m-eyes">
-                <circle cx="100" cy="90" r="6" fill="#485EB0" /><circle cx="140" cy="90" r="6" fill="#485EB0" />
-                <circle cx="102" cy="88" r="2" fill="#ffffff" /><circle cx="142" cy="88" r="2" fill="#ffffff" />
-            </g>
-            <circle cx="88" cy="108" r="8" fill="rgba(72,94,176,0.22)" opacity=".55" /><circle cx="152" cy="108" r="8" fill="rgba(72,94,176,0.22)" opacity=".55" />
-            {talking
-                ? <ellipse className="bw-m-mouth" cx="120" cy="112" rx="11" ry="9" fill="#485EB0" />
-                : <path d="M96 104 Q 120 138 144 104 Z" fill="#485EB0" stroke="#485EB0" strokeWidth="3" strokeLinejoin="round" />}
+        {/* browser card */}
+        <rect x="250" y="24" width="304" height="268" rx="14" fill="#fff" stroke="#121212" strokeWidth="1.4" />
+        <circle cx="274" cy="48" r="6" fill="#121212" /><circle cx="294" cy="48" r="6" fill="#121212" /><circle cx="314" cy="48" r="6" fill="#121212" />
+        <line x1="262" y1="64" x2="542" y2="64" stroke="#121212" strokeOpacity=".35" />
+        <g className="bw-il-pulse" style={{ transformOrigin: '402px 140px' }}>
+            <ellipse cx="402" cy="140" rx="56" ry="22" fill="none" stroke="#485EB0" strokeOpacity=".35" transform="rotate(-25 402 140)" />
+            <ellipse cx="402" cy="140" rx="56" ry="22" fill="none" stroke="#485EB0" strokeOpacity=".35" transform="rotate(25 402 140)" />
+            <path d="M384 140 V122 a18 18 0 0 1 36 0 V140" fill="none" stroke="#75A7E8" strokeWidth="9" />
+            <rect x="372" y="138" width="60" height="46" rx="8" fill="#485EB0" />
+            <circle cx="402" cy="157" r="6" fill="#E4E8F5" /><rect x="400" y="160" width="4" height="14" rx="2" fill="#E4E8F5" />
         </g>
+        <text x="402" y="228" textAnchor="middle" fontSize="15" fontWeight="700" fill="#121212">username@gmail.com</text>
+        <text x="402" y="272" textAnchor="middle" fontSize="30" fontWeight="700" letterSpacing="3" fill="#121212">********</text>
+        {/* code bubble */}
+        <g className="bw-il-float2">
+            <path d="M150 156 H282 a6 6 0 0 1 6 6 V218 a6 6 0 0 1 -6 6 H236 L224 244 L212 224 H150 a6 6 0 0 1 -6 -6 V162 a6 6 0 0 1 6 -6 Z" fill="#fff" stroke="#121212" strokeWidth="1.2" />
+            <text x="216" y="176" textAnchor="middle" fontSize="9" fontWeight="700" fill="#121212">YOUR CODE</text>
+            <text x="216" y="206" textAnchor="middle" fontSize="26" letterSpacing="5" fill="#485EB0">64370</text>
+        </g>
+        {/* enter code card */}
+        <rect x="332" y="316" width="250" height="150" rx="10" fill="#fff" stroke="#121212" strokeWidth="1.2" />
+        <circle cx="352" cy="334" r="5" fill="#121212" /><circle cx="368" cy="334" r="5" fill="#121212" /><circle cx="384" cy="334" r="5" fill="#121212" />
+        <line x1="342" y1="346" x2="572" y2="346" stroke="#121212" strokeOpacity=".35" />
+        <text x="457" y="382" textAnchor="middle" fontSize="14" fontWeight="800" fill="#121212">ENTER CODE</text>
+        {[0, 1, 2, 3, 4].map((i) => <rect key={i} x={352 + i * 44} y="400" width="34" height="46" rx="6" fill="#EEF0F7" />)}
+        <rect x="358" y="438" width="22" height="2.5" fill="#485EB0" className="bw-il-caret" />
+        {/* boxes */}
+        <rect x="360" y="560" width="190" height="34" fill="#E9EAF0" /><rect x="340" y="596" width="230" height="44" fill="#E9EAF0" />
+        <rect x="400" y="572" width="30" height="8" fill="#75A7E8" /><rect x="380" y="612" width="30" height="8" fill="#75A7E8" />
+        {/* plant */}
+        <g className="bw-il-sway" style={{ transformOrigin: '506px 590px' }}>
+            {[-50, -30, -10, 10, 30, 50].map((r, i) => <ellipse key={i} cx="506" cy="520" rx="11" ry="62" fill="#1c2540" transform={`rotate(${r} 506 590)`} />)}
+        </g>
+        <path d="M468 590 H544 L536 640 H476 Z" fill="#3A4E9A" />
+        {/* woman */}
+        <rect x="112" y="486" width="190" height="96" rx="8" fill="#3A4E9A" />
+        <rect x="150" y="582" width="8" height="78" fill="#121212" />
+        <path d="M120 430 Q112 520 170 528 L292 500 Q330 470 300 430 Z" fill="#485EB0" />
+        <path d="M262 470 Q300 520 296 580 L318 620 L350 616 L300 540 Q310 500 290 470 Z" fill="#485EB0" />
+        <path d="M260 600 L300 590 L322 628 L270 636 Z" fill="#121212" />
+        <path d="M100 330 Q96 290 130 282 L186 282 Q214 292 214 330 L226 420 L112 424 Z" fill="#121212" />
+        <circle cx="156" cy="244" r="38" fill="#FFD3C2" />
+        <path d="M120 240 Q118 200 160 202 Q196 206 192 240 Q176 222 150 226 Q132 230 120 240 Z" fill="#121212" />
+        <circle cx="124" cy="214" r="14" fill="#121212" />
+        <path d="M168 252 Q176 262 190 252" stroke="#C0505A" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        <rect x="146" y="278" width="20" height="16" fill="#FFD3C2" />
+        <path d="M206 306 Q246 320 250 350 L238 354 Q232 334 204 326 Z" fill="#FFD3C2" />
+        <rect x="236" y="296" width="18" height="46" rx="4" fill="#121212" transform="rotate(32 245 320)" />
+        <path d="M172 400 L318 384 L324 450 L160 456 Z" fill="#75A7E8" stroke="#121212" strokeWidth="1.2" />
+        <circle cx="244" cy="418" r="5" fill="#fff" />
     </svg>
 );
 
@@ -65,10 +96,13 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
         const onKey = (e) => { if (e.key === 'Escape' && !loading) setShowLoginPopUp(false); };
         document.addEventListener('keydown', onKey);
         const prev = document.body.style.overflow;
+        const prevHtml = document.documentElement.style.overflow;
         document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
         return () => {
             document.removeEventListener('keydown', onKey);
             document.body.style.overflow = prev;
+            document.documentElement.style.overflow = prevHtml;
         };
     }, [loading, setShowLoginPopUp]);
 
@@ -178,6 +212,11 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
             });
         };
 
+        let t;
+        const onResize = () => { clearTimeout(t); t = setTimeout(draw, 200); };
+        window.addEventListener('resize', onResize);
+        const stopResize = () => { clearTimeout(t); window.removeEventListener('resize', onResize); };
+
         if (window.google?.accounts?.id) {
             draw();
         } else {
@@ -191,9 +230,9 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
                 document.head.appendChild(s);
             }
             s.addEventListener('load', draw);
-            return () => { cancelled = true; s.removeEventListener('load', draw); };
+            return () => { cancelled = true; stopResize(); s.removeEventListener('load', draw); };
         }
-        return () => { cancelled = true; };
+        return () => { cancelled = true; stopResize(); };
     }, [googleClient, forgot]);
 
     const title = forgot ? 'Reset your password' : isLogin ? 'Welcome back' : 'Create your account';
@@ -201,34 +240,12 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
         ? "Enter your email and we'll send you a link to set a new password."
         : isLogin ? 'Sign in to pick up where you left off.' : 'Free to start. Your first invoice takes about a minute.';
     const submitLabel = forgot ? 'Send reset link' : isLogin ? 'Sign in' : 'Create my account';
-    const hello = forgot
-        ? "No worries, it happens. We'll email you a link."
-        : isLogin ? 'Welcome back! Your invoices are waiting.' : "Hi! Let's make your first invoice, even by voice.";
 
     return (
-        <div className="bw-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
-            <div className="bw-container" role="dialog" aria-modal="true" aria-labelledby="bw-title">
+        <div className="bw-overlay" role="dialog" aria-modal="true" aria-labelledby="bw-title">
+            <div className="bw-container">
 
-                {/* ── Left: the mascot ── */}
-                <aside className="bw-left">
-                    <div className="bw-grid" aria-hidden="true" />
-                    <div className="bw-brand">
-                        <img src={assests.logo} width="64" height="64" alt="Bookwisely" className="bw-logo" />
-                    </div>
-
-                    <div className="bw-stage" aria-hidden="true">
-                        <div className="bw-bubble" key={`${isLogin}-${forgot}`}>{hello}</div>
-                        <Mascot talking={false} />
-                        <span className="bw-chip bw-chip-1"><i className="fa-solid fa-circle-check" /> Invoice paid · ₹7,080</span>
-                        <span className="bw-chip bw-chip-2"><i className="fa-solid fa-microphone" /> Invoice by voice</span>
-                        <span className="bw-chip bw-chip-3"><i className="fa-solid fa-shield-halved" /> GST ready</span>
-                        <i className="bw-spark s1 fa-solid fa-star" /><i className="bw-spark s2 fa-solid fa-star" />
-                    </div>
-
-                    <p className="bw-left-foot">GST invoicing for Indian businesses.<br />Message, photo or voice: your invoice, done.</p>
-                </aside>
-
-                {/* ── Right: the form ── */}
+                {/* ── Left: the form ── */}
                 <div className="bw-right">
                     {!loading && (
                         <button type="button" className="bw-close" onClick={close} aria-label="Close">
@@ -238,106 +255,108 @@ const LoginPopUp = ({ setShowLoginPopUp }) => {
                         </button>
                     )}
 
-                    {!forgot && (
-                        <div className="bw-seg" role="tablist" aria-label="Sign in or create an account">
-                            <button type="button" role="tab" aria-selected={isLogin} className={isLogin ? 'on' : ''} onClick={() => switchMode(true)}>Sign in</button>
-                            <button type="button" role="tab" aria-selected={!isLogin} className={!isLogin ? 'on' : ''} onClick={() => switchMode(false)}>Create account</button>
-                            <span className={`bw-seg-pill ${isLogin ? '' : 'right'}`} aria-hidden="true" />
+                    <div className="bw-card">
+                        <div className="bw-brand">
+                            <img src={assests.logo} alt="Bookwisely" className="bw-logo" />
                         </div>
-                    )}
 
-                    <div className="bw-form-header">
-                        <h3 className="bw-form-title" id="bw-title">{title}</h3>
-                        <p className="bw-form-sub">{sub}</p>
-                    </div>
+                        <div className="bw-form-header">
+                            <h3 className="bw-form-title" id="bw-title">{title}</h3>
+                            <p className="bw-form-sub">{sub}</p>
+                        </div>
 
-                    {googleClient && !forgot && (
-                        <>
-                            <div className={`bw-google ${loading ? 'busy' : ''}`} ref={googleBox} />
-                            <div className="bw-or"><span>or continue with</span></div>
-                        </>
-                    )}
+                        {googleClient && !forgot && (
+                            <>
+                                <div className={`bw-google ${loading ? 'busy' : ''}`} ref={googleBox} />
+                                <div className="bw-or"><span>or continue with</span></div>
+                            </>
+                        )}
 
+                        {note.text && (
+                            <p className={`bw-note bw-note--${note.type}`} role={note.type === 'error' ? 'alert' : 'status'}>
+                                <i className={`fa-solid ${note.type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}`} /> {note.text}
+                            </p>
+                        )}
 
-                    {note.text && (
-                        <p className={`bw-note bw-note--${note.type}`} role={note.type === 'error' ? 'alert' : 'status'}>
-                            <i className={`fa-solid ${note.type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}`} /> {note.text}
-                        </p>
-                    )}
+                        {/* ───────── email + password ───────── */}
+                        <form onSubmit={forgot ? handleForgot : handleSubmit} className="bw-form">
 
-                    {/* ───────── email + password ───────── */}
-                    <form onSubmit={forgot ? handleForgot : handleSubmit} className="bw-form">
-
-                        {!forgot && !isLogin && (
-                            <div className="bw-field">
-                                <label className="bw-label" htmlFor="bw-name">Full name</label>
-                                <div className="bw-input-wrap">
-                                    <i className="fa-regular fa-user bw-icon" />
+                            {!forgot && !isLogin && (
+                                <div className="bw-field">
+                                    <label className="bw-label" htmlFor="bw-name">Full name</label>
                                     <input id="bw-name" type="text" name="name" value={formData.name} placeholder="Your name"
                                         autoComplete="name" onChange={handleChange} className="bw-input" required />
                                 </div>
-                            </div>
-                        )}
+                            )}
 
-                        <div className="bw-field">
-                            <label className="bw-label" htmlFor="bw-email">Email address</label>
-                            <div className="bw-input-wrap">
-                                <i className="fa-regular fa-envelope bw-icon" />
+                            <div className="bw-field">
+                                <label className="bw-label" htmlFor="bw-email">Email</label>
                                 <input id="bw-email" type="email" name="email" value={formData.email} placeholder="you@company.com"
                                     autoComplete="email" onChange={handleChange} className="bw-input" required autoFocus />
                             </div>
-                        </div>
+
+                            {!forgot && (
+                                <div className="bw-field">
+                                    <div className="bw-label-row">
+                                        <label className="bw-label" htmlFor="bw-pass">Password</label>
+                                        {isLogin && (
+                                            <button type="button" className="bw-forgot" onClick={() => { setForgot(true); setNote({ type: '', text: '' }); }}>
+                                                Forgot password?
+                                            </button>
+                                        )}
+                                    </div>
+                                    <div className="bw-input-wrap">
+                                        <input id="bw-pass" type={showPass ? 'text' : 'password'} name="password" value={formData.password}
+                                            placeholder={isLogin ? 'Enter your password' : 'Create a password'}
+                                            autoComplete={isLogin ? 'current-password' : 'new-password'}
+                                            onChange={handleChange} className="bw-input bw-input--pass" required />
+                                        <button type="button" className="bw-eye" onClick={() => setShowPass((v) => !v)}
+                                            aria-label={showPass ? 'Hide password' : 'Show password'} aria-pressed={showPass}>
+                                            <i className={`fa-regular ${showPass ? 'fa-eye-slash' : 'fa-eye'}`} />
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+
+                            <button type="submit" disabled={loading} className={`bw-submit${loading ? ' bw-submit--loading' : ''}`}>
+                                {loading ? <span className="bw-spinner" aria-label="Please wait" /> : <>{submitLabel}</>}
+                            </button>
+
+                            {forgot && (
+                                <button type="button" className="bw-back" onClick={() => { setForgot(false); setNote({ type: '', text: '' }); }}>
+                                    <i className="fa-solid fa-arrow-left" /> Back to sign in
+                                </button>
+                            )}
+                        </form>
 
                         {!forgot && (
-                            <div className="bw-field">
-                                <div className="bw-label-row">
-                                    <label className="bw-label" htmlFor="bw-pass">Password</label>
-                                    {isLogin && (
-                                        <button type="button" className="bw-forgot" onClick={() => { setForgot(true); setNote({ type: '', text: '' }); }}>
-                                            Forgot password?
-                                        </button>
-                                    )}
-                                </div>
-                                <div className="bw-input-wrap">
-                                    <i className="fa-solid fa-lock bw-icon" />
-                                    <input id="bw-pass" type={showPass ? 'text' : 'password'} name="password" value={formData.password}
-                                        placeholder={isLogin ? 'Enter your password' : 'Create a password'}
-                                        autoComplete={isLogin ? 'current-password' : 'new-password'}
-                                        onChange={handleChange} className="bw-input bw-input--pass" required />
-                                    <button type="button" className="bw-eye" onClick={() => setShowPass((v) => !v)}
-                                        aria-label={showPass ? 'Hide password' : 'Show password'} aria-pressed={showPass}>
-                                        <i className={`fa-solid ${showPass ? 'fa-eye-slash' : 'fa-eye'}`} />
-                                    </button>
-                                </div>
-                            </div>
+                            <p className="bw-switch">
+                                {isLogin ? 'New here?' : 'Already have an account?'}
+                                <button type="button" onClick={() => switchMode(!isLogin)}>{isLogin ? 'Create account' : 'Sign in'}</button>
+                            </p>
                         )}
 
-                        <button type="submit" disabled={loading} className={`bw-submit${loading ? ' bw-submit--loading' : ''}`}>
-                            {loading ? <span className="bw-spinner" aria-label="Please wait" /> : <>{submitLabel} <i className="fa-solid fa-arrow-right" /></>}
-                        </button>
-
-                        {forgot && (
-                            <button type="button" className="bw-back" onClick={() => { setForgot(false); setNote({ type: '', text: '' }); }}>
-                                <i className="fa-solid fa-arrow-left" /> Back to sign in
-                            </button>
+                        {!forgot && !isLogin && (
+                            <ul className="bw-perks">
+                                <li><i className="fa-solid fa-check" /> Free plan: 10 invoices to start</li>
+                                <li><i className="fa-solid fa-check" /> No credit card needed</li>
+                            </ul>
                         )}
-                    </form>
 
-                    {!forgot && !isLogin && (
-                        <ul className="bw-perks">
-                            <li><i className="fa-solid fa-check" /> Free plan: 10 invoices to start</li>
-                            <li><i className="fa-solid fa-check" /> No credit card needed</li>
-                        </ul>
-                    )}
-
-                    {!forgot && !isLogin && (
-                        <p className="bw-legal">
-                            By creating an account you agree to our{' '}
-                            <Link to="/terms-of-service" onClick={close}>Terms</Link> and{' '}
-                            <Link to="/privacy-policy" onClick={close}>Privacy Policy</Link>.
-                        </p>
-                    )}
+                        {!forgot && !isLogin && (
+                            <p className="bw-legal">
+                                By creating an account you agree to our{' '}
+                                <Link to="/terms-of-service" onClick={close}>Terms</Link> and{' '}
+                                <Link to="/privacy-policy" onClick={close}>Privacy Policy</Link>.
+                            </p>
+                        )}
+                    </div>
                 </div>
+
+                {/* ── Right: illustration ── */}
+                <aside className="bw-left" aria-hidden="true">
+                    <Illustration />
+                </aside>
 
             </div>
         </div>
