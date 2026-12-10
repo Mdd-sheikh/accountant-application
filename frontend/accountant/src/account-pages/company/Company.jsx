@@ -37,6 +37,8 @@ const Company = () => {
   const { API_URL, companyList, invoices, loadAllData } = useContext(Context)
   const [selectedId, setSelectedId] = useState('')
   const [creating, setCreating] = useState(false)
+  const [editing, setEditing] = useState(false)   // the edit form is closed until the pencil is clicked
+  const [viewCo, setViewCo] = useState(null)      // company shown in the eye popup
   const company = companyList?.find((c) => c._id === selectedId) || companyList?.[0] || null
   const showCreate = creating || !companyList?.length
 
@@ -120,7 +122,7 @@ const Company = () => {
         if (logo) body.append('companyProfile', logo)
         const { data } = await axios.post(`${API_URL}/company/create`, body, authHeaders())
         toast.success('Company created')
-        setCreating(false)
+        setCreating(false); setEditing(false)
         if (data.company?._id) setSelectedId(data.company._id)
       } else {
         // the design is saved on its own as soon as it is picked; plans without the design tool never send it
@@ -168,7 +170,7 @@ const Company = () => {
     try {
       await axios.delete(`${API_URL}/company/delete/${delCompany._id}`, authHeaders())
       toast.success('Company deleted')
-      setDelCompany(null); setSelectedId('')
+      setDelCompany(null); setSelectedId(''); setEditing(false)
       await loadAllData()
     } catch (err) { toast.error(apiError(err, 'Could not delete company')) } finally { setBusy(false) }
   }
@@ -280,8 +282,8 @@ const Company = () => {
         </div>
         {!showCreate && (
           <div className="ac-actions">
-            <button className="ac-btn ac-btn-ghost" onClick={() => setCreating(true)}><i className="fa-solid fa-plus" /> Add company</button>
-            <button className="ac-btn ac-btn-primary" data-guide="company-save" onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button>
+            <button className="ac-btn ac-btn-ghost" onClick={() => { setEditing(false); setCreating(true) }}><i className="fa-solid fa-plus" /> Add company</button>
+            {editing && <button className="ac-btn ac-btn-primary" data-guide="company-save" onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button>}
           </div>
         )}
       </div>
@@ -291,25 +293,28 @@ const Company = () => {
         <section className="co-list-wrap" aria-label="Your companies">
           <div className="co-list-head">
             <h2>Your companies <span className="ac-badge ac-badge-blue">{companyList.length}</span></h2>
-            <small>{showCreate ? 'Adding a new company' : 'Choose a company to view or edit it.'}</small>
+            <small>{showCreate ? 'Adding a new company' : 'Click the eye to see a company, or the pencil to edit it.'}</small>
           </div>
           <div className="co-list">
             {companyList.map((c) => {
-              const on = !showCreate && company?._id === c._id
+              const on = !showCreate && editing && company?._id === c._id
               const banks = c.bankAccounts?.length || 0
               return (
-                <button key={c._id} type="button" className={`co-item ${on ? 'active' : ''}`} aria-pressed={on}
-                  onClick={() => { setCreating(false); setSelectedId(c._id) }}>
+                <div key={c._id} className={`co-item ${on ? 'active' : ''}`}>
                   <span className="co-item-logo">{c.companyProfile ? <img src={c.companyProfile} alt="" /> : <i className="fa-solid fa-building" />}</span>
                   <span className="co-item-text">
                     <b>{c.compnayName || 'Untitled company'}</b>
                     <small>{c.gstEnabled === false ? 'Without GST' : (c.companyGST || 'No GSTIN')}{c.companyCity ? ` · ${c.companyCity}` : ''}</small>
                     <small><i className="fa-solid fa-building-columns" /> {banks} bank account{banks === 1 ? '' : 's'}</small>
                   </span>
-                </button>
+                  <span className="co-item-act">
+                    <button type="button" className="ac-icon-btn" title="View" aria-label={`View ${c.compnayName || 'company'}`} onClick={() => setViewCo(c)}><i className="fa-regular fa-eye" /></button>
+                    <button type="button" className="ac-icon-btn" title="Edit" aria-label={`Edit ${c.compnayName || 'company'}`} onClick={() => { setCreating(false); setSelectedId(c._id); setEditing(true) }}><i className="fa-solid fa-pen" /></button>
+                  </span>
+                </div>
               )
             })}
-            <button type="button" className={`co-item co-item-add ${showCreate ? 'active' : ''}`} onClick={() => setCreating(true)}>
+            <button type="button" className={`co-item co-item-add ${showCreate ? 'active' : ''}`} onClick={() => { setEditing(false); setCreating(true) }}>
               <i className="fa-solid fa-plus" /> <b>Add company</b>
             </button>
           </div>
@@ -329,7 +334,7 @@ const Company = () => {
           </div>
           <p className="co-sub co-note">After creating the company you can add its bank accounts, invoice design and payment reminders.</p>
         </>
-      ) : company && (
+      ) : editing && company && (
         <>
           <div className="co-grid">
             {logoCard}
@@ -476,6 +481,26 @@ const Company = () => {
           </div>
         </>
       )}
+
+      <Modal open={!!viewCo} onClose={() => setViewCo(null)} title={viewCo?.compnayName || 'Company'} width={520}
+        footer={<><button className="ac-btn ac-btn-ghost" onClick={() => setViewCo(null)}>Close</button><button className="ac-btn ac-btn-primary" onClick={() => { const id = viewCo._id; setViewCo(null); setCreating(false); setSelectedId(id); setEditing(true) }}><i className="fa-solid fa-pen" /> Edit</button></>}>
+        {viewCo && (
+          <div className="co-view">
+            <div className="co-view-logo">{viewCo.companyProfile ? <img src={viewCo.companyProfile} alt="Company logo" /> : <i className="fa-solid fa-building" />}</div>
+            <dl>
+              <div><dt>Business name</dt><dd>{viewCo.compnayName || '-'}</dd></div>
+              <div><dt>GST</dt><dd>{viewCo.gstEnabled === false ? 'Without GST' : `With GST${viewCo.companyGST ? ` · ${viewCo.companyGST}` : ' · no GSTIN added'}`}</dd></div>
+              <div><dt>Mobile</dt><dd>{viewCo.companyMobileNo || '-'}</dd></div>
+              <div><dt>Email</dt><dd>{viewCo.companyEmail || '-'}</dd></div>
+              <div><dt>Address</dt><dd>{[viewCo.companyAddress, viewCo.companyCity, viewCo.companyPincode].filter(Boolean).join(', ') || '-'}</dd></div>
+              <div><dt>UPI ID</dt><dd>{viewCo.upiId || '-'}</dd></div>
+              <div><dt>Bank accounts</dt><dd>{viewCo.bankAccounts?.length
+                ? viewCo.bankAccounts.map((b) => <span key={b._id} className="co-view-bank">{b.bankName} · A/c {maskAcc(b.accountNumber)} · {b.ifsc}</span>)
+                : 'None added'}</dd></div>
+            </dl>
+          </div>
+        )}
+      </Modal>
 
       <Modal open={!!delBank} onClose={() => !bankBusy && setDelBank(null)} title="Remove this bank account?" width={440}
         footer={<><button className="ac-btn ac-btn-ghost" onClick={() => setDelBank(null)}>Keep it</button><button className="ac-btn ac-btn-danger" onClick={removeBank} disabled={bankBusy}>{bankBusy ? 'Removing…' : 'Remove'}</button></>}>
