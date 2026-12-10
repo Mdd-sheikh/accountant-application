@@ -1,7 +1,7 @@
 // Seven more step-by-step articles with real screenshots of Bookwise (sample data only). Merged into POSTS by blog-posts.js.
 
 const SITE = "https://bookwisely.in";
-const img = (name, alt) => `![${alt}](${SITE}/blog-images/${name}.jpg)`;
+import { img, url } from "./blog-images.js";
 
 // slugs of the first four articles
 const A = "how-to-create-a-demo-account-in-bookwise";
@@ -24,7 +24,7 @@ export const MORE = [
     title: "Create a GST Invoice by Speaking: Hindi and English Voice Billing",
     excerpt: "Say the customer, the items and the prices out loud and Bookwise fills in your GST invoice. Here is how voice invoicing works, who gets it, and how to ask your books questions by voice too.",
     tags: ["voice", "smart fill", "premium"],
-    coverImage: `${SITE}/blog-images/voice-1-landing.jpg`,
+    coverImage: url("voice-1-landing"),
     seoTitle: "Create a GST Invoice by Voice in Hindi or English",
     seoDescription: "Speak a GST invoice in Hindi or English and let Bookwise fill it in. Screenshots of the Speak button, what to say, Premium access and Ask by voice.",
     content: `Typing an invoice on a phone is slow. Talking is fast. That is the idea behind **voice invoicing** in Bookwise: you say who the customer is, what you sold and for how much, and the invoice form fills itself in for you to check.
@@ -129,7 +129,7 @@ Ready to try it? [Open Bookwise](/) and press Smart fill on a new invoice.
     title: "Create a GST Invoice From a Photo of a Bill or Handwritten List",
     excerpt: "Got a handwritten order list or a paper bill? Add a photo or PDF and Bookwise's Smart fill reads the customer, items and prices into an invoice for you to check. No retyping.",
     tags: ["smart fill", "photo", "guide"],
-    coverImage: `${SITE}/blog-images/photo-1-attach-bill.jpg`,
+    coverImage: url("photo-1-attach-bill"),
     seoTitle: "Create a GST Invoice From a Photo of a Bill",
     seoDescription: "Turn a photo of a handwritten list or paper bill into a GST invoice with Bookwise Smart fill. Screenshots, photo tips and what to check before saving.",
     content: `A lot of Indian business still starts on paper: a handwritten order list from a regular customer, a note passed over the counter, or a bill from a supplier. Turning that into a proper GST invoice means typing it all in again.
@@ -218,7 +218,7 @@ Want to practise without touching real data? Add sample data with the [Bookwise 
     title: "How to Add Team Members in Bookwise (Staff, Admin and Viewer)",
     excerpt: "Give your staff, manager or accountant their own login instead of sharing yours. A step-by-step guide to adding a team member, picking their role and keeping control of what they can do.",
     tags: ["team", "getting started", "guide"],
-    coverImage: `${SITE}/blog-images/team-2-add-member.jpg`,
+    coverImage: url("team-2-add-member"),
     seoTitle: "How to Add Team Members to Your Billing Software",
     seoDescription: "Add staff, admin or viewer logins in Bookwise. Screenshots of the Team tab, role choices, setting a password and the team limit on each plan.",
     content: `Sharing one login with the whole team is risky. You cannot tell who changed what, and you cannot take away one person's access without changing the password for everyone.
@@ -309,7 +309,7 @@ Ready to add your team? [Open Bookwise](/) and go to Settings, then Team.
     title: "How Teams Work in Bookwise: Roles, Permissions and the Activity Log",
     excerpt: "Owner, admin, staff or viewer: what each role can do, who can see the team page, and how the activity log shows who created, changed or cancelled something.",
     tags: ["team", "activity log", "guide"],
-    coverImage: `${SITE}/blog-images/team-5-activity-log.jpg`,
+    coverImage: url("team-5-activity-log"),
     seoTitle: "Team Roles and Activity Log in Billing Software",
     seoDescription: "Understand Bookwise team roles (owner, admin, staff, viewer) and how the activity log records who created or changed invoices. Screenshots included.",
     content: `Once more than one person uses your billing software, two questions matter: **who is allowed to do what**, and **who did what**. Bookwise answers both with **roles** and an **activity log**.
@@ -404,7 +404,7 @@ Ready to set it up? [Open Bookwise](/) and go to Settings, then Team.
     title: "How to Give Your Accountant Access to Your Books (Read-Only Link)",
     excerpt: "Stop emailing Excel files to your CA every month. Create one read-only link, send it on WhatsApp or email, and your accountant sees sales, purchases, expenses and GST by month, with CSV downloads.",
     tags: ["accountant", "gst", "premium"],
-    coverImage: `${SITE}/blog-images/accountant-3-ca-view.jpg`,
+    coverImage: url("accountant-3-ca-view"),
     seoTitle: "Give Your CA Read-Only Access to Your GST Books",
     seoDescription: "Create a safe read-only link for your accountant in Bookwise: sales, purchases, expenses and GST by month with CSV download. Step by step with screenshots.",
     content: `Every month the same ritual: export reports, attach files, email your CA, answer questions, and send updated files when something changes. It wastes time, and the files are out of date as soon as you send them.
@@ -502,7 +502,7 @@ Ready to simplify month end? [Open Bookwise](/) and create your accountant link.
     title: "Bookwise Premium at ₹150 a Month: Everything You Get",
     excerpt: "Premium costs ₹150 a month (₹1,500 a year) and adds unlimited invoices, voice invoicing, Ask your books, accountant access, automatic reminders and more. Here is what it includes and who it is for.",
     tags: ["pricing", "premium", "features"],
-    coverImage: `${SITE}/blog-images/price-1-monthly.jpg`,
+    coverImage: url("price-1-monthly"),
     seoTitle: "Bookwise Premium at ₹150/Month: Features and Price",
     seoDescription: "Bookwise Premium is ₹150 a month or ₹1,500 a year: unlimited GST invoices, voice billing, Ask your books, accountant access, reminders and 10 team members.",
     content: `Premium is Bookwise's most complete plan. It costs **₹150 a month**, or **₹1,500 a year** if you pay yearly. That is about **₹5 a day**, and for that you get everything in Standard plus the tools that save the most time.
@@ -600,7 +600,7 @@ Ready? [See the pricing](/#pricing) or [open Bookwise](/) and start free.
     title: "GST Invoicing Software From ₹75 a Month: What Standard Includes",
     excerpt: "Bookwise Standard starts at ₹75 a month for businesses anywhere in India. See what you get for about ₹2.50 a day: 100 invoices a month, Smart fill, GST filing help, insights and team access.",
     tags: ["pricing", "standard", "features"],
-    coverImage: `${SITE}/blog-images/price-2-yearly.jpg`,
+    coverImage: url("price-2-yearly"),
     seoTitle: "GST Billing Software From ₹75/Month Across India",
     seoDescription: "Bookwise Standard costs ₹75 a month: 100 GST invoices, invoices from a message or photo, GST filing helper, insights, team access and invoice design.",
     content: `Billing software does not have to cost a lot. **Bookwise Standard starts at ₹75 a month**, which is about **₹2.50 a day**, for businesses anywhere in India, from a corner shop in a small town to a freelancer in a big city.

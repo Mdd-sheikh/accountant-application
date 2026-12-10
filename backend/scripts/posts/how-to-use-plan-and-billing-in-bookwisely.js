@@ -2,14 +2,14 @@
 // (add --dry first to check it without touching the database)
 
 const SITE = "https://bookwisely.in";
-const img = (name, alt) => `![${alt}](${SITE}/blog-images/${name}.jpg)`;
+import { img, url } from "../blog-images.js";
 
 export default {
   slug: "how-to-use-plan-and-billing-in-bookwisely",
   title: "How to Use Plan & Billing in Bookwisely: Check, Renew or Change Your Plan",
   excerpt: "See which plan you are on, how many days are left and how many invoices you have used, then renew or upgrade in a minute. A step-by-step guide to the Plan & billing page, coupons, receipts and payment history.",
   tags: ["billing", "plans", "how to"],
-  coverImage: `${SITE}/blog-images/billing-1-plan-overview.jpg`,
+  coverImage: url("billing-1-plan-overview"),
   seoTitle: "How to Use Plan & Billing in Bookwisely | Renew or Upgrade",
   seoDescription: "Check your plan, expiry date and invoice usage, apply a coupon, renew or upgrade with UPI or card, and find your payment history. A step-by-step guide.",
   authorName: "Bookwisely Team",

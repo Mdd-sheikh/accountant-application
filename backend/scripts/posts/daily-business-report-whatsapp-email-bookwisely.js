@@ -2,14 +2,14 @@
 // (add --dry first to check it without touching the database)
 
 const SITE = "https://bookwisely.in";
-const img = (name, alt) => `![${alt}](${SITE}/blog-images/${name}.jpg)`;
+import { img, url } from "../blog-images.js";
 
 export default {
   slug: "daily-business-report-whatsapp-email-bookwisely",
   title: "Your Daily Business Report on WhatsApp and Email: Know Who Owes You Before the Day Starts",
   excerpt: "Bookwisely can send you a short report every morning: what you received and billed yesterday, what is still to collect, who is late and what falls due today. Here is how it works, what is in it and how to switch it on.",
   tags: ["daily report", "payments", "bookwisely features"],
-  coverImage: `${SITE}/blog-images/share-3-follow-ups.jpg`,
+  coverImage: url("share-3-follow-ups"),
   seoTitle: "Daily Business Report on WhatsApp & Email | Bookwisely",
   seoDescription: "Get a daily summary of payments received, invoices billed, overdue customers and dues for today on WhatsApp or email. See what is in it and how to turn it on.",
   authorName: "Bookwisely Team",

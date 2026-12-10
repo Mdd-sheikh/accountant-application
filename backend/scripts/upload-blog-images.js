@@ -1,8 +1,8 @@
-// Uploads the screenshots in frontend/accountant/public/blog-images to Cloudinary (folder "blog") and
+// Uploads the screenshots in a folder you give it to Cloudinary (folder "blog") and
 // writes scripts/blog-images.json = { "<file name without .jpg>": "<cloudinary url>" }, which the article files read.
 //
-//   node scripts/upload-blog-images.js            upload every image not already on Cloudinary
-//   node scripts/upload-blog-images.js --force    upload again and replace them
+//   node scripts/upload-blog-images.js <folder>            upload every image not already on Cloudinary
+//   node scripts/upload-blog-images.js <folder> --force    upload again and replace them
 import "dotenv/config";
 import fs from "fs";
 import path from "path";
@@ -10,7 +10,8 @@ import { fileURLToPath } from "url";
 import cloudinary from "../config/cloudary.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const dir = path.resolve(here, "../../frontend/accountant/public/blog-images");
+const dir = path.resolve(process.argv.slice(2).find((a) => !a.startsWith("--")) || "");
+if (!process.argv.slice(2).find((a) => !a.startsWith("--"))) { console.error("Give the folder with the screenshots: node scripts/upload-blog-images.js <folder>"); process.exit(1); }
 const mapFile = path.join(here, "blog-images.json");
 const force = process.argv.includes("--force");
 

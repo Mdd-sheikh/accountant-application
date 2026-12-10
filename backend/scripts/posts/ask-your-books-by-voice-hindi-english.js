@@ -2,14 +2,14 @@
 // (add --dry first to check it without touching the database)
 
 const SITE = "https://bookwisely.in";
-const img = (name, alt) => `![${alt}](${SITE}/blog-images/${name}.jpg)`;
+import { img, url } from "../blog-images.js";
 
 export default {
   slug: "ask-your-books-by-voice-hindi-english",
   title: "Ask Your Books by Voice: Get Answers About Your Business in Hindi or English",
   excerpt: "No reports, no filters. Tap the mic in Bookwisely, say your question in Hindi or English, and get a short answer from your own invoices, which you can also listen to. Here is how Ask your books works.",
   tags: ["ask your books", "voice", "ai assistant"],
-  coverImage: `${SITE}/blog-images/voice-3-ask-books.jpg`,
+  coverImage: url("voice-3-ask-books"),
   seoTitle: "Ask Your Books by Voice in Hindi or English | Bookwisely",
   seoDescription: "Speak or type a question like 'Who owes me the most?' and Bookwisely answers from your own invoices. Use a Hindi or English mic and listen to the answer.",
   authorName: "Bookwisely Team",

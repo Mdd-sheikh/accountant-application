@@ -1,3 +1,4 @@
+import { url } from "../blog-images.js";
 // One blog article. Publish it with:  node scripts/publish-post.js scripts/posts/free-gst-billing-software-for-pc-and-mobile.js
 // (add --dry first to check it without touching the database)
 
@@ -8,7 +9,7 @@ export default {
   title: "Free GST Billing Software for PC and Mobile: 8 Things to Check Before You Choose",
   excerpt: "Searching for free GST billing software gives you downloads, free tiers and trials that are not the same thing. Here are 8 checks to run before you trust one with your invoices, and where Bookwisely fits.",
   tags: ["gst", "billing software", "buying guide"],
-  coverImage: `${SITE}/blog-images/invoice-5-new-invoice.jpg`,
+  coverImage: url("invoice-5-new-invoice"),
   seoTitle: "Free GST Billing Software for PC & Mobile: What to Check",
   seoDescription: "Choosing free GST billing software? Eight checks before you pick: GST rules, invoice limits, PC vs web app, WhatsApp sharing, data export and support.",
   authorName: "Bookwisely Team",
@@ -74,7 +75,7 @@ Count the taps. A good tool remembers your customers and items so you never rety
 
 Newer tools go further. In Bookwisely you can paste a WhatsApp order and let **Smart fill** draft the invoice (Standard and Premium), and Premium can take the invoice **by voice** in English or Hindi. You always check the draft before saving. See [how to create a GST invoice from a WhatsApp message](/whatsapp-gst-invoice).
 
-![The Bookwisely new invoice screen with customer, place of supply and CGST and SGST totals](${SITE}/blog-images/invoice-5-new-invoice.jpg)
+![The Bookwisely new invoice screen with customer, place of supply and CGST and SGST totals](${url("invoice-5-new-invoice")})
 *The new invoice screen: pick a customer, the place of supply decides CGST and SGST or IGST, and Smart fill is one tap away.*
 
 ## 6. Who owns your data?

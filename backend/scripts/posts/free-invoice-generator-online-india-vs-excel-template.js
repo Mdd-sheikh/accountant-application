@@ -1,3 +1,4 @@
+import { url } from "../blog-images.js";
 // One blog article. Publish it with:  node scripts/publish-post.js scripts/posts/free-invoice-generator-online-india-vs-excel-template.js
 // (add --dry first to check it without touching the database)
 
@@ -8,7 +9,7 @@ export default {
   title: "Free Invoice Generator Online in India: Is It Better Than an Excel Invoice Format?",
   excerpt: "People search for an invoice generator, an invoice maker or an invoice format in Excel and end up comparing very different things. Here is a plain look at online generators and Excel templates for Indian GST invoices, and when each one is enough.",
   tags: ["invoice generator", "gst", "invoice format"],
-  coverImage: `${SITE}/blog-images/invoice-5-new-invoice.jpg`,
+  coverImage: url("invoice-5-new-invoice"),
   seoTitle: "Free Invoice Generator Online India vs Excel Invoice Format",
   seoDescription: "Invoice generator online free or invoice format in Excel? Compare both for GST invoices in India: tax split, numbering, sharing, payments and when to switch.",
   authorName: "Bookwisely Team",

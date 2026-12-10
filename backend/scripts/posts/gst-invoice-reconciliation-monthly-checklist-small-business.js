@@ -1,3 +1,4 @@
+import { url } from "../blog-images.js";
 // One blog article. Publish it with:  node scripts/publish-post.js scripts/posts/gst-invoice-reconciliation-monthly-checklist-small-business.js
 // (add --dry first to check it without touching the database)
 
@@ -8,7 +9,7 @@ export default {
   title: "GST Invoice Reconciliation: A Simple Monthly Checklist for Small Businesses",
   excerpt: "Searches for GST invoice reconciliation keep rising in India. Here is a plain monthly routine for a small business: match your sales to GSTR-1, your purchases to GSTR-2B, and fix mismatches before you file GSTR-3B.",
   tags: ["gst", "reconciliation", "gst returns"],
-  coverImage: `${SITE}/blog-images/invoice-5-new-invoice.jpg`,
+  coverImage: url("invoice-5-new-invoice"),
   seoTitle: "GST Invoice Reconciliation: Monthly Checklist for Small Business",
   seoDescription: "How to do GST invoice reconciliation each month: match sales with GSTR-1 and purchases with GSTR-2B, spot mismatches, protect your ITC and file GSTR-3B calmly.",
   authorName: "Bookwisely Team",

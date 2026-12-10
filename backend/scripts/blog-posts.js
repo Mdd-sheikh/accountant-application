@@ -1,11 +1,11 @@
 // Four step-by-step articles with screenshots of the real Bookwise app (all screenshots use made-up sample data).
-// The screenshots live in frontend/accountant/public/blog-images and are served from the website itself.
+// The screenshots are on Cloudinary (folder "blog"); scripts/blog-images.json maps each name to its link.
 // Run `node scripts/seed-blog.js` to add them to the blog (see that file).
 
 import { MORE } from "./blog-posts-more.js";
 
 export const SITE = "https://bookwisely.in";
-const img = (name, alt) => `![${alt}](${SITE}/blog-images/${name}.jpg)`;
+import { img, url } from "./blog-images.js";
 
 const A = "how-to-create-a-demo-account-in-bookwise";
 const B = "how-to-create-a-gst-invoice-in-bookwise-step-by-step";
@@ -19,7 +19,7 @@ export const POSTS = [
     title: "How to Try Bookwise With a Demo Account in 60 Seconds",
     excerpt: "Want to see how GST invoicing works before you type in your real business? Add a demo account in one tap: a sample customer, three items and a ready invoice, all clearly marked and removable.",
     tags: ["demo", "getting started", "guide"],
-    coverImage: `${SITE}/blog-images/demo-3-pick-type.jpg`,
+    coverImage: url("demo-3-pick-type"),
     seoTitle: "Bookwise Demo Account: Try GST Invoicing in 60 Seconds",
     seoDescription: "Step by step: add a Bookwise demo account with a sample customer, items and invoice, send it to yourself, then remove it in one tap. No real data needed.",
     content: `Most people don't want to fill in a long form just to find out whether an invoicing app suits them. So Bookwise lets you **try everything with sample data first**. In about a minute you get a sample customer, three sample items and a finished invoice, and you can send that invoice to your own WhatsApp or email to see exactly what your customers will receive.
@@ -123,7 +123,7 @@ Ready to try it yourself? [Open Bookwise](/) and add a demo account in about a m
     title: "How to Create a GST Invoice in Bookwise: Step-by-Step With Screenshots",
     excerpt: "A complete walkthrough of making your first real GST invoice: set up your company, add a customer and items, check the CGST/SGST split, and save, with a screenshot of every step.",
     tags: ["gst", "invoicing", "guide"],
-    coverImage: `${SITE}/blog-images/invoice-7-add-items.jpg`,
+    coverImage: url("invoice-7-add-items"),
     seoTitle: "How to Create a GST Invoice Online: Step-by-Step Guide",
     seoDescription: "Create a GST invoice in Bookwise step by step with screenshots: company details, customer, items with HSN and GST rates, CGST/SGST split, due date and save.",
     content: `Making a GST invoice should not mean wrestling with a spreadsheet. In Bookwise, once your company, customers and items are saved, a new invoice takes about a minute. This guide takes you through the whole process, with a screenshot for each step.
@@ -264,7 +264,7 @@ Want to practise first? Add sample data with the [Bookwise demo account](/blog/$
     title: "Create a GST Invoice From a WhatsApp Message or Bill Photo",
     excerpt: "Stop retyping orders. Paste a WhatsApp message, or add a photo of a handwritten list or a bill, and Bookwise's Smart fill reads out the customer, items and GST for you to check.",
     tags: ["smart fill", "whatsapp", "guide"],
-    coverImage: `${SITE}/blog-images/smartfill-2-message.jpg`,
+    coverImage: url("smartfill-2-message"),
     seoTitle: "Create a GST Invoice From a WhatsApp Message (Smart Fill)",
     seoDescription: "Turn a WhatsApp order or a photo of a bill into a GST invoice with Bookwise Smart fill. Step by step with screenshots, tips and what to check.",
     content: `Many small businesses take orders on WhatsApp: "Send 2 widgets and the consulting, bill it to Sharma Traders, due in 15 days." Then someone has to open an invoicing screen and type it all in again.
@@ -367,7 +367,7 @@ Want to see it with no risk? Add sample data with the [Bookwise demo account](/b
     title: "How to Share a GST Invoice, Collect UPI Payments and Follow Up",
     excerpt: "Making the invoice is half the job. Learn how to send it on WhatsApp, let customers pay with a UPI QR, and chase overdue bills politely, with screenshots of each step.",
     tags: ["payments", "upi", "guide"],
-    coverImage: `${SITE}/blog-images/share-2-upi-qr.jpg`,
+    coverImage: url("share-2-upi-qr"),
     seoTitle: "Share a GST Invoice and Collect UPI Payments Faster",
     seoDescription: "How to send a GST invoice on WhatsApp, add a UPI QR code and bank details, and follow up overdue payments with reminders. Step by step with screenshots.",
     content: `A GST invoice that sits unpaid is just a document. The money arrives when your customer can **see the invoice easily, pay in one tap and get a gentle nudge** if they forget.

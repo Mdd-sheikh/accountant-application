@@ -5,7 +5,7 @@
 //   node scripts/seed-blog.js --dry      only check the articles and print a summary; touches nothing
 //
 // Safe to run again: an article with the same slug is updated, never duplicated.
-// Deploy the website first, because the screenshots are served from it (public/blog-images).
+// The screenshots are served from Cloudinary (see scripts/blog-images.json).
 import "dotenv/config";
 import mongoose from "mongoose";
 import { POSTS } from "./blog-posts.js";

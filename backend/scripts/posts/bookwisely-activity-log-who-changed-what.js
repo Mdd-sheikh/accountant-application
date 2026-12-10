@@ -2,14 +2,14 @@
 // (add --dry first to check it without touching the database)
 
 const SITE = "https://bookwisely.in";
-const img = (name, alt) => `![${alt}](${SITE}/blog-images/${name}.jpg)`;
+import { img, url } from "../blog-images.js";
 
 export default {
   slug: "bookwisely-activity-log-who-changed-what",
   title: "Bookwisely Activity Log: See Who Created, Changed or Deleted What in Your Books",
   excerpt: "When more than one person works in your books, someone will ask: who changed this? The Activity log answers it in one list. Here is where to find it, how to read each line, and five times it saves you a long search.",
   tags: ["activity log", "team", "how to"],
-  coverImage: `${SITE}/blog-images/activity-1-log.jpg`,
+  coverImage: url("activity-1-log"),
   seoTitle: "Bookwisely Activity Log: See Who Changed What in Your Books",
   seoDescription: "Find out who created an invoice, edited an item or deleted a customer. Learn where the Activity log is, how to read it and when it helps. Kept for one year.",
   authorName: "Bookwisely Team",

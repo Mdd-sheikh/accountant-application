@@ -2,14 +2,14 @@
 // (add --dry first to check it without touching the database)
 
 const SITE = "https://bookwisely.in";
-const img = (name, alt) => `![${alt}](${SITE}/blog-images/${name}.jpg)`;
+import { img, url } from "../blog-images.js";
 
 export default {
   slug: "keep-your-books-secure-bookwisely-password-auto-sign-out",
   title: "Keep Your Books Secure in Bookwisely: Password, Auto Sign-Out and Signing Out Other Devices",
   excerpt: "Your books hold customer names, prices and payment details. Three settings in Bookwisely keep them private if a device is shared, left open or lost: a strong password, automatic sign-out and one tap to sign out every other device.",
   tags: ["security", "password", "how to"],
-  coverImage: `${SITE}/blog-images/security-1-password.jpg`,
+  coverImage: url("security-1-password"),
   seoTitle: "Bookwisely Security: Password, Auto Sign-Out, Other Devices",
   seoDescription: "Change your password, sign out automatically when you are away and sign out every other device. A short guide to the Security tab in Bookwisely.",
   authorName: "Bookwisely Team",

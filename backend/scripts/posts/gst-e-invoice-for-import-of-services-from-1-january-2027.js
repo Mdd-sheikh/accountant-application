@@ -1,3 +1,4 @@
+import { url } from "../blog-images.js";
 // One blog article. Publish it with:  node scripts/publish-post.js scripts/posts/gst-e-invoice-for-import-of-services-from-1-january-2027.js
 // (add --dry first to check it without touching the database)
 
@@ -8,7 +9,7 @@ export default {
   title: "GST E-Invoice for Import of Services From 1 January 2027: Does It Apply to You?",
   excerpt: "From 1 January 2027, businesses already on GST e-invoicing are reported to need an IRN for self-invoices on imported services. Here is what is changing, who it covers, who can relax, and a short checklist.",
   tags: ["gst", "e-invoice", "import of services"],
-  coverImage: `${SITE}/blog-images/invoice-5-new-invoice.jpg`,
+  coverImage: url("invoice-5-new-invoice"),
   seoTitle: "GST E-Invoice for Import of Services from 1 Jan 2027: Who Needs It",
   seoDescription: "E-invoicing is reported to extend to reverse-charge self-invoices on import of services from 1 January 2027. See who is covered, what to do and what stays the same.",
   authorName: "Bookwisely Team",

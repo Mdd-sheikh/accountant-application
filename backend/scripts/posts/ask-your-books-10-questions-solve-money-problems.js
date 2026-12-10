@@ -2,14 +2,14 @@
 // (add --dry first to check it without touching the database)
 
 const SITE = "https://bookwisely.in";
-const img = (name, alt) => `![${alt}](${SITE}/blog-images/${name}.jpg)`;
+import { img, url } from "../blog-images.js";
 
 export default {
   slug: "ask-your-books-10-questions-solve-money-problems",
   title: "10 Questions to Ask Your Books: Solve Cash Flow and GST Problems in Minutes",
   excerpt: "Late payments, unclear GST, rising costs: most money problems start with a question you cannot answer fast. Here are 10 plain questions to ask Bookwisely, what each one tells you and what to do next.",
   tags: ["ask your books", "cash flow", "gst"],
-  coverImage: `${SITE}/blog-images/voice-3-ask-books.jpg`,
+  coverImage: url("voice-3-ask-books"),
   seoTitle: "10 Questions to Ask Your Books About Cash Flow & GST",
   seoDescription: "Ten simple questions to ask Bookwisely: who owes you, what is overdue, how much GST you owe, what you spent and who your best customers are, with the next step for each.",
   authorName: "Bookwisely Team",
