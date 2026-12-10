@@ -26,7 +26,7 @@ const documentSchema = new mongoose.Schema({
     company: {
         companyId: mongoose.Schema.Types.ObjectId,
         name: String, gst: String, address: String,
-        companyMobileNo: String, companyEmail: String, companyLogo: String
+        gstEnabled: { type: Boolean, default: true }, companyMobileNo: String, companyEmail: String, companyLogo: String
     },
     customer: {
         customerId: mongoose.Schema.Types.ObjectId,

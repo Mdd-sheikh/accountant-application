@@ -78,6 +78,7 @@
 .co-switch input:checked + span { background: var(--ac-green); }
 .co-switch input:checked + span::after { transform: translateX(20px); }
 .co-switch input:focus-visible + span { outline: 3px solid rgba(72,94,176,0.45); outline-offset: 2px; }
+.co-gst-toggle { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid rgba(72,94,176,0.14); border-radius: 12px; }
 @media (max-width: 720px) { .co-rem { grid-template-columns: 1fr; } }
 
 /* ---------- your companies ---------- */

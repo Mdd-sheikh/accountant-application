@@ -60,12 +60,14 @@ export const CtreateCompany = async (req, res) => {
             companyEmail,
             companyAddress,
             companyPincode,
-            companyCity
+            companyCity,
+            gstEnabled
         } = req.body;
 
         const name = String(compnayName || "").trim();
         if (!name) return fail(res, "Business name is required");
-        const gst = String(companyGST || "").trim().toUpperCase();
+        const withGst = !(gstEnabled === false || gstEnabled === "false");
+        const gst = withGst ? String(companyGST || "").trim().toUpperCase() : "";
         if (gst && !GST_RE.test(gst)) return fail(res, "Invalid GSTIN format");
 
         // duplicate GST check (only when a GSTIN was given)
@@ -77,6 +79,7 @@ export const CtreateCompany = async (req, res) => {
         const company = await companymodel.create({
             compnayName: name,
             companyGST: gst,
+            gstEnabled: withGst,
             companyMobileNo,
             companyEmail,
             companyAddress,
@@ -142,7 +145,7 @@ export const updateCompanydata = async (req, res) => {
         // Bank details are managed through the /bank endpoints.
         const allowed = [
             "compnayName", "companyGST", "companyMobileNo", "companyEmail",
-            "companyAddress", "companyPincode", "companyCity", "pdfTemplate", "pdfAccent",
+            "companyAddress", "companyPincode", "companyCity", "gstEnabled", "pdfTemplate", "pdfAccent",
             "upiId",
             "remindersEnabled", "reminderAfterDays", "reminderEveryDays", "reminderMax", "reminderBeforeDays", "reminderOnDue"
         ];
@@ -163,6 +166,7 @@ export const updateCompanydata = async (req, res) => {
         // payment details must look right, or customers would send money to nowhere
         if (updates.upiId && !UPI_RE.test(String(updates.upiId).trim())) return bad("That UPI ID looks wrong. It should look like name@bank.");
         if (updates.compnayName !== undefined && !String(updates.compnayName).trim()) return bad("Business name is required");
+        if (updates.gstEnabled !== undefined) updates.gstEnabled = !(updates.gstEnabled === false || updates.gstEnabled === "false");
         if (updates.companyGST !== undefined) {
             updates.companyGST = String(updates.companyGST).trim().toUpperCase();
             if (updates.companyGST && !GST_RE.test(updates.companyGST)) return bad("Invalid GSTIN format");

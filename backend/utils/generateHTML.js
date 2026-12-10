@@ -84,6 +84,8 @@ export const generateHTML = (doc, type = "invoice", assets = {}) => {
   const rows = doc.items || [];
 
   // ── TOTALS ────────────────────────────────────────────────────
+  const noGst = doc.company?.gstEnabled === false;   // a business that does not charge GST: no tax columns, rows or "TAX" in the title
+  if (noGst) template = template.split('<th class="r">Taxable</th><th class="r">GST</th>').join("").split("Taxable amount").join("Amount");
   const gstTotal = (doc.cgst || 0) + (doc.sgst || 0) + (doc.igst || 0);
   const totalQty = rows.reduce((acc, item) => acc + (item.quantity || 0), 0);
 
@@ -103,8 +105,8 @@ export const generateHTML = (doc, type = "invoice", assets = {}) => {
         <td><span class="item-name">${esc(item.name) || "-"}</span>${sub ? `<span class="item-sub">${sub}</span>` : ""}</td>
         <td class="r">${quantity}${item.unit ? ` ${esc(item.unit)}` : ""}</td>
         <td class="r">₹${money(price)}</td>
-        <td class="r">₹${money(taxable)}</td>
-        <td class="r">₹${money(taxAmount)}<span class="item-sub">${gstRate}%</span></td>
+        ${noGst ? "" : `<td class="r">₹${money(taxable)}</td>
+        <td class="r">₹${money(taxAmount)}<span class="item-sub">${gstRate}%</span></td>`}
         <td class="r"><b>₹${money(itemTotal)}</b></td>
       </tr>`;
   }).join("");
@@ -143,7 +145,7 @@ export const generateHTML = (doc, type = "invoice", assets = {}) => {
   let taxRows = doc.igst > 0
     ? row(`IGST`, doc.igst)
     : row("CGST", doc.cgst) + row("SGST", doc.sgst);
-  if (!gstTotal) taxRows = row("GST", 0);
+  if (!gstTotal) taxRows = noGst ? "" : row("GST", 0);
   if (doc.additionalCharges > 0) taxRows += row("Additional charges", doc.additionalCharges);
 
   // ── RECEIVED / BALANCE (invoices only) ────────────────────────
@@ -194,7 +196,7 @@ export const generateHTML = (doc, type = "invoice", assets = {}) => {
   // split/join keeps "$" in user text from being treated specially
   const put = (key, html) => { template = template.split(key).join(html); };
 
-  const title = `${meta.title[0] ? meta.title[0] + " " : ""}${meta.title[1]}`;
+  const title = `${meta.title[0] && !(noGst && meta.title[0] === "TAX") ? meta.title[0] + " " : ""}${meta.title[1]}`;
   put("{{fontCss}}", fontCss());
   put("{{accent}}", accent);
   put("{{accentDark}}", mix(accent, "#000000", 0.38));

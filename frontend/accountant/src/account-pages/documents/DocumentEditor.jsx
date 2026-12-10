@@ -131,10 +131,11 @@ const DocumentEditor = ({ type }) => {
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- money ----------
+  const noGst = company?.gstEnabled === false;   // this business does not charge GST: every line is 0%
   const calc = useMemo(() => {
     const rows = lines.map((l) => {
       const taxable = Math.max(0, num(l.quantity) * num(l.price) - num(l.discount));
-      const tax = (taxable * num(l.gstRate)) / 100;
+      const tax = noGst ? 0 : (taxable * num(l.gstRate)) / 100;
       return { taxable: r2(taxable), tax: r2(tax), total: r2(taxable + tax) };
     });
     const subTotal = r2(rows.reduce((s, r) => s + r.taxable, 0));
@@ -142,7 +143,7 @@ const DocumentEditor = ({ type }) => {
     const extra = Math.max(0, num(additional));
     const inter = isInterState(company?.companyGST, placeOfSupply);
     return { rows, subTotal, tax, extra, inter, total: r2(subTotal + tax + extra) };
-  }, [lines, additional, company, placeOfSupply]);
+  }, [lines, additional, company, placeOfSupply, noGst]);
 
   // ---------- lines ----------
   const setLine = (key, patch) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
@@ -252,8 +253,8 @@ const DocumentEditor = ({ type }) => {
   // ---------- live checks (duplicates, GSTIN, tax split…) — advisory only ----------
   const checkPayload = useMemo(() => JSON.stringify({
     type, editingId: id, number: isInvoice ? number : "", date, dueDate, placeOfSupply, additionalCharges: calc.extra, customerId, companyId,
-    items: lines.filter((l) => l.name.trim()).map((l) => ({ name: l.name, hsnCode: l.hsnCode, quantity: num(l.quantity), price: num(l.price), discount: num(l.discount), gstRate: num(l.gstRate) })),
-  }), [type, id, isInvoice, number, date, dueDate, placeOfSupply, calc.extra, customerId, companyId, lines]);
+    items: lines.filter((l) => l.name.trim()).map((l) => ({ name: l.name, hsnCode: l.hsnCode, quantity: num(l.quantity), price: num(l.price), discount: num(l.discount), gstRate: noGst ? 0 : num(l.gstRate) })),
+  }), [noGst, type, id, isInvoice, number, date, dueDate, placeOfSupply, calc.extra, customerId, companyId, lines]);
   useEffect(() => {
     if (loading || !(customerId || lines.some((l) => l.name.trim()))) { setIssues([]); return undefined; }
     const timer = setTimeout(() => {
@@ -300,7 +301,7 @@ const DocumentEditor = ({ type }) => {
 
     const items = lines.filter((l) => l.name.trim()).map((l) => ({
       name: l.name.trim(), hsnCode: l.hsnCode, unit: l.unit, quantity: num(l.quantity), price: num(l.price),
-      discount: num(l.discount), gstRate: num(l.gstRate),
+      discount: num(l.discount), gstRate: noGst ? 0 : num(l.gstRate),
     }));
     const common = {
       customer: {
@@ -470,7 +471,7 @@ const DocumentEditor = ({ type }) => {
                   <option value="">Select state</option>
                   {INDIAN_STATES.map((s) => <option key={s}>{s}</option>)}
                 </select>
-                <small className="de-hint">{calc.inter ? "Different state → IGST applies." : "Same state → CGST + SGST apply."}</small>
+                <small className="de-hint">{noGst ? "This company does not charge GST." : calc.inter ? "Different state → IGST applies." : "Same state → CGST + SGST apply."}</small>
               </div>
 
               {isCredit && (
@@ -529,9 +530,11 @@ const DocumentEditor = ({ type }) => {
                   <div className="de-cell" data-label="Price (₹)"><input className="ac-input" type="number" min="0" step="0.01" value={l.price} onChange={(e) => setLine(l.key, { price: e.target.value })} /></div>
                   <div className="de-cell" data-label="Discount (₹)"><input className="ac-input" type="number" min="0" step="0.01" value={l.discount} onChange={(e) => setLine(l.key, { discount: e.target.value })} /></div>
                   <div className="de-cell" data-label="GST">
-                    <select className="ac-select" value={l.gstRate} onChange={(e) => setLine(l.key, { gstRate: e.target.value })}>
-                      {GST_SLABS.map((r) => <option key={r} value={r}>{r}%</option>)}
-                    </select>
+                    {noGst
+                      ? <select className="ac-select" value="0" disabled aria-label="No GST"><option value="0">No GST</option></select>
+                      : <select className="ac-select" value={l.gstRate} onChange={(e) => setLine(l.key, { gstRate: e.target.value })}>
+                        {GST_SLABS.map((r) => <option key={r} value={r}>{r}%</option>)}
+                      </select>}
                   </div>
                   <div className="de-cell de-amt" data-label="Amount">{formatINR(calc.rows[idx]?.total)}</div>
                   <div className="de-cell de-x">
@@ -572,7 +575,7 @@ const DocumentEditor = ({ type }) => {
             <div className="ac-card-head"><h2>Summary</h2></div>
             <dl>
               <div><dt>Taxable value</dt><dd>{formatINR(calc.subTotal)}</dd></div>
-              {calc.inter
+              {noGst ? null : calc.inter
                 ? <div><dt>IGST</dt><dd>{formatINR(calc.tax)}</dd></div>
                 : <><div><dt>CGST</dt><dd>{formatINR(calc.tax / 2)}</dd></div><div><dt>SGST</dt><dd>{formatINR(calc.tax / 2)}</dd></div></>}
               <div className="de-extra">

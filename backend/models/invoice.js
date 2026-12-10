@@ -45,6 +45,7 @@ const invoiceSchema = new mongoose.Schema({
         companyId: mongoose.Schema.Types.ObjectId,
         name: String,
         gst: String,
+        gstEnabled: { type: Boolean, default: true },
         address: String,
 
         companyMobileNo: String,

@@ -6,7 +6,7 @@ import Recurring, { FREQUENCIES } from "../models/recurring.js";
 import { generatePDF } from "../utils/generatePDF.js";
 import { toNum, round2, balanceOf } from "../utils/invoiceStatus.js";
 import {
-  buildLines, computeTotals, snapshotCompany, snapshotCustomer, snapshotSignature, newShareToken
+  gstOn, buildLines, computeTotals, snapshotCompany, snapshotCustomer, snapshotSignature, newShareToken
 } from "../utils/documentBuilder.js";
 import { moveStock, reverseMoves } from "../utils/stock.js";
 import { daysUntilDue } from "../utils/reminders.js";
@@ -55,7 +55,8 @@ export const issueInvoice = async (userId, body) => {
   if (!Array.isArray(items) || items.length === 0) throw new HttpError(400, "Items required");
   if (!customer || !company) throw new HttpError(400, "Customer & Company required");
 
-  const { lines, error } = buildLines(items);
+  const gst = await gstOn(userId, company);
+  const { lines, error } = buildLines(items, { gst });
   if (error) throw new HttpError(400, error);
 
   const totals = computeTotals(lines, {
@@ -79,7 +80,7 @@ export const issueInvoice = async (userId, body) => {
   const created = await invoice.create({
     userId,
     invoiceNumber: await nextInvoiceNumber(userId),
-    company: snapshotCompany(company),
+    company: snapshotCompany({ ...company, gstEnabled: gst }),
     customer: snapshotCustomer(customer),
     signature: snapshotSignature(signature),
     items: lines,

@@ -27,6 +27,7 @@ const ACCENTS = ['#2a6ef5', '#0f9d6b', '#e8590c', '#7c3aed', '#d6336c', '#0b7285
 const EMPTY = {
   compnayName: '', companyGST: '', companyMobileNo: '', companyEmail: '',
   companyAddress: '', companyCity: '', companyPincode: '',
+  gstEnabled: true,   // false = this business does not charge GST
 }
 
 const maskAcc = (n = '') => (n.length > 4 ? `${'•'.repeat(Math.min(n.length - 4, 8))}${n.slice(-4)}` : n)
@@ -70,6 +71,7 @@ const Company = () => {
       companyAddress: company.companyAddress || '',
       companyCity: company.companyCity || '',
       companyPincode: company.companyPincode || '',
+      gstEnabled: company.gstEnabled !== false,
     })
     setPreview(company.companyProfile || '')
     setDesign({ pdfTemplate: company.pdfTemplate || 'modern', pdfAccent: company.pdfAccent || '#2a6ef5' })
@@ -98,7 +100,7 @@ const Company = () => {
     const e = {}
     if (!form.compnayName.trim()) e.compnayName = 'Business name is required'
     const gst = form.companyGST.trim().toUpperCase()
-    if (gst && !GST_RE.test(gst)) e.companyGST = 'Invalid GSTIN format'
+    if (form.gstEnabled && gst && !GST_RE.test(gst)) e.companyGST = 'Invalid GSTIN format'
     if (form.companyMobileNo && !/^[6-9]\d{9}$/.test(form.companyMobileNo.trim())) e.companyMobileNo = 'Enter a valid 10-digit mobile number'
     if (form.companyEmail && !/^\S+@\S+\.\S+$/.test(form.companyEmail.trim())) e.companyEmail = 'Enter a valid email'
     if (form.companyPincode && !/^\d{6}$/.test(form.companyPincode.trim())) e.companyPincode = 'Pincode must be 6 digits'
@@ -251,7 +253,15 @@ const Company = () => {
       <h2 className="co-h">Business details</h2>
       <div className="ac-form-grid">
         <div className="span-2">{field('compnayName', 'Business name *', { placeholder: 'Registered business name' })}</div>
-        <div className="span-2">{field('companyGST', 'GSTIN', { placeholder: '15-character GSTIN', maxLength: 15, style: { textTransform: 'uppercase' } })}</div>
+        <div className="span-2 co-gst-toggle">
+          <label className="co-switch">
+            <input type="checkbox" checked={form.gstEnabled} onChange={(e) => setForm({ ...form, gstEnabled: e.target.checked })} />
+            <span aria-hidden="true" />
+            <b>{form.gstEnabled ? 'With GST' : 'Without GST'}</b>
+          </label>
+          <small className="co-sub">{form.gstEnabled ? 'Invoices charge GST (CGST + SGST or IGST).' : 'This business does not charge GST. Its invoices show no GST and no GSTIN.'}</small>
+        </div>
+        {form.gstEnabled && <div className="span-2">{field('companyGST', 'GSTIN', { placeholder: '15-character GSTIN', maxLength: 15, style: { textTransform: 'uppercase' } })}</div>}
         {field('companyMobileNo', 'Mobile', { inputMode: 'numeric', maxLength: 10, placeholder: '10-digit mobile' })}
         {field('companyEmail', 'Email', { type: 'email', placeholder: 'billing@company.com' })}
         <div className="span-2">{field('companyAddress', 'Address', { placeholder: 'Street, area' })}</div>
@@ -293,7 +303,7 @@ const Company = () => {
                   <span className="co-item-logo">{c.companyProfile ? <img src={c.companyProfile} alt="" /> : <i className="fa-solid fa-building" />}</span>
                   <span className="co-item-text">
                     <b>{c.compnayName || 'Untitled company'}</b>
-                    <small>{c.companyGST || 'No GSTIN'}{c.companyCity ? ` · ${c.companyCity}` : ''}</small>
+                    <small>{c.gstEnabled === false ? 'Without GST' : (c.companyGST || 'No GSTIN')}{c.companyCity ? ` · ${c.companyCity}` : ''}</small>
                     <small><i className="fa-solid fa-building-columns" /> {banks} bank account{banks === 1 ? '' : 's'}</small>
                   </span>
                 </button>

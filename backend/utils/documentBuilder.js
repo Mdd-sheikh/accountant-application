@@ -3,6 +3,7 @@
 
 import crypto from "crypto";
 import { toNum, round2 } from "./invoiceStatus.js";
+import companymodel from "../models/company.js";
 
 // title: the heading printed on the PDF, split in two so it can be styled
 export const DOC_TYPES = {
@@ -36,13 +37,20 @@ export const isInterState = (companyGst, placeOfSupply) => {
   return companyCode !== supplyCode;
 };
 
-/** Rebuild every line on the server so totals never depend on the browser. */
-export const buildLines = (items) => {
+// Does this company charge GST? Read from the saved company, never from the browser. Unknown = yes.
+export const gstOn = async (userId, company) => {
+  if (!company?._id || !/^[a-f0-9]{24}$/i.test(String(company._id))) return true;
+  const co = await companymodel.findOne({ _id: company._id, userId }).select("gstEnabled").lean();
+  return co?.gstEnabled !== false;
+};
+
+/** Rebuild every line on the server so totals never depend on the browser. gst=false forces 0% on every line. */
+export const buildLines = (items, { gst = true } = {}) => {
   const lines = (items || []).map((item) => {
     const quantity = toNum(item.quantity);
     const price = toNum(item.price);
     const discount = toNum(item.discount);
-    const gstRate = toNum(item.gstRate);
+    const gstRate = gst ? toNum(item.gstRate) : 0;
     const taxable = round2(toNum(item.taxable, quantity * price - discount));
     const taxAmount = round2((taxable * gstRate) / 100);
 
@@ -88,7 +96,8 @@ export const computeTotals = (lines, { additionalCharges, clientTotal, companyGs
 export const snapshotCompany = (company = {}) => ({
   companyId: company._id,
   name: company.compnayName || "",
-  gst: company.companyGST || "",
+  gst: company.gstEnabled === false ? "" : (company.companyGST || ""),
+  gstEnabled: company.gstEnabled !== false,
   address: `${company.companyAddress || ""}, ${company.companyCity || ""}`,
   companyMobileNo: company.companyMobileNo || "",
   companyEmail: company.companyEmail || "",

@@ -13,6 +13,8 @@ const companySchema = mongoose.Schema({
     companyGST: {
         type: String,
     },
+    // false = the business does not charge GST (not registered / composition): no GST on its invoices
+    gstEnabled: { type: Boolean, default: true },
     companyMobileNo: {
         type: String
     },

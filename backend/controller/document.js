@@ -7,7 +7,7 @@ import { generatePDF } from "../utils/generatePDF.js";
 import { toNum, round2, balanceOf } from "../utils/invoiceStatus.js";
 import {
   DOC_TYPES, DOCUMENT_TYPES, DOC_STATUSES,
-  buildLines, computeTotals, snapshotCompany, snapshotCustomer, snapshotSignature, newShareToken
+  gstOn, buildLines, computeTotals, snapshotCompany, snapshotCustomer, snapshotSignature, newShareToken
 } from "../utils/documentBuilder.js";
 import { nextInvoiceNumber } from "./invoice.js";
 import { moveStock, reverseMoves } from "../utils/stock.js";
@@ -72,7 +72,8 @@ const parsePayload = async (req, type) => {
   if (!Array.isArray(items) || items.length === 0) return { error: "Add at least one item" };
   if (!customer || !company) return { error: "Customer & Company required" };
 
-  const { lines, error } = buildLines(items);
+  const gst = await gstOn(req.user._id, company);
+  const { lines, error } = buildLines(items, { gst });
   if (error) return { error };
 
   const totals = computeTotals(lines, {
@@ -92,7 +93,7 @@ const parsePayload = async (req, type) => {
   }
 
   const data = {
-    company: snapshotCompany(company),
+    company: snapshotCompany({ ...company, gstEnabled: gst }),
     customer: snapshotCustomer(customer),
     signature: snapshotSignature(signature),
     items: lines,
