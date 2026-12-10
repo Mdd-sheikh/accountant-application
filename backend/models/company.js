@@ -68,4 +68,18 @@ const companySchema = mongoose.Schema({
 }, { timestamps: true })
 
 const companymodel = mongoose.model("company", companySchema)
+
+// An old global unique index on companyGST made every second company with no GSTIN (empty value) fail with E11000.
+// Duplicate GSTINs are already checked per user in the controller, so the index is dropped if it still exists.
+export const ensureCompanyIndexes = async () => {
+    try {
+        const indexes = await companymodel.collection.indexes();
+        if (indexes.some((i) => i.name === "companyGST_1")) {
+            await companymodel.collection.dropIndex("companyGST_1");
+            console.log("Dropped old companyGST_1 unique index");
+        }
+    } catch (error) {
+        console.log("COMPANY INDEX ERROR", error.message);
+    }
+};
 export default companymodel;
