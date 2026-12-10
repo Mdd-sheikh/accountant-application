@@ -1,5 +1,6 @@
 import { lazy, Suspense, useContext, useEffect } from 'react'
 import './App.css'
+import { skipToMain } from './utils/a11y'
 const LoginPopUp = lazy(() => import('./components/loginPopup/LoginPopUp'));
 import { Routes, Route, Navigate } from 'react-router-dom';
 const About = lazy(() => import('./pages/about/About'));
@@ -73,6 +74,7 @@ const App = () => {
   return (
 
     <>
+      <a className="skip-link" href="#main" onClick={skipToMain}>Skip to main content</a>
       <ToastContainer />
       <DownloadAnimation />
       <Suspense fallback={<div className="route-loading" role="status" aria-label="Loading"><span /></div>}>

@@ -24,7 +24,7 @@ const BelowFold = () => {
 
     return (
         <>
-            <main className="lp lp-below">
+            <div className="lp lp-below">
                 <AtAGlance definition={false} />
                 <LandingPageThree />
                 <LandingPageFive />
@@ -35,7 +35,7 @@ const BelowFold = () => {
                 <LandingPageFour />
                 <Pricing />
                 <Faq />
-            </main>
+            </div>
             <Footer />
         </>
     )

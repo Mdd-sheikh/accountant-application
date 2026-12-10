@@ -57,6 +57,7 @@
 .footer-logo { display: block; width: 72px; height: auto; }
 .footer-tagline { margin: 0 0 16px; font-size: 14px; line-height: 1.75; color: var(--ft-text); }
 .footer-mail {
+  min-height: 24px;
   display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600;
   color: #121212; text-decoration: none; transition: color .2s;
 }
@@ -79,7 +80,7 @@
 /* LINKS */
 .footer-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
 .footer-links li a {
-  display: inline-block; text-decoration: none; font-size: 14px; line-height: 1.4;
+  display: inline-flex; align-items: center; min-height: 24px; text-decoration: none; font-size: 14px; line-height: 1.4;
   color: var(--ft-text); transition: color .2s, transform .2s;
 }
 .footer-links li a:hover { color: var(--ft-link-hover); transform: translateX(3px); }
@@ -92,7 +93,7 @@
 }
 .footer-copy { margin-right: auto; }
 .footer-legal { list-style: none; margin: 0; padding: 0; display: flex; gap: 20px; }
-.footer-legal a { color: var(--ft-text); text-decoration: none; transition: color .2s; }
+.footer-legal a { display: inline-flex; align-items: center; min-height: 24px; color: var(--ft-text); text-decoration: none; transition: color .2s; }
 .footer-legal a:hover { color: #485EB0; }
 .footer-made i { color: #485EB0; margin: 0 2px; }
 .footer-top-btn {
@@ -119,7 +120,7 @@
   /* keep links easy to tap without the site-wide 44px minimum making the lists airy */
   .footer-links { gap: 0; }
   .footer-links li a { display: inline-flex; align-items: center; min-height: 34px; }
-  .footer-legal a, .footer-mail { min-height: 0; }
+  .footer-legal a, .footer-mail { min-height: 24px; }
   .footer-bottom { flex-direction: column; align-items: flex-start; gap: 14px; position: relative; padding-right: 52px; }
   .footer-copy { margin-right: 0; }
   .footer-top-btn { position: absolute; right: 0; bottom: 22px; }

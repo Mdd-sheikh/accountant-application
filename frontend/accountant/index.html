@@ -9,6 +9,22 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
   <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
+  <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+
+  <!-- The hero screenshot is the largest thing on the home page: start fetching it before the app has loaded (home page only) -->
+  <script>
+    (function () {
+      if (location.pathname !== "/") return;
+      var b = "https://res.cloudinary.com/dnfjsqgjh/image/upload/f_auto,q_auto,";
+      var p = "/v1796880265/site/hero-dashboard-desktop.png";
+      var l = document.createElement("link");
+      l.rel = "preload"; l.as = "image"; l.href = b + "w_800" + p;
+      l.setAttribute("imagesrcset", b + "w_480" + p + " 480w, " + b + "w_800" + p + " 800w, " + b + "w_1200" + p + " 1200w");
+      l.setAttribute("imagesizes", "(max-width: 980px) 92vw, 600px");
+      l.setAttribute("fetchpriority", "high");
+      document.head.appendChild(l);
+    })();
+  </script>
 
   <!-- ── Fonts (non-blocking: text shows in a system font first, then swaps) ── -->
   <link rel="stylesheet"

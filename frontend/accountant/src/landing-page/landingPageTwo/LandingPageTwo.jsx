@@ -2,8 +2,7 @@ import React, { useContext } from 'react'
 import './LandingPageTwo.css'
 import './HeroShowcase.css'
 import { Context } from '../../context/Context'
-import dashboardDesktop from '../../assets/hero-dashboard-desktop.png'
-import dashboardMobile from '../../assets/hero-dashboard-mobile.png'
+import { cdnUrl, cdnSrcSet, HERO_DESKTOP, HERO_MOBILE, HERO_DESKTOP_WIDTHS, HERO_MOBILE_WIDTHS, HERO_DESKTOP_SIZES, HERO_MOBILE_SIZES } from '../../utils/cdn'
 
 const points = [
     'GST invoices in under a minute',
@@ -54,13 +53,25 @@ const LandingPageTwo = () => {
                     <div className="hs-devices">
                         <div className="hs-laptop">
                             <div className="hs-laptop-screen">
-                                <img src={dashboardDesktop} alt="Bookwisely dashboard on a laptop: sales, received, outstanding and GST payable" width="1390" height="868" fetchPriority="high" decoding="async" />
+                                <img
+                                    src={cdnUrl(HERO_DESKTOP, 800)}
+                                    srcSet={cdnSrcSet(HERO_DESKTOP, HERO_DESKTOP_WIDTHS)}
+                                    sizes={HERO_DESKTOP_SIZES}
+                                    alt="Bookwisely dashboard on a laptop: sales, received, outstanding and GST payable"
+                                    width="1390" height="868" fetchPriority="high" decoding="async"
+                                />
                             </div>
                             <div className="hs-laptop-base" aria-hidden="true"><span /></div>
                         </div>
                         <div className="hs-phone">
                             <div className="hs-phone-screen">
-                                <img src={dashboardMobile} alt="Bookwisely dashboard on a phone" width="404" height="870" loading="eager" decoding="async" />
+                                <img
+                                    src={cdnUrl(HERO_MOBILE, 320)}
+                                    srcSet={cdnSrcSet(HERO_MOBILE, HERO_MOBILE_WIDTHS)}
+                                    sizes={HERO_MOBILE_SIZES}
+                                    alt="Bookwisely dashboard on a phone"
+                                    width="404" height="870" decoding="async"
+                                />
                             </div>
                             <span className="hs-phone-notch" aria-hidden="true" />
                         </div>

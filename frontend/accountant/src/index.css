@@ -1,0 +1,5 @@
+
+/* skip link: invisible until a keyboard user tabs to it */
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 10000; padding: 10px 16px; border-radius: 10px; background: #1b2a6b; color: #fff; font-weight: 600; text-decoration: none; transform: translateY(-200%); transition: transform .15s; }
+.skip-link:focus { transform: none; outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #485EB0; }
+main:focus { outline: none; }
